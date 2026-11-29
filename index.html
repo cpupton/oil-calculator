@@ -192,6 +192,7 @@ label.f[hidden]{display:none}
 .dash-cta p>.link:first-child{margin-left:0}
 .dash .link{min-height:28px;color:var(--dash-ink);font-size:15px}
 .dash-cta .btn{flex:0 0 auto}
+@media (max-width:640px){.dlg-acts,.acts{display:flex;gap:10px}.dlg-acts>.btn,.acts>.btn{flex:1 1 0;padding:0 12px;text-align:center}.panel-head{flex-wrap:nowrap}.panel-head .lg{display:none}}
 @media (max-width:520px){.dash-cta .btn{flex:1 1 100%}.dash-cta p,.dash-cta .link{font-size:14px}}
 .dash-empty{display:grid;gap:14px;justify-items:start;max-width:560px}
 .dash-empty p{font-size:17px}
@@ -291,8 +292,7 @@ legend{padding:0;margin-bottom:8px;font:500 14px var(--f-body);color:var(--muted
 .line{display:grid;grid-template-columns:minmax(0,1fr) 88px auto auto;gap:8px;align-items:center;margin-bottom:10px}
 .line:not(:has(.xbtn)){grid-template-columns:minmax(0,1fr) 88px auto}
 .line .unit{font-size:14px;color:var(--muted)}
-.line .ext-b{grid-row:2;grid-column:1}
-.line .ext-g{grid-row:2;grid-column:2;padding:0 12px}
+.line .ext{grid-column:1/-1;margin:4px 0 8px;gap:16px}
 #f-fbrand-wrap{margin-top:-12px}
 .xbtn{width:44px;height:44px;border:0;background:var(--surface);border-radius:var(--r-ctl);cursor:pointer;font-size:22px;line-height:1;color:var(--muted)}
 .xbtn:hover{color:var(--ink);background:var(--line)}
@@ -417,8 +417,6 @@ legend{padding:0;margin-bottom:8px;font:500 14px var(--f-body);color:var(--muted
 .idle-row b{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
 .idle-row small{display:block;font:500 13px var(--f-body);color:var(--muted)}
 .idle-warn{font-size:14px;color:var(--warn)}
-.idle-acts{display:flex;flex-wrap:wrap;gap:10px}
-.idle-acts .btn.primary{flex:1 1 220px}
 .hero .last{margin-top:12px}
 .lg-mode{margin:-6px 0 14px;font-size:14px}
 
@@ -552,7 +550,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 <div class="top-acts">
     <button type="button" id="sync" class="sync" data-s="boot" data-act="retry-sync">Connecting</button>
     <div class="hmenu"><button type="button" class="hbtn" id="app-menu-btn" data-act="app-menu" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" fill="currentColor"><circle cx="3" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="13" cy="8" r="1.6"/></svg></button>
-    <div class="menu app-menu" id="app-menu" role="menu" hidden><button type="button" role="menuitem" data-act="open-import"><span>Import a file</span><small>Add stock from a spreadsheet, or restore a backup</small></button><button type="button" role="menuitem" data-act="dl-stash" id="m-export" hidden><span>Export to spreadsheet</span><small>A CSV to view or edit. Importing it adds to your stock</small></button><button type="button" role="menuitem" data-act="dl-backup" id="m-backup" hidden><span>Export backup (full restore)</span><small>An exact copy. Importing it replaces everything</small></button><span class="who" id="who"></span><button type="button" role="menuitem" data-act="sign-out"><span>Sign out</span></button></div></div>
+    <div class="menu app-menu" id="app-menu" role="menu" hidden><button type="button" role="menuitem" data-act="edit" data-kind="veh" id="m-editveh" hidden><span>Edit vehicle</span><small>Name, oil weight, interval, fill, photo and notes</small></button><button type="button" role="menuitem" data-act="open-import"><span>Import a file</span><small>Add stock from a spreadsheet, or restore a backup</small></button><button type="button" role="menuitem" data-act="dl-stash" id="m-export" hidden><span>Export to spreadsheet</span><small>A CSV to view or edit. Importing it adds to your stock</small></button><button type="button" role="menuitem" data-act="dl-backup" id="m-backup" hidden><span>Export backup (full restore)</span><small>An exact copy. Importing it replaces everything</small></button><span class="who" id="who"></span><button type="button" role="menuitem" data-act="sign-out"><span>Sign out</span></button></div></div>
     </div>
   </header>
 
@@ -569,7 +567,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
     <section class="panel" id="stock-sec">
       <div class="panel-head">
         <h2>Your stock</h2>
-        <button type="button" class="btn" data-act="open-load">+ Add oil or filters</button>
+        <button type="button" class="btn" data-act="open-load">+ Add<span class="lg"> oil or filters</span></button>
       </div>
       <div id="stock"></div>
     </section>
@@ -590,11 +588,12 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 <dialog id="dlg-log" aria-labelledby="lg-title" tabindex="-1">
   <div class="dlg-head"><div><p class="kicker" id="lg-kick"></p><h3 id="lg-title">Oil change</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="log" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
+    <p class="dlg-sub" id="lg-sub" hidden>For a change you already did. Your stock isn't touched.</p>
     <button type="button" class="link lg-mode" data-act="log-mode" id="lg-mode">Log a top-off instead</button>
     <form id="log-form" class="stack" novalidate>
       <label class="f" for="f-veh">Vehicle<select id="f-veh"></select></label>
       <div class="row2" id="f-meta">
-        <label class="f" for="f-date"><span class="lt">Date of the change<span class="req" aria-hidden="true">*</span></span><input type="date" id="f-date" required></label>
+        <label class="f" for="f-date"><span class="lt"><span id="f-date-l">Date of the change</span><span class="req" aria-hidden="true">*</span></span><input type="date" id="f-date" required></label>
         <label class="f" for="f-odo" id="f-odo-wrap">Odometer at the change<input type="text" id="f-odo" inputmode="numeric" autocomplete="off" placeholder="Mileage"></label>
       </div>
       <fieldset>
@@ -604,9 +603,9 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       </fieldset>
       <div id="f-pour"></div>
       <label class="f" for="f-filter" id="f-filter-wrap" hidden>Oil filter used<select id="f-filter"></select></label>
-      <label class="f" for="f-fbrand" id="f-fbrand-wrap" hidden><input type="text" id="f-fbrand" placeholder="Brand" aria-label="Filter brand" autocomplete="off"></label>
+      <label class="f" for="f-fbrand" id="f-fbrand-wrap" hidden><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fbrand" list="dl-brand" placeholder="Brand" autocomplete="off"></label>
       <div id="f-preview" class="preview" aria-live="polite"></div>
-      <div class="idle-acts"><button type="submit" id="f-submit" class="btn primary">Log it</button><button type="button" class="btn" data-act="dlg-close" data-id="log">Cancel</button></div>
+      <div class="dlg-acts"><button type="submit" id="f-submit" class="btn primary">Log it</button><button type="button" class="btn" data-act="dlg-close" data-id="log">Cancel</button></div>
     </form>
   </div>
 </dialog>
@@ -651,7 +650,6 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       <label class="f" for="nv-int">Oil change interval (mi)<input type="number" id="nv-int" inputmode="numeric" min="500" step="500" placeholder="5000" value="5000"></label><p class="hint" style="margin:-12px 0 0">You get a reminder 500 mi before this when you update mileage.</p>
       <div class="row2">
         <label class="f" for="nv-cap"><span class="lt">Oil fill with filter (qt)<span class="req" aria-hidden="true">*</span></span><input type="number" id="nv-cap" required inputmode="decimal" step="0.25" min="0.25" value="6"></label>
-        <label class="f" for="nv-oil">Usual oil<select id="nv-oil"></select></label>
       </div>
       <label class="f" for="nv-notes">Notes<textarea id="nv-notes" rows="5" placeholder="Anything worth remembering, like drain plug size or torque specs"></textarea></label>
       <p id="nv-err" class="hint" style="color:var(--low)" hidden></p>
@@ -677,7 +675,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
         <fieldset><legend>Which oil?</legend><div class="chiprow" id="ao-pick"></div></fieldset>
         <div id="ao-new" class="stack" hidden>
           <div class="row2">
-            <label class="f" for="a-brand"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="a-brand" required list="dl-brand" placeholder="Brand name" autocomplete="off"></label>
+            <label class="f" for="a-brand"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="a-brand" required list="dl-brand" placeholder="Brand" autocomplete="off"></label>
             <label class="f" for="a-prod">Product<input type="text" id="a-prod" list="dl-prod" autocomplete="off"></label>
           </div>
           <fieldset class="gfield"><legend>Weight<span class="req" aria-hidden="true">*</span></legend><div class="grade-row"><input type="text" id="a-gw" inputmode="numeric" maxlength="2" placeholder="5" aria-label="Winter rating, optional"><span class="g-w" aria-hidden="true">W-</span><input type="text" id="a-gv" inputmode="numeric" maxlength="3" placeholder="30" aria-label="Viscosity"></div><p class="hint">Winter rating is optional. Leave it blank for straight weights like SAE 30.</p></fieldset>
@@ -786,7 +784,7 @@ function addLeft(list,spec,size,left){
 }
 
 /* ---------- data ---------- */
-function newSierra(){return {id:'v_sierra',name:'2018 GMC Sierra',detail:'All Terrain · 5.3L',capacityQt:8,oilId:''}}
+function newSierra(){return {id:'v_sierra',name:'2018 GMC Sierra',detail:'All Terrain · 5.3L',capacityQt:8}}
 function blank(){return {v:4,vehicles:[],oils:[],filters:[],last:null}}
 function normalize(d){
   if(!d||typeof d!=='object')return blank();
@@ -812,7 +810,7 @@ function normalize(d){
     o.sizes=arr(o.sizes).map(function(x){return {sizeQt:+x.sizeQt,count:Math.round(+x.count)}}).filter(function(x){return x.sizeQt>0&&x.count>0}).sort(function(a,c){return c.sizeQt-a.sizeQt});
     if(!(o.open&&o.open.sizeQt>0&&o.open.leftQt>0))o.open=null;
   });
-  b.vehicles.forEach(function(v){if(v.oilId===undefined)v.oilId=''});
+  b.vehicles.forEach(function(v){delete v.oilId});
   b.vehicles.forEach(function(v){
     var lc=v.lastChange;if(!lc||lc.logId||!lc.date)return;
     if(!Array.isArray(v.log))v.log=[];
@@ -878,7 +876,7 @@ function mergeFilter(nf){
 function resolveVehicle(name,created){
   var n=String(name).trim().toLowerCase();if(!n)return '';
   for(var i=0;i<state.vehicles.length;i++){var vn=state.vehicles[i].name.toLowerCase();if(vn===n||vn.indexOf(n)>=0||n.indexOf(vn)>=0)return state.vehicles[i].id}
-  var v={id:uid(),name:String(name).trim(),detail:'',capacityQt:5,oilId:''};
+  var v={id:uid(),name:String(name).trim(),detail:'',capacityQt:5};
   state.vehicles.push(v);created.push(v.name);return v.id;
 }
 function setScope(s){scope=s;try{localStorage.setItem(SCOPE_KEY,s)}catch(e){}if(vehicle(s)){formVeh=addVeh=fltVeh=s}}
@@ -887,8 +885,9 @@ function oilsSorted(list){return list.slice().sort(function(a,b){return oilTotal
 /* weight inputs */
 function parseGrade(g){g=String(g||'');var m=g.match(/(\d{1,2})\s*w\s*-?\s*(\d{2,3})/i);if(m)return {w:m[1],v:m[2]};var n=g.match(/(\d{2,3})/);return {w:'',v:n?n[1]:''}}
 function setGrade(pre,g){var p=parseGrade(g);$('#'+pre+'-gw').value=p.w;$('#'+pre+'-gv').value=p.v}
-function getGrade(pre){
-  var w=$('#'+pre+'-gw').value.trim().replace(/w$/i,''),v=$('#'+pre+'-gv').value.trim();
+function getGrade(pre){return gradeOf($('#'+pre+'-gw').value,$('#'+pre+'-gv').value)}
+function gradeOf(w,v){
+  w=String(w||'').trim().replace(/w$/i,'');v=String(v||'').trim();
   if(w&&!/^\d{1,2}$/.test(w))return {err:'The winter rating is a number like 0, 5 or 10.'};
   if(v&&!/^\d{2,3}$/.test(v))return {err:'The viscosity is a number like 20, 30 or 40.'};
   if(w&&!v)return {err:'Add the viscosity after the W, like 30.'};
@@ -1054,22 +1053,6 @@ function renderEB(){
 }
 function openEdit(kind,id){
   var h='';
-  if(kind==='logadd'){
-    var av=vehicle(id);if(!av)return;
-    editing={kind:'logadd',id:id,type:'full'};
-    $('#de-title').textContent='Add to history';
-    var ao=av.oilId?findOil(av.oilId):null;
-    h='<p class="dlg-sub">'+esc(av.name)+'. For a change you already did. Your stock isn\'t touched.</p><form id="edit-form" class="stack" novalidate>'
-      +'<div class="tabs" role="group" aria-label="Type"><button type="button" class="chip" data-act="la-type" data-id="full" aria-pressed="true">Oil change</button><button type="button" class="chip" data-act="la-type" data-id="topoff" aria-pressed="false">Top-off</button></div>'
-      +'<div class="row2"><label class="f" for="la-date"><span class="lt">Date<span class="req" aria-hidden="true">*</span></span><input type="date" id="la-date" required max="'+isoDay(new Date())+'"></label>'
-      +'<label class="f" for="la-odo" id="la-odo-wrap">Odometer<input type="text" id="la-odo" inputmode="numeric" autocomplete="off" placeholder="Mileage"></label></div>'
-      +'<div class="row2"><label class="f" for="la-oil">Oil<input type="text" id="la-oil" autocomplete="off" placeholder="Brand and weight" value="'+esc(ao?oilLabel(ao):'')+'"></label>'
-      +'<label class="f" for="la-qt"><span class="lt">Quarts<span class="req" aria-hidden="true">*</span></span><input type="number" id="la-qt" inputmode="decimal" step="0.25" min="0" required value="'+q(av.capacityQt)+'"></label></div>'
-      +'<label class="f" for="la-flt" id="la-flt-wrap">Filter<input type="text" id="la-flt" autocomplete="off" placeholder="Brand and part number"></label>'
-      +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
-      +'<div class="dlg-acts"><button type="submit" class="btn primary">Add to history</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
-    $('#edit-body').innerHTML=h;showDlg('#dlg-edit');var dd=$('#dlg-edit');dd.scrollTop=0;dd.focus();return;
-  }
   if(kind==='log'){
     var fl=findLog(id);if(!fl)return;var e=fl.e;
     editing={kind:'log',id:id};
@@ -1114,9 +1097,7 @@ function openEdit(kind,id){
       +'<label class="f" for="e-vdetail">Engine or trim<input type="text" id="e-vdetail" maxlength="60" value="'+esc(vv.detail||'')+'"></label>'
       +gradeFields('ev','Oil weight',true)
       +'<label class="f" for="e-vint">Oil change interval (mi)<input type="number" id="e-vint" inputmode="numeric" min="500" step="500" placeholder="5000" value="'+(vv.interval||5000)+'"></label><p class="hint" style="margin:-12px 0 0">You get a reminder 500 mi before this when you update mileage.</p>'
-      +'<div class="row2"><label class="f" for="e-vcap"><span class="lt">Oil fill with filter (qt)<span class="req" aria-hidden="true">*</span></span><input type="number" id="e-vcap" required inputmode="decimal" step="0.25" min="0.25" value="'+vv.capacityQt+'"></label>'
-      +'<label class="f" for="e-voil">Usual oil<select id="e-voil">'+oilOptions(vv.oilId||'')+'</select></label></div>'
-      +'<p class="hint" style="margin:0">The usual oil is picked first when you log a change or add stock for this vehicle.</p>'
+      +'<div class="row2"><label class="f" for="e-vcap"><span class="lt">Oil fill with filter (qt)<span class="req" aria-hidden="true">*</span></span><input type="number" id="e-vcap" required inputmode="decimal" step="0.25" min="0.25" value="'+vv.capacityQt+'"></label></div>'
       +'<label class="f" for="e-vnotes">Notes<textarea id="e-vnotes" rows="5" placeholder="Anything worth remembering, like drain plug size or torque specs">'+esc(vv.notes||'')+'</textarea></label>'
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
       +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
@@ -1212,23 +1193,27 @@ function renderLogSum(){
   }
   el.innerHTML=h;
 }
-var logMode='full';
+var logMode='full',logPast=false;
 function fmtDate(iso){var d=new Date(iso+'T12:00:00');return isNaN(d)?iso:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
 function agoText(iso){var d=new Date(iso+'T12:00:00'),n=Math.round((Date.now()-d)/864e5);if(isNaN(n))return '';if(n<=0)return 'today';if(n===1)return 'yesterday';if(n<45)return n+' days ago';var m=Math.round(n/30.4);if(m<18)return m+plural(m,' month',' months')+' ago';var y=Math.round(n/365*10)/10;return q(y)+' years ago'}
 function applyLogMode(){
   var top=logMode==='topoff';
   if(top){formLines=[{oilId:firstAvail(),qt:1,touched:true,picked:false}];filterPicked=true;formFilter='';pourSel={}}
   else resetForm();
-  $('#lg-title').textContent=top?'Top-off':'Oil change';
-  $('#lg-mode').textContent=top?'Log a full oil change instead':'Log a top-off instead';
-  $('#f-meta').hidden=top;
+  $('#lg-title').textContent=logPast?(top?'Add a top-off':'Add an oil change'):(top?'Top-off':'Oil change');
+  $('#lg-mode').textContent=top?(logPast?'Add a full oil change instead':'Log a full oil change instead'):(logPast?'Add a top-off instead':'Log a top-off instead');
+  $('#lg-sub').hidden=!logPast;
+  $('#f-meta').hidden=top&&!logPast;$('#f-odo-wrap').hidden=top;
+  $('#f-date-l').textContent=top?'Date':'Date of the change';
+  $('#f-pour').style.display=logPast?'none':'';
+  $('#f-submit').textContent=logPast?'Add to history':'Log it';
   var v=vehicle(formVeh);$('#lg-kick').textContent=v?v.name:'';
   var cm=curMiles(v);$('#f-odo').placeholder=cm?'Last known '+fmtMi(cm.mi):'Mileage';
   reconcileLines();renderLines();renderFilterSelect();updateFormPreview();
 }
-function setLog(on,mode){
+function setLog(on,mode,past){
   if(on){
-    logOpen=true;logMode=mode||'full';$('#f-odo').value='';var fd=$('#f-date');fd.value=isoDay(new Date());fd.max=fd.value;applyLogMode();showDlg('#dlg-log');
+    logOpen=true;logMode=mode||'full';logPast=!!past;fillDatalists();$('#f-odo').value='';var fd=$('#f-date');fd.value=isoDay(new Date());fd.max=fd.value;applyLogMode();showDlg('#dlg-log');
     /* no field starts selected: focus the dialog itself so Tab still starts at the top */
     var dl=$('#dlg-log');dl.scrollTop=0;dl.focus();
   }else closeDlg('#dlg-log');
@@ -1290,6 +1275,7 @@ function weightMix(sc){
 function vdetail(v){return v?[v.detail,v.weight].filter(Boolean).join(' · '):''}
 function renderHero(){
   var v=vehicle(scope),h='';
+  var ev0=$('#m-editveh');ev0.hidden=!v;if(v){ev0.dataset.id=v.id;ev0.querySelector('span').textContent='Edit '+v.name}
   $('#kick').textContent=v?[v.name,vdetail(v)].filter(Boolean).join(' · '):(scope==='none'?'Not assigned to a vehicle':'All vehicles');
   var emptyAll=!state.oils.length&&!state.filters.length;
   if(v){
@@ -1452,7 +1438,7 @@ function renderStock(){
     var head='<section class="grp"><div class="grp-h"><h3>'+esc(g.title)+'</h3>'+(g.detail?'<span>'+esc(g.detail)+'</span>':'')+'</div>';
     if(!oils.length&&!fl.length)return head+'<p class="none">No oil or filters in stock yet.</p></section>';
     return head
-      +'<div class="ssec"><h4 class="sub">Oil</h4>'+(oils.length?oilGroupsHTML(oils,c,veh?veh.oilId:''):'<p class="none">No oil here yet.</p>')+'</div>'
+      +'<div class="ssec"><h4 class="sub">Oil</h4>'+(oils.length?oilGroupsHTML(oils,c):'<p class="none">No oil here yet.</p>')+'</div>'
       +'<div class="ssec"><h4 class="sub">Oil filters</h4>'+(fl.length?filtersHTML(fl):'<p class="none">No filters here yet.</p>')+'</div></section>';
   }).join('');
   renderHistory();
@@ -1475,7 +1461,6 @@ function renderVehSelects(){
 /* ---------- log form ---------- */
 function firstAvail(){
   var v=vehicle(formVeh),has=function(o){return oilTotal(o)>0};
-  if(v&&v.oilId){var u=findOil(v.oilId);if(u&&has(u))return u.id}
   var pick=function(pred){var l=oilsSorted(state.oils.filter(function(o){return has(o)&&pred(o)}));return l.length?l[0].id:''};
   return pick(function(o){return formVeh&&vidOf(o)===formVeh})||pick(function(o){return vidOf(o)===''})||pick(function(){return true});
 }
@@ -1490,8 +1475,8 @@ function renderLines(){
   var opts=function(sel){
     var mine='',any='',other='';
     oilsSorted(state.oils).forEach(function(o){
-      var l=oilTotal(o);if(!(l>0||o.id===sel))return;
-      var op='<option value="'+esc(o.id)+'"'+(o.id===sel?' selected':'')+'>'+esc(oilLabel(o))+' ('+q(l)+' qt)</option>';
+      var l=oilTotal(o);if(!(l>0||o.id===sel||logPast))return;
+      var op='<option value="'+esc(o.id)+'"'+(o.id===sel?' selected':'')+'>'+esc(oilLabel(o))+(logPast?'':' ('+q(l)+' qt)')+'</option>';
       var v=vidOf(o);
       if(formVeh&&v===formVeh)mine+=op;else if(v==='')any+=op;else other+=op;
     });
@@ -1503,18 +1488,23 @@ function renderLines(){
       +'<input type="number" data-k="qt" aria-label="Quarts '+(i+1)+'" inputmode="decimal" step="0.25" min="0" value="'+(isFinite(ln.qt)?ln.qt:'')+'">'
       +'<span class="unit">qt</span>'
       +(formLines.length>1?'<button type="button" class="xbtn" data-act="rm-line" data-i="'+i+'" aria-label="Remove this oil line">&times;</button>':'')
-      +(ln.oilId===''?'<input type="text" class="ext-b" data-k="brand" aria-label="Oil brand '+(i+1)+'" placeholder="Brand" autocomplete="off" value="'+esc(ln.brand||'')+'"><input type="text" class="ext-g" data-k="grade" aria-label="Oil weight '+(i+1)+'" placeholder="5W-30" autocomplete="off" value="'+esc(ln.grade||'')+'">':'')+'</div>';
+      +(ln.oilId===''?'<div class="ext stack">'
+        +'<label class="f" for="lb'+i+'"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="lb'+i+'" data-k="brand" list="dl-brand" placeholder="Brand" autocomplete="off" value="'+esc(ln.brand||'')+'"></label>'
+        +'<label class="f" for="lp'+i+'">Product<input type="text" id="lp'+i+'" data-k="product" list="dl-prod" autocomplete="off" value="'+esc(ln.product||'')+'"></label>'
+        +gradeFields('lg'+i,'Weight')+'</div>':'')+'</div>';
   }).join('');
+  formLines.forEach(function(ln,i){if(ln.oilId===''){$('#lg'+i+'-gw').value=ln.gw||'';$('#lg'+i+'-gv').value=ln.gv||''}});
+  syncCombos();
 }
-function filterChoices(){return state.filters.filter(function(f){var v=vidOf(f);return filterLeft(f)>0&&(v===''||v===formVeh)})}
+function filterChoices(){return state.filters.filter(function(f){var v=vidOf(f);return (logPast||filterLeft(f)>0)&&(v===''||v===formVeh)})}
 function renderFilterSelect(){
   var wrap=$('#f-filter-wrap'),sel=$('#f-filter'),ch=filterChoices();
   if(formFilter&&formFilter!=='__ext'&&!ch.some(function(f){return f.id===formFilter}))formFilter='';
   if(!filterPicked&&!formFilter&&ch.length){formFilter=(ch.filter(function(f){return formVeh&&vidOf(f)===formVeh})[0]||ch[0]).id}
   wrap.hidden=false;
-  var bw=$('#f-fbrand-wrap');bw.hidden=formFilter!=='__ext';if(document.activeElement!==$('#f-fbrand'))$('#f-fbrand').value=formFilterBrand;
+  var bw=$('#f-fbrand-wrap');bw.hidden=formFilter!=='__ext';if(document.activeElement!==$('#f-fbrand'))$('#f-fbrand').value=formFilterBrand;syncCombos();
   if(document.activeElement===sel)return;
-  sel.innerHTML='<option value="">No filter</option>'+ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===formFilter?' selected':'')+'>'+esc(filterName(f))+' ('+q(filterLeft(f))+' on hand)</option>'}).join('')+'<option value="__ext"'+(formFilter==='__ext'?' selected':'')+'>Not from my stash</option>';
+  sel.innerHTML='<option value="">No filter</option>'+ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===formFilter?' selected':'')+'>'+esc(filterName(f))+(logPast?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join('')+'<option value="__ext"'+(formFilter==='__ext'?' selected':'')+'>Not from my stash</option>';
 }
 function validateForm(){
   var errs=[],notes=[],agg={},order=[],total=0;
@@ -1522,15 +1512,23 @@ function validateForm(){
   formLines.forEach(function(ln,i){var qt=Number(ln.qt);if(!(qt>0))return;total+=qt;var k=ln.oilId||('ext'+i);if(!ln.oilId)ext[k]=ln;if(!(k in agg)){agg[k]=0;order.push(k)}agg[k]=r2(agg[k]+qt)});
   if(total<=0)errs.push('Enter how many quarts you used.');
   var rows=order.map(function(k){
-    if(ext[k]){var el=ext[k],nm=[brandDisp((el.brand||'').trim()),normGrade((el.grade||'').trim()).toUpperCase()].filter(Boolean).join(' ');return {label:(nm?nm+' · ':'')+'not from my stash',name:nm,brand:brandDisp((el.brand||'').trim()),grade:normGrade((el.grade||'').trim()).toUpperCase(),qt:agg[k],ext:true}}
+    if(ext[k]){
+      var el=ext[k],br=brandDisp((el.brand||'').trim()),pr=(el.product||'').trim(),gg=gradeOf(el.gw,el.gv);
+      if(!br)errs.push('Enter the brand of the oil that isn\'t from your stash.');
+      else if(gg.err)errs.push(gg.err);
+      else if(!gg.g)errs.push('Enter the weight of the oil that isn\'t from your stash, like 30.');
+      var nm=[br,pr,gg.g||''].filter(Boolean).join(' ');
+      return {label:(nm?nm+' · ':'')+'not from my stash',name:nm,brand:br,product:pr,grade:gg.g||'',qt:agg[k],ext:true}}
     var o=findOil(k);if(!o)return {label:'Removed oil',qt:agg[k]};
+    if(logPast)return {id:k,label:oilLabel(o),qt:agg[k]};
     var have=oilTotal(o),pp=pourPlans(o,agg[k]),plan=null;
     if(!pp.ok)errs.push(oilLabel(o)+' has '+q(have)+' qt, you entered '+q(agg[k])+'. Add stock, lower the amount, or pick another oil.');
     else plan=pp.opts.filter(function(p){return p.sig===pourSel[k]})[0]||pp.opts[0];
     return {id:k,label:oilLabel(o),qt:agg[k],have:have,after:r2(have-agg[k]),plan:plan,opts:pp.opts};
   });
   var fr=null;
-  if(formFilter==='__ext'){var fb=brandDisp(formFilterBrand.trim());fr={label:(fb?fb+' · ':'')+'not from my stash',name:fb,ext:true}}
+  if(formFilter==='__ext'){var fb=brandDisp(formFilterBrand.trim());if(!fb)errs.push('Enter the filter brand.');fr={label:(fb?fb+' · ':'')+'not from my stash',name:fb,ext:true}}
+  else if(formFilter&&logPast){var pf=findFilter(formFilter);if(pf)fr={label:filterName(pf)}}
   else if(formFilter){var f=findFilter(formFilter);if(!f||filterLeft(f)<1)errs.push('That filter is out of stock. Add some or choose No filter.');else fr={label:filterName(f),left:filterLeft(f)}}
   var fc=capFor(formVeh);
   if(total>fc+0.001)notes.push('That is more than the '+q(fc)+' qt fill.');
@@ -1556,7 +1554,12 @@ function renderPour(v){
   if(fid){var el=document.getElementById(fid);if(el)el.focus()}
 }
 function updateFormPreview(){
-  var v=validateForm(),h='';
+  var v=validateForm(),h='',pvEl=$('#f-preview');
+  if(logPast){
+    var eh=v.errs.map(function(e){return '<p class="err">'+esc(e)+'</p>'}).join('');
+    pvEl.classList.add('idle');pvEl.style.display=eh?'':'none';pvEl.innerHTML=eh;$('#f-submit').disabled=!v.ok;return;
+  }
+  pvEl.style.display='';
   renderPour(v);
   v.rows.forEach(function(r){
     h+='<div class="pv"><span>'+esc(r.label)+'</span><span class="mono">'+(r.have!=null?q(r.have)+' → '+q(Math.max(0,r.after))+' qt':q(r.qt)+' qt')+'</span></div>';
@@ -1566,7 +1569,7 @@ function updateFormPreview(){
   if(v.rows.length)h+='<div class="pv tot"><span>Total oil used</span><span class="mono">'+q(v.total)+' qt</span></div>';
   v.errs.forEach(function(e){h+='<p class="err">'+esc(e)+'</p>'});
   v.notes.forEach(function(e){h+='<p class="note">'+esc(e)+'</p>'});
-  var pvEl=$('#f-preview');pvEl.classList.toggle('idle',!h);
+  pvEl.classList.toggle('idle',!h);
   pvEl.innerHTML=h?'<p class="pv-h">This change uses</p>'+h:'<span class="note">Nothing to log yet.</span>';
   $('#f-submit').disabled=!v.ok;
 }
@@ -1717,7 +1720,7 @@ function applyImport(){
   pv.forEach(function(row){
     var hit=null,nm=row.name.trim().toLowerCase();
     state.vehicles.forEach(function(v){if(!hit&&v.name.trim().toLowerCase()===nm)hit=v});
-    if(!hit){hit={id:uid(),name:row.name.trim(),detail:'',capacityQt:5,oilId:''};state.vehicles.push(hit)}
+    if(!hit){hit={id:uid(),name:row.name.trim(),detail:'',capacityQt:5};state.vehicles.push(hit)}
     if(row.detail)hit.detail=row.detail;
     if(row.weight)hit.weight=row.weight;
     if(row.fill>0)hit.capacityQt=row.fill;
@@ -1728,12 +1731,6 @@ function applyImport(){
     addLeft(state.oils,{vehicleId:vId,brand:it.brand,product:it.product,grade:it.grade},it.sizeQt,it.left);
   });
   pending.filters.forEach(function(f){mergeFilter({vehicleId:f.vehicleName?resolveVehicle(f.vehicleName,created):assign,brand:f.brand,partNo:f.partNo,qty:f.qty,used:f.used})});
-  vset.forEach(function(x){
-    if(!x.usual)return;
-    var k=keyOf(x.usual),pick=null;
-    state.oils.forEach(function(o){if(keyOf(oilLabel(o))===k&&(!pick||(vidOf(o)===x.v.id&&vidOf(pick)!==x.v.id)))pick=o});
-    if(pick)x.v.oilId=pick.id;
-  });
   state.last=null;pending=null;resetForm();closeDlg('#dlg-load');save();
   toast(n+plural(n,' row',' rows')+' loaded.'+(created.length?' Added '+created.join(', ')+'. Set its oil fill under the vehicle.':''));
 }
@@ -1770,7 +1767,7 @@ document.addEventListener('click',function(e){
     /* switching while the bar is pinned: land on the top of the new vehicle's dashboard, just under the bar */
     if(wasStuck){var hy=$('.hero').getBoundingClientRect().top+window.scrollY-vw.offsetHeight-stickTop()-12;if(window.scrollY>hy)window.scrollTo({top:Math.max(0,hy),behavior:'instant'})}
   }
-  else if(act==='veh-new'){$('#nv-weight').innerHTML=gradeFields('nv','Oil weight',true);$('#nv-int').value='5000';$('#nv-oil').innerHTML=oilOptions('');['#nv-name','#nv-detail','#nv-notes'].forEach(function(x){$(x).value=''});$('#nv-cap').value='6';$('#nv-err').hidden=true;showDlg('#dlg-veh');var dv=$('#dlg-veh');dv.scrollTop=0;dv.focus()}
+  else if(act==='veh-new'){$('#nv-weight').innerHTML=gradeFields('nv','Oil weight',true);$('#nv-int').value='5000';['#nv-name','#nv-detail','#nv-notes'].forEach(function(x){$(x).value=''});$('#nv-cap').value='6';$('#nv-err').hidden=true;showDlg('#dlg-veh');var dv=$('#dlg-veh');dv.scrollTop=0;dv.focus()}
   else if(act==='open-load')openLoad();
   else if(act==='open-import')openLoad('upload');
   else if(act==='veh-photo'){menuId=null;renderStock();renderHero();photoFor=id;var pf=$('#photo-file'),host=document.querySelector('dialog[open]')||document.body;if(pf.parentNode!==host)host.appendChild(pf);pf.value='';pf.click()}
@@ -1817,26 +1814,20 @@ document.addEventListener('click',function(e){
     });
   }
   else if(act==='sign-out'){setAppMenu(false);if(sb)sb.auth.signOut()}
-  else if(act==='hist-add'){var hv=vehicle(scope);if(hv)openEdit('logadd',hv.id)}
-  else if(act==='la-type'&&editing&&editing.kind==='logadd'){
-    editing.type=id;
-    document.querySelectorAll('[data-act="la-type"]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.id===id))});
-    $('#la-odo-wrap').hidden=$('#la-flt-wrap').hidden=id==='topoff';
-    if(id==='topoff'&&$('#la-qt').value===q(vehicle(editing.id).capacityQt))$('#la-qt').value='1';
-  }
+  else if(act==='hist-add'){var hv=vehicle(scope);if(hv){formVeh=hv.id;setLog(true,'full',true)}}
   else if(act==='hist-more'){histN+=5;renderHistory()}
   else if(act==='hist-less'){histN=3;renderHistory();var hs=$('#hist-sec');if(hs&&hs.getBoundingClientRect().top<0)hs.scrollIntoView({block:'start'})}
   else if(act==='rm-log'){
     menuId=null;renderStock();
     var fl=findLog(id);if(!fl)return;
     var e=fl.e,back=[];
-    arr(e.oils).forEach(function(x){if(x.oilId&&findOil(x.oilId))back.push(q(x.qt)+' qt of '+oilLabel(findOil(x.oilId)))});
-    if(e.filter&&e.filter.filterId&&findFilter(e.filter.filterId))back.push('1 '+filterName(findFilter(e.filter.filterId)));
+    if(!e.past)arr(e.oils).forEach(function(x){if(x.oilId&&findOil(x.oilId))back.push(q(x.qt)+' qt of '+oilLabel(findOil(x.oilId)))});
+    if(!e.past&&e.filter&&e.filter.filterId&&findFilter(e.filter.filterId))back.push('1 '+filterName(findFilter(e.filter.filterId)));
     var exact=state.last&&state.last.logId===e.id;
     askDelete('Delete entry',(e.kind==='topoff'?'Delete the top-off on ':'Delete the oil change on ')+fmtDate(e.date)+'?'+(back.length?' This puts '+back.join(' and ')+' back in your stock.':''),'Delete',function(){
       if(exact){undoLast();save();toast('Entry deleted.'+(back.length?' Stock put back.':''));return}
-      arr(e.oils).forEach(function(x){var o=x.oilId?findOil(x.oilId):null;if(o)returnOil(o,x.qt)});
-      if(e.filter&&e.filter.filterId){var ff=findFilter(e.filter.filterId);if(ff)ff.used=Math.max(0,(ff.used||0)-1)}
+      if(!e.past)arr(e.oils).forEach(function(x){var o=x.oilId?findOil(x.oilId):null;if(o)returnOil(o,x.qt)});
+      if(!e.past&&e.filter&&e.filter.filterId){var ff=findFilter(e.filter.filterId);if(ff)ff.used=Math.max(0,(ff.used||0)-1)}
       fl.v.log=arr(fl.v.log).filter(function(x){return x.id!==e.id});
       recomputeLast(fl.v);
       if(state.last&&state.last.logId===e.id)state.last=null;
@@ -1856,7 +1847,6 @@ document.addEventListener('click',function(e){
     var oo=findOil(id);menuId=null;renderStock();if(!oo)return;
     askDelete('Delete oil','Delete '+oilLabel(oo)+' ('+q(oilTotal(oo))+' qt) from your stock?','Delete oil',function(){
       state.oils=state.oils.filter(function(o){return o.id!==id});
-      state.vehicles.forEach(function(v){if(v.oilId===id)v.oilId=''});
       state.last=null;save();toast('Oil removed from stock.');
     });
   }else if(act==='rm-filter'){
@@ -1875,13 +1865,13 @@ document.addEventListener('click',function(e){
   }else if(act==='imp-add')applyImport();
   else if(act==='imp-cancel'){pending=null;renderImport()}
   else if(act==='dl-stash'){
-    var rows=[['Type','Vehicle','Brand','Product or part','Weight','Size','Count','Remaining','Detail','Oil fill (qt)','Usual oil']];
-    state.vehicles.forEach(function(v){var u=v.oilId?findOil(v.oilId):null;rows.push(['Vehicle',v.name,'','',v.weight||'','','','',v.detail||'',q(v.capacityQt),u?oilLabel(u):''])});
+    var rows=[['Type','Vehicle','Brand','Product or part','Weight','Size','Count','Remaining','Detail','Oil fill (qt)']];
+    state.vehicles.forEach(function(v){rows.push(['Vehicle',v.name,'','',v.weight||'','','','',v.detail||'',q(v.capacityQt)])});
     state.oils.forEach(function(o){
-      arr(o.sizes).forEach(function(x){rows.push(['Oil',vname(vidOf(o)),brandDisp(o.brand),o.product,o.grade,q(x.sizeQt)+' qt',x.count,q(x.sizeQt*x.count)+' qt','','',''])});
-      if(o.open)rows.push(['Oil',vname(vidOf(o)),brandDisp(o.brand),o.product,o.grade,q(o.open.sizeQt)+' qt',1,q(o.open.leftQt)+' qt','','','']);
+      arr(o.sizes).forEach(function(x){rows.push(['Oil',vname(vidOf(o)),brandDisp(o.brand),o.product,o.grade,q(x.sizeQt)+' qt',x.count,q(x.sizeQt*x.count)+' qt','',''])});
+      if(o.open)rows.push(['Oil',vname(vidOf(o)),brandDisp(o.brand),o.product,o.grade,q(o.open.sizeQt)+' qt',1,q(o.open.leftQt)+' qt','','']);
     });
-    state.filters.forEach(function(f){rows.push(['Filter',vname(vidOf(f)),brandDisp(f.brand),f.partNo,'','',r2(f.qty),q(filterLeft(f)),'','',''])});
+    state.filters.forEach(function(f){rows.push(['Filter',vname(vidOf(f)),brandDisp(f.brand),f.partNo,'','',r2(f.qty),q(filterLeft(f)),'',''])});
     saveFile('oil-stock.csv',csvOf(rows));
   }else if(act==='retry-sync'){if(syncState==='error'){if(mode==='db')flush();else localSave()}}
 });
@@ -1911,20 +1901,6 @@ document.addEventListener('submit',function(e){
   if(f.id!=='edit-form'||!editing)return;
   e.preventDefault();
   var err=$('#e-err'),fail=function(m){err.hidden=false;err.textContent=m};
-  if(editing.kind==='logadd'){
-    var lv=vehicle(editing.id);if(!lv){closeDlg('#dlg-edit');return}
-    var ld=$('#la-date').value,lq=parseFloat($('#la-qt').value),top=editing.type==='topoff';
-    if(!/^\d{4}-\d\d-\d\d$/.test(ld)){fail('Pick the date.');return}
-    if(ld>isoDay(new Date())){fail('The date can\'t be in the future.');return}
-    if(!(lq>0)){fail('Enter how many quarts.');return}
-    var lo=top?NaN:parseFloat($('#la-odo').value.replace(/[^\d.]/g,'')),on=$('#la-oil').value.trim(),fn=top?'':$('#la-flt').value.trim();
-    if(!Array.isArray(lv.log))lv.log=[];
-    var ne={id:uid(),t:0,added:true,kind:top?'topoff':'full',date:ld,odo:lo>0?Math.round(lo):null,total:r2(lq),oils:[{label:on||'oil',qt:r2(lq)}],filter:fn?{label:fn}:null};
-    lv.log.push(ne);
-    recomputeLast(lv);state.last=null;
-    var lcm=curMiles(lv);if(ne.odo&&(!lcm||ne.odo>lcm.mi))lv.mileage={mi:ne.odo,date:ld};
-    closeDlg('#dlg-edit');save();toast('Added to history.');return;
-  }
   if(editing.kind==='log'){
     var fl=findLog(editing.id);if(!fl){closeDlg('#dlg-edit');return}
     var e=fl.e,d=$('#e-ldate').value;
@@ -1935,7 +1911,7 @@ document.addEventListener('submit',function(e){
     arr(e.oils).forEach(function(x,i){
       if(!x.ext)return;
       x.brand=brandDisp($('#e-lb'+i).value.trim());x.grade=normGrade($('#e-lg'+i).value.trim()).toUpperCase();
-      var nm=[x.brand,x.grade].filter(Boolean).join(' ');
+      var nm=[x.brand,x.product,x.grade].filter(Boolean).join(' ');
       x.name=nm;x.label=(nm||'Oil')+' (not from stash)';
     });
     if(e.added){
@@ -1954,7 +1930,7 @@ document.addEventListener('submit',function(e){
     if(!nm){fail('Give the vehicle a name.');return}
     if(!(cp2>0)){fail('Enter the oil fill in quarts.');return}
     var evg=getGrade('ev');if(evg.err){fail(evg.err);return}
-    ev.name=nm;ev.detail=$('#e-vdetail').value.trim();ev.weight=evg.g||'';ev.notes=$('#e-vnotes').value.trim();ev.interval=Math.round(parseFloat($('#e-vint').value))||5000;ev.capacityQt=cp2;ev.oilId=$('#e-voil').value;
+    ev.name=nm;ev.detail=$('#e-vdetail').value.trim();ev.weight=evg.g||'';ev.notes=$('#e-vnotes').value.trim();ev.interval=Math.round(parseFloat($('#e-vint').value))||5000;ev.capacityQt=cp2;
     if(state.last&&state.last.vehicleId===ev.id)state.last.vehicleName=nm;
     closeDlg('#dlg-edit');resetForm();save();toast(nm+' updated.');return;
   }
@@ -1995,7 +1971,8 @@ form.addEventListener('input',function(e){
     var ln=formLines[+lineEl.dataset.i];if(!ln)return;
     if(t.dataset.k==='oil'){var wasExt=ln.oilId==='';ln.oilId=t.value;ln.picked=true;if(wasExt!==(ln.oilId===''))renderLines()}
     else if(t.dataset.k==='brand'){ln.brand=t.value}
-    else if(t.dataset.k==='grade'){ln.grade=t.value}
+    else if(t.dataset.k==='product'){ln.product=t.value}
+    else if(/^lg\d+-g[wv]$/.test(t.id)){var gi=+lineEl.dataset.i;ln.gw=$('#lg'+gi+'-gw').value;ln.gv=$('#lg'+gi+'-gv').value}
     else if(t.dataset.k==='qt'){ln.qt=t.value===''?NaN:parseFloat(t.value);ln.touched=true}
   }
   updateFormPreview();
@@ -2003,6 +1980,18 @@ form.addEventListener('input',function(e){
 form.addEventListener('submit',function(e){
   e.preventDefault();
   var v=validateForm();if(!v.ok)return;
+  if(logPast){
+    var pv=vehicle(formVeh);if(!pv){setLog(false);return}
+    var pd=$('#f-date').value,ptd=isoDay(new Date());if(!/^\d{4}-\d\d-\d\d$/.test(pd)||pd>ptd)pd=ptd;
+    var ptop=logMode==='topoff',po=ptop?NaN:parseFloat($('#f-odo').value.replace(/[^\d.]/g,''));
+    if(!Array.isArray(pv.log))pv.log=[];
+    var pe={id:uid(),t:0,past:true,kind:ptop?'topoff':'full',date:pd,odo:po>0?Math.round(po):null,total:v.total,
+      oils:v.rows.map(function(r){return r.ext?{label:(r.name||'Oil')+' (not from stash)',qt:r.qt,ext:true,name:r.name||'',brand:r.brand||'',product:r.product||'',grade:r.grade||''}:{oilId:r.id,label:r.label,qt:r.qt}}),
+      filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||''}:{filterId:formFilter,label:v.filter.label}):null};
+    pv.log.push(pe);recomputeLast(pv);state.last=null;
+    var pcm=curMiles(pv);if(pe.odo&&(!pcm||pe.odo>pcm.mi))pv.mileage={mi:pe.odo,date:pd};
+    logOpen=false;logPast=false;closeDlg('#dlg-log');resetForm();save();renderLogSum();toast('Added to history.');return;
+  }
   var snaps=[];
   v.rows.forEach(function(r){
     if(!r.id||!r.plan||!r.plan.ok)return;
@@ -2017,7 +2006,7 @@ form.addEventListener('submit',function(e){
     logId=uid();
     if(!Array.isArray(vv.log))vv.log=[];
     vv.log.push({id:logId,t:Date.now(),kind:logMode==='topoff'?'topoff':'full',date:ldt,odo:logMode!=='topoff'&&odo>0?Math.round(odo):null,total:v.total,
-      oils:v.rows.map(function(r){return r.ext?{label:(r.name||'Oil')+' (not from stash)',qt:r.qt,ext:true,name:r.name||'',brand:r.brand||'',grade:r.grade||''}:{oilId:r.id,label:r.label,qt:r.qt}}),
+      oils:v.rows.map(function(r){return r.ext?{label:(r.name||'Oil')+' (not from stash)',qt:r.qt,ext:true,name:r.name||'',brand:r.brand||'',product:r.product||'',grade:r.grade||''}:{oilId:r.id,label:r.label,qt:r.qt}}),
       filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||''}:{filterId:formFilter,label:v.filter.label}):null});
   }
   if(vv&&logMode!=='topoff'){
@@ -2040,14 +2029,14 @@ $('#veh-form').addEventListener('submit',function(e){
   var msg=!name?'Give the vehicle a name.':(!(cp>0)?'Enter the oil fill in quarts.':'');
   err.hidden=!msg;err.textContent=msg;if(msg)return;
   var ng=getGrade('nv');if(ng.err){err.hidden=false;err.textContent=ng.err;return}
-  var v={id:uid(),name:name,detail:$('#nv-detail').value.trim(),weight:ng.g||'',interval:Math.round(parseFloat($('#nv-int').value))||5000,capacityQt:cp,oilId:$('#nv-oil').value,notes:$('#nv-notes').value.trim()};
+  var v={id:uid(),name:name,detail:$('#nv-detail').value.trim(),weight:ng.g||'',interval:Math.round(parseFloat($('#nv-int').value))||5000,capacityQt:cp,notes:$('#nv-notes').value.trim()};
   state.vehicles.push(v);
   ['#nv-name','#nv-detail','#nv-notes'].forEach(function(s){$(s).value=''});
   closeDlg('#dlg-veh');setScope(v.id);resetForm();save();
   toast(name+' added. Use Add oil or filters to load its stock.');
 });
 
-$('#dlg-log').addEventListener('close',function(){if(logOpen){logOpen=false;resetForm();renderLines();renderFilterSelect();updateFormPreview();renderLogSum();var sb=$('[data-act="log-start"]');if(sb)sb.focus()}});
+$('#dlg-log').addEventListener('close',function(){if(logOpen){logOpen=false;logPast=false;resetForm();renderLines();renderFilterSelect();updateFormPreview();renderLogSum();var sb=$('[data-act="log-start"]');if(sb)sb.focus()}});
 var miVeh='',miConfirm=false;
 /* inside a frame (the Claude viewer), pin the bar below the viewer's floating buttons; hosted on its own it pins flush */
 try{if(window.self!==window.top)document.documentElement.classList.add('framed')}catch(e){document.documentElement.classList.add('framed')}
@@ -2104,8 +2093,8 @@ $('#add-form').addEventListener('submit',function(e){
   var sealed=ao.count-(openLeft!=null?1:0);
   if(sealed>0)addCount(o,r2(size),sealed);
   if(openLeft!=null)o.open={sizeQt:r2(size),leftQt:openLeft};
-  state.last=null;$('#a-open').value='';ao.count=1;ao.oilId=o.id;
-  resetForm();save();
+  state.last=null;$('#a-open').value='';ao.count=1;ao.oilId='new';
+  closeDlg('#dlg-load');resetForm();save();
   toast('Added '+(sealed+(openLeft!=null?1:0))+' × '+cName(size)+' to '+oilLabel(o)+'. '+q(oilTotal(o))+' qt on hand.');
 });
 $('#flt-form').addEventListener('submit',function(e){
@@ -2114,7 +2103,7 @@ $('#flt-form').addEventListener('submit',function(e){
   var msg=!brand?'Enter the brand.':!part?'Enter the part number.':(!(qty>0)?'Enter how many filters you have.':'');
   err.hidden=!msg;err.textContent=msg;if(msg)return;
   state.last=null;mergeFilter({vehicleId:fltVeh,brand:brand,partNo:part,qty:qty});
-  $('#b-qty').textContent='1';$('[data-t="b-qty"][data-d="-1"]').disabled=true;filterPicked=false;formFilter='';save();toast('Added '+r2(qty)+plural(qty,' filter',' filters')+'.');
+  $('#b-qty').textContent='1';$('[data-t="b-qty"][data-d="-1"]').disabled=true;filterPicked=false;formFilter='';closeDlg('#dlg-load');save();toast('Added '+r2(qty)+plural(qty,' filter',' filters')+'.');
 });
 
 /* ---------- boot ---------- */
