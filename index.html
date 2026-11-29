@@ -643,7 +643,6 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 
 <datalist id="dl-brand"></datalist>
 <datalist id="dl-prod"></datalist>
-<datalist id="dl-part"></datalist>
 <datalist id="dl-fbrand"></datalist>
 
 <dialog id="dlg-log" aria-labelledby="lg-title" tabindex="-1">
@@ -666,7 +665,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       <label class="f" for="f-filter" id="f-filter-wrap" hidden>Oil filter used<select id="f-filter"></select></label>
       <div class="row2" id="f-fext" hidden>
         <label class="f" for="f-fbrand" id="f-fbrand-wrap"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fbrand" list="dl-fbrand" placeholder="Brand" autocomplete="off"></label>
-        <label class="f" for="f-fpart"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fpart" list="dl-part" placeholder="A12345" autocomplete="off"></label>
+        <label class="f" for="f-fpart"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fpart" placeholder="A12345" autocomplete="off"></label>
       </div>
       <div id="f-preview" class="preview" aria-live="polite"></div>
       <div class="dlg-acts"><button type="submit" id="f-submit" class="btn primary">Log it</button><button type="button" class="btn" data-act="dlg-close" data-id="log">Cancel</button></div>
@@ -783,7 +782,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
         <label class="f" for="b-veh">For vehicle<select id="b-veh"></select></label>
         <div class="row2">
           <label class="f" for="b-brand"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-brand" required list="dl-fbrand" placeholder="ACDelco" autocomplete="off"></label>
-          <label class="f" for="b-part"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-part" list="dl-part" required placeholder="A12345" autocomplete="off"></label>
+          <label class="f" for="b-part"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-part" required placeholder="A12345" autocomplete="off"></label>
         </div>
         <div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">How many</span><div class="stepper"><button type="button" data-act="cnt" data-t="b-qty" data-d="-1" data-min="1" aria-label="Fewer filters" disabled>&minus;</button><output id="b-qty" aria-live="polite">1</output><button type="button" data-act="cnt" data-t="b-qty" data-d="1" data-min="1" aria-label="More filters">+</button></div></div>
         <p id="b-err" class="hint" style="color:var(--low)" hidden></p>
@@ -1077,7 +1076,6 @@ function fillDatalists(){
   pn.oils.forEach(function(o){if(o.brand)b[brandDisp(o.brand)]=1;if(o.product)p[o.product]=1});
   pn.filters.forEach(function(f){if(f.brand)fb[brandDisp(f.brand)]=1;if(f.partNo)pt[f.partNo]=1});
   $('#dl-fbrand').innerHTML=Object.keys(fb).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
-  $('#dl-part').innerHTML=Object.keys(pt).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
   $('#dl-brand').innerHTML=Object.keys(b).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
   $('#dl-prod').innerHTML=Object.keys(p).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
 }
@@ -1104,7 +1102,7 @@ function syncCombos(){
     var isProd=inp.dataset.list==='dl-prod',v=inp.value.trim();
     if(!vals.length){sel.hidden=true;inp.hidden=false;continue}
     sel.hidden=false;sel.required=inp.required;sel.setAttribute('aria-label',(inp.closest('label')&&inp.closest('label').firstChild.textContent.replace('*','').trim())||'Choose');
-    sel.innerHTML='<option value="">Select</option>'+vals.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join('')+'<option value="__new">'+(isProd?'New product…':inp.dataset.list==='dl-part'?'New part number…':'New brand…')+'</option>';
+    sel.innerHTML='<option value="">Select</option>'+vals.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join('')+'<option value="__new">'+(isProd?'New product…':'New brand…')+'</option>';
     var known=vals.indexOf(v)>=0;
     if(known||!v){sel.value=v;if(document.activeElement!==inp)inp.hidden=true}
     else{sel.value='__new';inp.hidden=false}
@@ -1172,14 +1170,14 @@ function openEdit(kind,id){
       +(e.kind==='topoff'?'':'<label class="f" for="e-lodo">Odometer<input type="text" id="e-lodo" inputmode="numeric" autocomplete="off" placeholder="Mileage" value="'+(e.odo||'')+'"></label>')+'</div>';
     arr(e.oils).forEach(function(x,i){
       if(!x.ext)return;
-      h+='<fieldset><legend>'+q(x.qt)+' qt new oil</legend><div class="row2"><input type="text" id="e-lb'+i+'" list="dl-brand" aria-label="Oil brand" placeholder="Brand" value="'+esc(x.brand||'')+'"><input type="text" id="e-lg'+i+'" aria-label="Oil weight" placeholder="5W-30" value="'+esc(x.grade||'')+'"></div></fieldset>';
+      h+='<fieldset><legend>'+q(x.qt)+' qt new oil</legend><div class="row2"><input type="text" id="e-lb'+i+'" aria-label="Oil brand" placeholder="Brand" value="'+esc(x.brand||'')+'"><input type="text" id="e-lg'+i+'" aria-label="Oil weight" placeholder="5W-30" value="'+esc(x.grade||'')+'"></div></fieldset>';
     });
     if(e.added){
       h+='<div class="row2"><label class="f" for="e-loil">Oil<input type="text" id="e-loil" autocomplete="off" placeholder="Brand and weight" value="'+esc(arr(e.oils)[0]&&arr(e.oils)[0].label!=='oil'?arr(e.oils)[0].label:'')+'"></label>'
         +'<label class="f" for="e-lqt"><span class="lt">Quarts<span class="req" aria-hidden="true">*</span></span><input type="number" id="e-lqt" inputmode="decimal" step="0.25" min="0" value="'+q(e.total)+'"></label></div>'
         +(e.kind==='topoff'?'':'<label class="f" for="e-lflt">Filter<input type="text" id="e-lflt" autocomplete="off" placeholder="Brand and part number" value="'+esc(e.filter?e.filter.label:'')+'"></label>');
     }
-    if(e.filter&&e.filter.ext)h+='<fieldset><legend>New oil filter</legend><div class="row2"><label class="f" for="e-lfb">Brand<input type="text" id="e-lfb" list="dl-fbrand" placeholder="Brand" autocomplete="off" value="'+esc(e.filter.brand!=null?e.filter.brand:(e.filter.name||''))+'"></label><label class="f" for="e-lfp">Part number<input type="text" id="e-lfp" list="dl-part" placeholder="A12345" autocomplete="off" value="'+esc(e.filter.partNo||'')+'"></label></div></fieldset>';
+    if(e.filter&&e.filter.ext)h+='<fieldset><legend>New oil filter</legend><div class="row2"><label class="f" for="e-lfb">Brand<input type="text" id="e-lfb" placeholder="Brand" autocomplete="off" value="'+esc(e.filter.brand!=null?e.filter.brand:(e.filter.name||''))+'"></label><label class="f" for="e-lfp">Part number<input type="text" id="e-lfp" placeholder="A12345" autocomplete="off" value="'+esc(e.filter.partNo||'')+'"></label></div></fieldset>';
     if(!e.added)h+='<p class="hint" style="margin:0">To change the oil or amount, delete this entry and log it again. Deleting puts the oil back in stock.</p>';
     h+=''
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
@@ -1761,7 +1759,6 @@ function renderLines(){
     return '<div class="oline" data-i="'+i+'">'
       +'<div class="oline-h"><span>Oil '+n+'</span>'+(many?'<button type="button" class="link danger" data-act="rm-line" data-i="'+i+'" aria-label="Remove oil '+n+'">Remove</button>':'')+'</div>'
       +'<div class="tabs" role="group" aria-label="Where oil '+n+' came from"><button type="button" class="chip" data-act="line-src" data-i="'+i+'" data-id="stock" aria-pressed="'+!nw+'">From stock</button><button type="button" class="chip" data-act="line-src" data-i="'+i+'" data-id="new" aria-pressed="'+nw+'">Not from stock</button></div>'
-      +(nw&&pastNew().oils.length?'<label class="f" for="lu'+i+'">Used before<select id="lu'+i+'" data-k="prev"><option value="">Select</option>'+pastNew().oils.map(function(o,j){var on=keyOf(o.brand)===keyOf(ln.brand)&&keyOf(o.product)===keyOf(ln.product)&&keyOf(o.grade)===keyOf(gradeOf(ln.gw,ln.gv).g||'');return '<option value="'+j+'"'+(on?' selected':'')+'>'+esc(o.name)+'</option>'}).join('')+'</select></label>':'')
       +(nw?'<label class="f" for="lb'+i+'"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="lb'+i+'" data-k="brand" list="dl-brand" placeholder="Brand" autocomplete="off" value="'+esc(ln.brand||'')+'"></label>'
           +'<label class="f" for="lp'+i+'">Product<input type="text" id="lp'+i+'" data-k="product" list="dl-prod" autocomplete="off" value="'+esc(ln.product||'')+'"></label>'
           +gradeFields('lg'+i,'Weight')
@@ -1786,7 +1783,7 @@ function renderFilterSelect(){
   var stockKeys={};ch.forEach(function(f){stockKeys[keyOf(brandDisp(f.brand)+'|'+(f.partNo||''))]=1});
   prevFilters=pastNew().filters.filter(function(f){return !stockKeys[keyOf(brandDisp(f.brand)+'|'+f.partNo)]}).sort(function(a,b){return (b.vid===formVeh)-(a.vid===formVeh)});
   var pi=-1;if(formFilter==='__ext')prevFilters.forEach(function(f,i){if(pi<0&&keyOf(f.brand)===keyOf(formFilterBrand)&&keyOf(f.partNo)===keyOf(formFilterPart))pi=i});
-  var pg=prevFilters.length?'<optgroup label="Used before">'+prevFilters.map(function(f,i){return '<option value="__p'+i+'"'+(i===pi?' selected':'')+'>'+esc([brandDisp(f.brand),f.partNo].filter(Boolean).join(' '))+'</option>'}).join('')+'</optgroup>':'';
+  var pg=prevFilters.map(function(f,i){return '<option value="__p'+i+'"'+(i===pi?' selected':'')+'>'+esc([brandDisp(f.brand),f.partNo].filter(Boolean).join(' '))+'</option>'}).join('');
   sel.innerHTML='<option value="">No filter</option>'+ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===formFilter?' selected':'')+'>'+esc(filterName(f))+(logPast?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join('')+pg+'<option value="__ext"'+(formFilter==='__ext'&&pi<0?' selected':'')+'>New oil filter</option>';
 }
 function validateForm(){
@@ -2272,7 +2269,6 @@ form.addEventListener('input',function(e){
   if(lineEl){
     var ln=formLines[+lineEl.dataset.i];if(!ln)return;
     if(t.dataset.k==='oil'){ln.oilId=t.value;ln.picked=true}
-    else if(t.dataset.k==='prev'){var po=pastNew().oils[+t.value];if(po){ln.brand=brandDisp(po.brand);ln.product=po.product;var pg2=parseGrade(po.grade);ln.gw=pg2.w;ln.gv=pg2.v;renderLines()}}
     else if(t.dataset.k==='src'){if(!t.checked)return;ln.src=t.value;ln.srcPicked=true;if(ln.src==='stock'&&!ln.oilId)ln.oilId=pickOilFor();renderLines()}
     else if(t.dataset.k==='brand'){ln.brand=t.value}
     else if(t.dataset.k==='product'){ln.product=t.value}
