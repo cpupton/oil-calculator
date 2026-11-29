@@ -320,6 +320,19 @@ legend{padding:0;margin-bottom:8px;font:500 14px var(--f-body);color:var(--muted
 .line:not(:has(.xbtn)){grid-template-columns:minmax(0,1fr) 88px auto}
 .line .unit{font-size:14px;color:var(--muted)}
 .line .ext{grid-column:1/-1;margin:4px 0 8px;gap:16px}
+.oline{display:grid;gap:12px;margin-bottom:20px}
+.oline+.oline{padding-top:20px;border-top:1px solid var(--line)}
+.oline-h{display:flex;justify-content:space-between;align-items:center;min-height:24px;font:600 14px var(--f-body);color:var(--muted)}
+.oline-h .link{min-height:32px}
+.row-q{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:8px;align-items:start}
+.bcell{display:grid;min-width:0}
+.rad{display:grid;grid-template-columns:repeat(2,max-content);justify-content:start;gap:0 14px;margin:0;padding:0;border:0}
+.rad label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;font:500 16px var(--f-body);color:var(--ink);cursor:pointer}
+.rad input{width:22px;height:22px;margin:0;padding:0;flex:none;accent-color:var(--ink)}
+.oline .ext{gap:16px}
+.oline .tabs{margin:0}
+.oline .chip{padding:0 8px}
+.oline .hint{margin:0}
 #f-fext{margin-top:-12px}
 .xbtn{width:44px;height:44px;border:0;background:var(--surface);border-radius:var(--r-ctl);cursor:pointer;font-size:22px;line-height:1;color:var(--muted)}
 .xbtn:hover{color:var(--ink);background:var(--line)}
@@ -1140,14 +1153,14 @@ function openEdit(kind,id){
       +(e.kind==='topoff'?'':'<label class="f" for="e-lodo">Odometer<input type="text" id="e-lodo" inputmode="numeric" autocomplete="off" placeholder="Mileage" value="'+(e.odo||'')+'"></label>')+'</div>';
     arr(e.oils).forEach(function(x,i){
       if(!x.ext)return;
-      h+='<fieldset><legend>'+q(x.qt)+' qt not from my stash</legend><div class="row2"><input type="text" id="e-lb'+i+'" aria-label="Oil brand" placeholder="Brand" value="'+esc(x.brand||'')+'"><input type="text" id="e-lg'+i+'" aria-label="Oil weight" placeholder="5W-30" value="'+esc(x.grade||'')+'"></div></fieldset>';
+      h+='<fieldset><legend>'+q(x.qt)+' qt new oil</legend><div class="row2"><input type="text" id="e-lb'+i+'" aria-label="Oil brand" placeholder="Brand" value="'+esc(x.brand||'')+'"><input type="text" id="e-lg'+i+'" aria-label="Oil weight" placeholder="5W-30" value="'+esc(x.grade||'')+'"></div></fieldset>';
     });
     if(e.added){
       h+='<div class="row2"><label class="f" for="e-loil">Oil<input type="text" id="e-loil" autocomplete="off" placeholder="Brand and weight" value="'+esc(arr(e.oils)[0]&&arr(e.oils)[0].label!=='oil'?arr(e.oils)[0].label:'')+'"></label>'
         +'<label class="f" for="e-lqt"><span class="lt">Quarts<span class="req" aria-hidden="true">*</span></span><input type="number" id="e-lqt" inputmode="decimal" step="0.25" min="0" value="'+q(e.total)+'"></label></div>'
         +(e.kind==='topoff'?'':'<label class="f" for="e-lflt">Filter<input type="text" id="e-lflt" autocomplete="off" placeholder="Brand and part number" value="'+esc(e.filter?e.filter.label:'')+'"></label>');
     }
-    if(e.filter&&e.filter.ext)h+='<fieldset><legend>Filter not from my stash</legend><div class="row2"><label class="f" for="e-lfb">Brand<input type="text" id="e-lfb" placeholder="Brand" autocomplete="off" value="'+esc(e.filter.brand!=null?e.filter.brand:(e.filter.name||''))+'"></label><label class="f" for="e-lfp">Part number<input type="text" id="e-lfp" placeholder="A12345" autocomplete="off" value="'+esc(e.filter.partNo||'')+'"></label></div></fieldset>';
+    if(e.filter&&e.filter.ext)h+='<fieldset><legend>New oil filter</legend><div class="row2"><label class="f" for="e-lfb">Brand<input type="text" id="e-lfb" placeholder="Brand" autocomplete="off" value="'+esc(e.filter.brand!=null?e.filter.brand:(e.filter.name||''))+'"></label><label class="f" for="e-lfp">Part number<input type="text" id="e-lfp" placeholder="A12345" autocomplete="off" value="'+esc(e.filter.partNo||'')+'"></label></div></fieldset>';
     if(!e.added)h+='<p class="hint" style="margin:0">To change the oil or amount, delete this entry and log it again. Deleting puts the oil back in stock.</p>';
     h+=''
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
@@ -1697,8 +1710,12 @@ function firstAvail(){
   var pick=function(pred){var l=oilsSorted(state.oils.filter(function(o){return has(o)&&pred(o)}));return l.length?l[0].id:''};
   return pick(function(o){return formVeh&&vidOf(o)===formVeh})||pick(function(o){return vidOf(o)===''})||pick(function(){return true});
 }
+function pickOilFor(){var a=firstAvail();if(!a&&logPast&&state.oils.length)a=oilsSorted(state.oils)[0].id;return a}
 function reconcileLines(){
-  formLines.forEach(function(ln){if(ln.oilId&&!findOil(ln.oilId))ln.oilId=firstAvail()});
+  formLines.forEach(function(ln){
+    if(ln.oilId&&!findOil(ln.oilId))ln.oilId=pickOilFor();
+    if(!ln.srcPicked){if(!ln.oilId)ln.oilId=pickOilFor();ln.src=ln.oilId?'stock':'new'}
+  });
   if(formLines.length===1&&!formLines[0].touched){
     formLines[0].qt=defaultQt();
     if(!formLines[0].oilId&&!formLines[0].picked)formLines[0].oilId=firstAvail();
@@ -1714,19 +1731,24 @@ function renderLines(){
       if(formVeh&&v===formVeh)mine+=op;else if(v==='')any+=op;else other+=op;
     });
     var g=function(label,body){return body?'<optgroup label="'+esc(label)+'">'+body+'</optgroup>':''};
-    return g(formVeh?'For '+vname(formVeh):'This vehicle',mine)+g('Unassigned',any)+g('Other vehicles',other)+'<option value=""'+(sel===''?' selected':'')+'>Not from my stash</option>';
+    return g(formVeh?'For '+vname(formVeh):'This vehicle',mine)+g('Unassigned',any)+g('Other vehicles',other)+(sel?'':'<option value="" selected disabled>No oil in stock</option>');
   };
+  var many=formLines.length>1;
   $('#f-lines').innerHTML=formLines.map(function(ln,i){
-    return '<div class="line" data-i="'+i+'"><select data-k="oil" aria-label="Oil '+(i+1)+'">'+opts(ln.oilId)+'</select>'
-      +'<input type="number" data-k="qt" aria-label="Quarts '+(i+1)+'" inputmode="decimal" step="0.25" min="0" value="'+(isFinite(ln.qt)?ln.qt:'')+'">'
-      +'<span class="unit">qt</span>'
-      +(formLines.length>1?'<button type="button" class="xbtn" data-act="rm-line" data-i="'+i+'" aria-label="Remove this oil line">&times;</button>':'')
-      +(ln.oilId===''?'<div class="ext stack">'
-        +'<label class="f" for="lb'+i+'"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="lb'+i+'" data-k="brand" list="dl-brand" placeholder="Brand" autocomplete="off" value="'+esc(ln.brand||'')+'"></label>'
-        +'<label class="f" for="lp'+i+'">Product<input type="text" id="lp'+i+'" data-k="product" list="dl-prod" autocomplete="off" value="'+esc(ln.product||'')+'"></label>'
-        +gradeFields('lg'+i,'Weight')+'</div>':'')+'</div>';
+    var nw=ln.src==='new',n=i+1;
+    return '<div class="oline" data-i="'+i+'">'
+      +'<div class="oline-h"><span>Oil '+n+'</span>'+(many?'<button type="button" class="link danger" data-act="rm-line" data-i="'+i+'" aria-label="Remove oil '+n+'">Remove</button>':'')+'</div>'
+      +'<div class="tabs" role="group" aria-label="Where oil '+n+' came from"><button type="button" class="chip" data-act="line-src" data-i="'+i+'" data-id="stock" aria-pressed="'+!nw+'">From stock</button><button type="button" class="chip" data-act="line-src" data-i="'+i+'" data-id="new" aria-pressed="'+nw+'">Not from stock</button></div>'
+      +(nw?'<label class="f" for="lb'+i+'"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="lb'+i+'" data-k="brand" list="dl-brand" placeholder="Brand" autocomplete="off" value="'+esc(ln.brand||'')+'"></label>'
+          +'<label class="f" for="lp'+i+'">Product<input type="text" id="lp'+i+'" data-k="product" list="dl-prod" autocomplete="off" value="'+esc(ln.product||'')+'"></label>'
+          +gradeFields('lg'+i,'Weight')
+          +'<label class="f" for="lq'+i+'"><span class="lt">Quarts<span class="req" aria-hidden="true">*</span></span><input type="number" id="lq'+i+'" data-k="qt" inputmode="decimal" step="0.25" min="0" value="'+(isFinite(ln.qt)?ln.qt:'')+'"></label>'
+          +'<p class="hint">Logged in history only. Your stock isn\'t touched.</p>'
+        :'<div class="row-q"><select data-k="oil" aria-label="Oil '+n+'">'+opts(ln.oilId)+'</select><input type="number" data-k="qt" aria-label="Oil '+n+' quarts" inputmode="decimal" step="0.25" min="0" value="'+(isFinite(ln.qt)?ln.qt:'')+'"></div>'
+          +'<p class="hint">'+(logPast?'Picked from your stock list. Your stock isn\'t touched.':'Comes out of your stock.')+'</p>')
+      +'</div>';
   }).join('');
-  formLines.forEach(function(ln,i){if(ln.oilId===''){$('#lg'+i+'-gw').value=ln.gw||'';$('#lg'+i+'-gv').value=ln.gv||''}});
+  formLines.forEach(function(ln,i){if(ln.src==='new'){$('#lg'+i+'-gw').value=ln.gw||'';$('#lg'+i+'-gv').value=ln.gv||''}});
   syncCombos();
 }
 function filterChoices(){return state.filters.filter(function(f){var v=vidOf(f);return (logPast||filterLeft(f)>0)&&(v===''||v===formVeh)})}
@@ -1737,21 +1759,21 @@ function renderFilterSelect(){
   wrap.hidden=false;
   $('#f-fext').hidden=formFilter!=='__ext';if(document.activeElement!==$('#f-fbrand'))$('#f-fbrand').value=formFilterBrand;if(document.activeElement!==$('#f-fpart'))$('#f-fpart').value=formFilterPart;syncCombos();
   if(document.activeElement===sel)return;
-  sel.innerHTML='<option value="">No filter</option>'+ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===formFilter?' selected':'')+'>'+esc(filterName(f))+(logPast?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join('')+'<option value="__ext"'+(formFilter==='__ext'?' selected':'')+'>Not from my stash</option>';
+  sel.innerHTML='<option value="">No filter</option>'+ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===formFilter?' selected':'')+'>'+esc(filterName(f))+(logPast?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join('')+'<option value="__ext"'+(formFilter==='__ext'?' selected':'')+'>New oil filter</option>';
 }
 function validateForm(){
   var errs=[],notes=[],agg={},order=[],total=0;
   var ext={};
-  formLines.forEach(function(ln,i){var qt=Number(ln.qt);if(!(qt>0))return;total+=qt;var k=ln.oilId||('ext'+i);if(!ln.oilId)ext[k]=ln;if(!(k in agg)){agg[k]=0;order.push(k)}agg[k]=r2(agg[k]+qt)});
+  formLines.forEach(function(ln,i){var qt=Number(ln.qt);if(!(qt>0))return;total+=qt;var nw=ln.src==='new';if(!nw&&!ln.oilId){errs.push('Oil '+(i+1)+': pick an oil from your stock, or choose Not from stock.');return}var k=nw?('ext'+i):ln.oilId;if(nw)ext[k]=ln;if(!(k in agg)){agg[k]=0;order.push(k)}agg[k]=r2(agg[k]+qt)});
   if(total<=0)errs.push('Enter how many quarts you used.');
   var rows=order.map(function(k){
     if(ext[k]){
       var el=ext[k],br=brandDisp((el.brand||'').trim()),pr=(el.product||'').trim(),gg=gradeOf(el.gw,el.gv);
-      if(!br)errs.push('Enter the brand of the oil that isn\'t from your stash.');
+      if(!br)errs.push('Enter the brand of the new oil.');
       else if(gg.err)errs.push(gg.err);
-      else if(!gg.g)errs.push('Enter the weight of the oil that isn\'t from your stash, like 30.');
+      else if(!gg.g)errs.push('Enter the weight of the new oil, like 30.');
       var nm=[br,pr,gg.g||''].filter(Boolean).join(' ');
-      return {label:(nm?nm+' · ':'')+'not from my stash',name:nm,brand:br,product:pr,grade:gg.g||'',qt:agg[k],ext:true}}
+      return {label:(nm?nm+' · ':'')+'new oil',name:nm,brand:br,product:pr,grade:gg.g||'',qt:agg[k],ext:true}}
     var o=findOil(k);if(!o)return {label:'Removed oil',qt:agg[k]};
     if(logPast)return {id:k,label:oilLabel(o),qt:agg[k]};
     var have=oilTotal(o),pp=pourPlans(o,agg[k]),plan=null;
@@ -1760,7 +1782,7 @@ function validateForm(){
     return {id:k,label:oilLabel(o),qt:agg[k],have:have,after:r2(have-agg[k]),plan:plan,opts:pp.opts};
   });
   var fr=null;
-  if(formFilter==='__ext'){var fb=brandDisp(formFilterBrand.trim()),fpn=formFilterPart.trim(),fnm=[fb,fpn].filter(Boolean).join(' ');if(!fb)errs.push('Enter the filter brand.');else if(!fpn)errs.push('Enter the filter part number.');fr={label:(fnm?fnm+' · ':'')+'not from my stash',name:fnm,brand:fb,partNo:fpn,ext:true}}
+  if(formFilter==='__ext'){var fb=brandDisp(formFilterBrand.trim()),fpn=formFilterPart.trim(),fnm=[fb,fpn].filter(Boolean).join(' ');if(!fb)errs.push('Enter the filter brand.');else if(!fpn)errs.push('Enter the filter part number.');fr={label:(fnm?fnm+' · ':'')+'new oil filter',name:fnm,brand:fb,partNo:fpn,ext:true}}
   else if(formFilter&&logPast){var pf=findFilter(formFilter);if(pf)fr={label:filterName(pf)}}
   else if(formFilter){var f=findFilter(formFilter);if(!f||filterLeft(f)<1)errs.push('That filter is out of stock. Add some or choose No filter.');else fr={label:filterName(f),left:filterLeft(f)}}
   var fc=capFor(formVeh);
@@ -2076,13 +2098,14 @@ document.addEventListener('click',function(e){
     });
   }
   else if(act==='del-go'){var fn=delAction;delAction=null;closeDlg('#dlg-del');if(fn)fn()}
+  else if(act==='line-src'){var lsn=formLines[+b.dataset.i];if(lsn&&lsn.src!==id){lsn.src=id;lsn.srcPicked=true;if(id==='stock'&&!lsn.oilId)lsn.oilId=pickOilFor();renderLines();updateFormPreview()}}
   else if(act==='add-line'){
     var sum=0;formLines.forEach(function(l){if(Number(l.qt)>0)sum+=Number(l.qt)});
     var need=r2(defaultQt()-sum);
-    formLines.push({oilId:firstAvail(),qt:need>0?need:1,touched:true,picked:false});
+    var na=pickOilFor();formLines.push({oilId:na,src:na?'stock':'new',qt:need>0?need:1,touched:true,picked:false});
     renderLines();updateFormPreview();
   }else if(act==='rm-line'){
-    formLines.splice(+b.dataset.i,1);if(!formLines.length)formLines=[{oilId:firstAvail(),qt:defaultQt(),touched:false,picked:false}];
+    formLines.splice(+b.dataset.i,1);if(!formLines.length)formLines=[{oilId:'',qt:defaultQt(),touched:false,picked:false}];reconcileLines();
     renderLines();updateFormPreview();
   }else if(act==='rm-oil'){
     var oo=findOil(id);menuId=null;renderStock();if(!oo)return;
@@ -2123,7 +2146,7 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='f-veh'){
     formVeh=t.value;$('#lg-kick').textContent=vname(formVeh);
-    formLines.forEach(function(l){if(!l.picked)l.oilId=firstAvail()});
+    formLines.forEach(function(l){if(!l.picked)l.oilId=pickOilFor()});reconcileLines();
     filterPicked=false;formFilter='';
     if(formLines.length===1&&!formLines[0].touched)formLines[0].qt=defaultQt();
     renderLines();renderFilterSelect();updateFormPreview();
@@ -2205,13 +2228,14 @@ document.addEventListener('submit',function(e){
 
 var form=$('#log-form');
 form.addEventListener('input',function(e){
-  var t=e.target,lineEl=t.closest&&t.closest('.line');
+  var t=e.target,lineEl=t.closest&&t.closest('.oline');
   if(t.name&&t.name.indexOf('pour-')===0){pourSel[t.dataset.oil]=t.value;updateFormPreview();return}
   if(t.id==='f-fbrand'){formFilterBrand=t.value;updateFormPreview();return}
   if(t.id==='f-fpart'){formFilterPart=t.value;updateFormPreview();return}
   if(lineEl){
     var ln=formLines[+lineEl.dataset.i];if(!ln)return;
-    if(t.dataset.k==='oil'){var wasExt=ln.oilId==='';ln.oilId=t.value;ln.picked=true;if(wasExt!==(ln.oilId===''))renderLines()}
+    if(t.dataset.k==='oil'){ln.oilId=t.value;ln.picked=true}
+    else if(t.dataset.k==='src'){if(!t.checked)return;ln.src=t.value;ln.srcPicked=true;if(ln.src==='stock'&&!ln.oilId)ln.oilId=pickOilFor();renderLines()}
     else if(t.dataset.k==='brand'){ln.brand=t.value}
     else if(t.dataset.k==='product'){ln.product=t.value}
     else if(/^lg\d+-g[wv]$/.test(t.id)){var gi=+lineEl.dataset.i;ln.gw=$('#lg'+gi+'-gw').value;ln.gv=$('#lg'+gi+'-gv').value}
