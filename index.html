@@ -276,6 +276,12 @@ textarea::placeholder{color:#A8A8A3}
 .notes-body ul,.notes-body ol{margin:4px 0;padding-left:1.6em}
 .notes-body p{margin:0}
 .ngrps{display:grid;gap:28px}
+.notes-body.clamp{max-height:calc(1.55em * 15);overflow:hidden}
+.notes-body.clamp.over{-webkit-mask-image:linear-gradient(#000 calc(100% - 3em),transparent);mask-image:linear-gradient(#000 calc(100% - 3em),transparent)}
+.nmore{margin-top:10px}
+.dlg-full{width:min(860px,calc(100% - 32px));height:calc(100dvh - 32px)}
+.dlg-full .dlg-body{padding-bottom:40px}
+@media (max-width:640px){.dlg-full{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.dlg-full .dlg-head{padding-top:calc(20px + env(safe-area-inset-top,0px))}}
 .ngrp{position:relative}
 .ngrp.open{z-index:4}
 .ngrp-h{position:relative;padding-right:52px;margin-bottom:14px}
@@ -293,7 +299,7 @@ input:hover,select:hover{border-color:var(--rule)}
 input:focus,select:focus{border-color:var(--accent);outline:none}
 .ph-full{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--surface)}
 #dlg-photo .dlg-acts{align-items:center;gap:10px 10px}
-#dlg-photo .dlg-acts .link{flex-basis:100%;text-align:center;margin-top:6px}
+#dlg-photo .dlg-acts .link{flex-basis:100%;justify-content:center;text-align:center;margin-top:2px}
 .vc-main .vthumb.has{cursor:zoom-in}
 .rem-msg{font-size:18px;line-height:1.45}
 .rem-msg b{font-variant-numeric:tabular-nums}
@@ -453,10 +459,14 @@ legend{padding:0;margin-bottom:8px;font:500 14px var(--f-body);color:var(--muted
 .vthumb svg{width:80%;height:auto}
 .vthumb img{width:100%;height:100%;object-fit:cover;display:block}
 .vthumb.lg{width:132px;height:88px;border-radius:14px}
+.photo-row .vthumb.lg{width:100%;height:auto;aspect-ratio:3/2;border-radius:12px}
+.photo-row .vthumb.lg svg{width:40%}
 .dash .vthumb{background:rgba(255,255,255,.12);color:#fff}
 .dash-thumb{width:72px;height:48px;border-radius:10px;margin-bottom:14px}
-.photo-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.ph-acts{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.photo-row{display:grid;gap:14px;justify-items:start}
+.ph-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%}
+.ph-acts .btn{flex:1 1 0;padding:0 12px}
+.ph-acts .link{flex-basis:100%;justify-content:center;text-align:center;margin-top:2px}
 .link.danger{color:var(--low)}
 
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 12px;padding:12px 6px 12px 16px}
@@ -654,6 +664,14 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       <div id="nt-wrap"></div>
       <div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="notes">Cancel</button></div>
     </form>
+  </div>
+</dialog>
+
+<dialog id="dlg-nview" class="dlg-full" aria-labelledby="nv2-title" tabindex="-1">
+  <div class="dlg-head"><div><p class="kicker" id="nv2-kick"></p><h3 id="nv2-title">Notes</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="nview" aria-label="Close">&times;</button></div>
+  <div class="dlg-body stack">
+    <div class="notes-body" id="nv2-body"></div>
+    <div class="dlg-acts"><button type="button" class="btn" data-act="nview-edit" id="nv2-edit">Edit notes</button></div>
   </div>
 </dialog>
 
@@ -1641,8 +1659,17 @@ function renderNotes(){
     var mid='n_'+x.id,open=menuId===mid,body=noteHTML(x.notes),d=vdetail(x);
     return '<section class="ngrp'+(open?' open':'')+'"><div class="grp-h ngrp-h"><h3>'+esc(x.name)+'</h3>'+(d?'<span>'+esc(d)+'</span>':'')+dotsBtn(mid,'notes for '+x.name,open)
       +(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="notes-edit" data-id="'+esc(x.id)+'">'+(body?'Edit':'Add notes')+'</button>'+(body?'<button type="button" role="menuitem" class="del" data-act="notes-del" data-id="'+esc(x.id)+'">Delete</button>':'')+'</div>':'')+'</div>'
-      +(body?'<div class="notes-body">'+body+'</div>':'<p class="none">No notes yet.</p>')+'</section>';
+      +(body?'<div class="notes-body'+(v?'':' clamp')+'">'+body+'</div>'+(v?'':'<button type="button" class="link nmore" data-act="nview" data-id="'+esc(x.id)+'" hidden>View full notes</button>'):'<p class="none">No notes yet.</p>')+'</section>';
   }).join('');
+  notesClamp();
+}
+function notesClamp(){document.querySelectorAll('#notes-body .notes-body.clamp').forEach(function(el){var over=el.scrollHeight>el.clientHeight+2;el.classList.toggle('over',over);var b=el.nextElementSibling;if(b&&b.classList.contains('nmore'))b.hidden=!over})}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){notesClamp()});
+window.addEventListener('resize',function(){notesClamp()});
+function openNoteView(id){
+  var v=vehicle(id);if(!v)return;
+  $('#nv2-kick').textContent=v.name;$('#nv2-body').innerHTML=noteHTML(v.notes);$('#nv2-edit').dataset.id=id;
+  showDlg('#dlg-nview');var d=$('#dlg-nview');d.scrollTop=0;d.focus();
 }
 function openNotes(id){
   var v=vehicle(id);if(!v)return;notesVeh=id;
@@ -2022,6 +2049,8 @@ document.addEventListener('click',function(e){
   else if(act==='sign-out'){setAppMenu(false);if(sb)sb.auth.signOut()}
   else if(act==='hist-add'){var hv=vehicle(scope);if(hv){formVeh=hv.id;setLog(true,'full',true)}}
   else if(act==='rte')rteRun(b);
+  else if(act==='nview')openNoteView(id);
+  else if(act==='nview-edit'){closeDlg('#dlg-nview');openNotes(id)}
   else if(act==='notes-edit'){menuId=null;renderStock();openNotes(id)}
   else if(act==='notes-del'){var nd=vehicle(id);menuId=null;renderStock();if(!nd)return;askDelete('Delete notes','Delete the notes for '+nd.name+'?','Delete',function(){nd.notes='';save();toast('Notes deleted.')})}
   else if(act==='crop-rot'&&crop){var t=crop.ox;crop.ox=-crop.oy;crop.oy=t;crop.rot=(crop.rot+90)%360;cropDraw()}
