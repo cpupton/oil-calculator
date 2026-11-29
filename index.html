@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#110F0E" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <title>Oil Calculator</title>
 <style>[hidden]{display:none!important}body{margin:0}</style>
 </head>
@@ -21,6 +22,7 @@
   --shadow-up:0 2px 4px rgba(0,0,0,.06),0 12px 28px rgba(0,0,0,.09);
   --r-card:16px;--r-ctl:10px;--r-tag:6px;
   --f-display:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Courier Prime","Courier New",Courier,monospace;
   --f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --f-mono:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --field:#F0F0ED;--seg:#E4E4E0;--go-soft:#E4F4E9;--go-line:#3FAE66;
@@ -268,7 +270,25 @@ textarea::placeholder{color:#A8A8A3}
 .hrow.tpo{background:transparent;border:1.5px dashed var(--line)}
 .hrow.tpo .h-t b{color:var(--muted);font-weight:600}
 .hlist>.link{justify-self:start}
-.notes-body{font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes-body{font:16px/1.55 var(--f-mono);color:var(--ink);overflow-wrap:anywhere}
+.notes-body h3{font:700 17px/1.3 var(--f-mono);margin:14px 0 4px;letter-spacing:0;text-transform:none}
+.notes-body h3:first-child{margin-top:0}
+.notes-body ul,.notes-body ol{margin:4px 0;padding-left:1.6em}
+.notes-body p{margin:0}
+.ngrps{display:grid;gap:28px}
+.ngrp{position:relative}
+.ngrp.open{z-index:4}
+.ngrp-h{position:relative;padding-right:52px;margin-bottom:14px}
+.ngrp-h .dots{top:-12px;right:-8px}
+.ngrp .menu{top:40px;right:0}
+.rte{background:var(--field);border:1.5px solid transparent;border-radius:14px;overflow:hidden}
+.rte:focus-within{border-color:var(--accent)}
+.rte-bar{display:flex;flex-wrap:wrap;gap:2px;padding:6px;border-bottom:1px solid var(--line)}
+.rte-b{width:42px;height:42px;display:grid;place-items:center;padding:0;background:none;border:0;border-radius:10px;color:var(--ink);font:600 18px var(--f-mono);cursor:pointer}
+.rte-b:hover{background:var(--line)}
+.rte-b[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.rte-ed{min-height:170px;padding:14px 16px;outline:none;-webkit-user-select:text;user-select:text}
+.rte-ed:empty::before{content:attr(data-ph);color:var(--muted);pointer-events:none}
 input:hover,select:hover{border-color:var(--rule)}
 input:focus,select:focus{border-color:var(--accent);outline:none}
 .ph-full{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--surface)}
@@ -293,7 +313,7 @@ legend{padding:0;margin-bottom:8px;font:500 14px var(--f-body);color:var(--muted
 .line:not(:has(.xbtn)){grid-template-columns:minmax(0,1fr) 88px auto}
 .line .unit{font-size:14px;color:var(--muted)}
 .line .ext{grid-column:1/-1;margin:4px 0 8px;gap:16px}
-#f-fbrand-wrap{margin-top:-12px}
+#f-fext{margin-top:-12px}
 .xbtn{width:44px;height:44px;border:0;background:var(--surface);border-radius:var(--r-ctl);cursor:pointer;font-size:22px;line-height:1;color:var(--muted)}
 .xbtn:hover{color:var(--ink);background:var(--line)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 22px;background:var(--card);border:1px solid var(--rule);border-radius:999px;font:600 16px var(--f-body);cursor:pointer;color:var(--ink)}
@@ -404,7 +424,10 @@ legend{padding:0;margin-bottom:8px;font:500 14px var(--f-body);color:var(--muted
 .hbtn{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:50%;background:var(--card);color:var(--ink);cursor:pointer}
 .hbtn:hover,.hbtn[aria-expanded="true"]{background:var(--surface);border-color:var(--muted)}
 .app-menu{top:52px;right:0;z-index:20;min-width:min(300px,calc(100vw - 32px))}
-.app-menu button{display:grid;gap:2px;min-height:58px;padding:10px 14px}
+.app-menu button{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;min-height:58px;padding:10px 14px}
+.app-menu .mi{grid-row:1/span 2;align-self:start;margin-top:1px;color:var(--ink)}
+.app-menu button:not(:has(small)) .mi{grid-row:1;margin-top:0;align-self:center}
+.app-menu button span,.app-menu button small{grid-column:2}
 .app-menu button span{font:600 16px var(--f-body);color:var(--ink)}
 .app-menu button small{font:500 13px var(--f-body);color:var(--muted)}
 
@@ -452,6 +475,16 @@ legend{padding:0;margin-bottom:8px;font:500 14px var(--f-body);color:var(--muted
 /* dialogs */
 dialog:focus{outline:none}
 dialog{width:min(620px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;overflow:auto;background:var(--card);color:var(--ink);border:0;border-radius:28px;box-shadow:0 24px 64px rgba(0,0,0,.3)}
+.crop-stage{position:relative;aspect-ratio:3/2;border-radius:16px;overflow:hidden;background:#111;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.crop-stage.drag{cursor:grabbing}
+.crop-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.crop-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);background-size:33.333% 33.333%;background-position:-1px -1px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);border-radius:16px;opacity:0;transition:opacity .15s}
+.crop-stage.drag .crop-grid{opacity:1}
+.crop-ctl{display:flex;align-items:center;gap:14px}
+.crop-ctl .btn{flex:none;padding:0 16px}
+.crop-zoom{flex:1;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.crop-zoom svg{flex:none}
+#cr-zoom{flex:1;height:44px;padding:0;background:none;border:0;accent-color:var(--ink)}
 dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 .dlg-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 20px 12px 28px;background:var(--card)}
 .dlg-head h3{font:800 30px/1.1 var(--f-body);letter-spacing:-.025em}
@@ -550,7 +583,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 <div class="top-acts">
     <button type="button" id="sync" class="sync" data-s="boot" data-act="retry-sync">Connecting</button>
     <div class="hmenu"><button type="button" class="hbtn" id="app-menu-btn" data-act="app-menu" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" fill="currentColor"><circle cx="3" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="13" cy="8" r="1.6"/></svg></button>
-    <div class="menu app-menu" id="app-menu" role="menu" hidden><button type="button" role="menuitem" data-act="edit" data-kind="veh" id="m-editveh" hidden><span>Edit vehicle</span><small>Name, oil weight, interval, fill, photo and notes</small></button><button type="button" role="menuitem" data-act="open-import"><span>Import a file</span><small>Add stock from a spreadsheet, or restore a backup</small></button><button type="button" role="menuitem" data-act="dl-stash" id="m-export" hidden><span>Export to spreadsheet</span><small>A CSV to view or edit. Importing it adds to your stock</small></button><button type="button" role="menuitem" data-act="dl-backup" id="m-backup" hidden><span>Export backup (full restore)</span><small>An exact copy. Importing it replaces everything</small></button><span class="who" id="who"></span><button type="button" role="menuitem" data-act="sign-out"><span>Sign out</span></button></div></div>
+    <div class="menu app-menu" id="app-menu" role="menu" hidden><button type="button" role="menuitem" data-act="edit" data-kind="veh" id="m-editveh" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit vehicle</span><small>Name, oil weight, interval, fill, photo and notes</small></button><button type="button" role="menuitem" data-act="open-import"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/></svg><span>Import a file</span><small>Add stock from a spreadsheet, or restore a backup</small></button><button type="button" role="menuitem" data-act="dl-stash" id="m-export" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg><span>Export to spreadsheet</span><small>A CSV to view or edit. Importing it adds to your stock</small></button><button type="button" role="menuitem" data-act="dl-backup" id="m-backup" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Export backup (full restore)</span><small>An exact copy. Importing it replaces everything</small></button><span class="who" id="who"></span><button type="button" role="menuitem" data-act="sign-out"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></button></div></div>
     </div>
   </header>
 
@@ -576,8 +609,8 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       <div id="hist" class="hlist"></div>
     </section>
     <section class="panel" id="notes-sec" hidden>
-      <h2>Notes</h2>
-      <p class="notes-body" id="notes-body"></p>
+      <div class="panel-head"><h2>Notes</h2></div>
+      <div id="notes-body" class="ngrps"></div>
     </section>
   </div>
 </main>
@@ -603,10 +636,36 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       </fieldset>
       <div id="f-pour"></div>
       <label class="f" for="f-filter" id="f-filter-wrap" hidden>Oil filter used<select id="f-filter"></select></label>
-      <label class="f" for="f-fbrand" id="f-fbrand-wrap" hidden><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fbrand" list="dl-brand" placeholder="Brand" autocomplete="off"></label>
+      <div class="row2" id="f-fext" hidden>
+        <label class="f" for="f-fbrand" id="f-fbrand-wrap"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fbrand" list="dl-brand" placeholder="Brand" autocomplete="off"></label>
+        <label class="f" for="f-fpart"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fpart" placeholder="A12345" autocomplete="off"></label>
+      </div>
       <div id="f-preview" class="preview" aria-live="polite"></div>
       <div class="dlg-acts"><button type="submit" id="f-submit" class="btn primary">Log it</button><button type="button" class="btn" data-act="dlg-close" data-id="log">Cancel</button></div>
     </form>
+  </div>
+</dialog>
+
+<dialog id="dlg-notes" aria-labelledby="nt-title" tabindex="-1">
+  <div class="dlg-head"><div><p class="kicker" id="nt-kick"></p><h3 id="nt-title">Notes</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="notes" aria-label="Close">&times;</button></div>
+  <div class="dlg-body">
+    <form id="notes-form" class="stack" novalidate>
+      <div id="nt-wrap"></div>
+      <div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="notes">Cancel</button></div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="dlg-crop" aria-labelledby="cr-title" tabindex="-1">
+  <div class="dlg-head"><div><p class="kicker" id="cr-kick"></p><h3 id="cr-title">Crop photo</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="crop" aria-label="Close">&times;</button></div>
+  <div class="dlg-body stack">
+    <div class="crop-stage" id="cr-stage"><canvas id="cr-cv" aria-label="Photo preview" role="img"></canvas><div class="crop-grid" aria-hidden="true"></div></div>
+    <p class="hint" style="margin:-8px 0 0">Drag to position. Pinch or use the slider to zoom.</p>
+    <div class="crop-ctl">
+      <button type="button" class="btn" data-act="crop-rot" aria-label="Rotate 90 degrees"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Rotate</button>
+      <label class="crop-zoom" for="cr-zoom"><span class="sr">Zoom</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg><input type="range" id="cr-zoom" min="1" max="4" step="0.01" value="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></label>
+    </div>
+    <div class="dlg-acts"><button type="button" class="btn primary" data-act="crop-use">Use photo</button><button type="button" class="btn" data-act="dlg-close" data-id="crop">Cancel</button></div>
   </div>
 </dialog>
 
@@ -651,7 +710,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       <div class="row2">
         <label class="f" for="nv-cap"><span class="lt">Oil fill with filter (qt)<span class="req" aria-hidden="true">*</span></span><input type="number" id="nv-cap" required inputmode="decimal" step="0.25" min="0.25" value="6"></label>
       </div>
-      <label class="f" for="nv-notes">Notes<textarea id="nv-notes" rows="5" placeholder="Anything worth remembering, like drain plug size or torque specs"></textarea></label>
+      <div class="f"><span class="lt" id="nv-notes-l">Notes</span><div id="nv-notes-wrap"></div></div>
       <p id="nv-err" class="hint" style="color:var(--low)" hidden></p>
       <div class="dlg-acts"><button type="submit" class="btn primary">Add vehicle</button><button type="button" class="btn" data-act="dlg-close" data-id="veh">Cancel</button></div>
     </div>
@@ -687,7 +746,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
         <div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">How many</span><div class="stepper"><button type="button" data-act="ao-count" data-d="-1" aria-label="Fewer bottles">&minus;</button><output id="ao-count" aria-live="polite">1</output><button type="button" data-act="ao-count" data-d="1" aria-label="More bottles">+</button></div></div>
         <label class="f" for="a-open" id="ao-openwrap">Quarts left in an open one<input type="number" id="a-open" inputmode="decimal" min="0" step="0.25" placeholder="Leave blank if all sealed"></label>
         <p id="a-err" class="hint" style="color:var(--low)" hidden></p>
-        <div class="dlg-acts"><button type="submit" class="btn primary" id="ao-submit">Add oil</button></div>
+        <div class="dlg-acts"><button type="submit" class="btn primary" id="ao-submit">Add oil</button><button type="button" class="btn" data-act="dlg-close" data-id="load">Cancel</button></div>
       </form>
     </div>
 
@@ -696,11 +755,11 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
         <label class="f" for="b-veh">For vehicle<select id="b-veh"></select></label>
         <div class="row2">
           <label class="f" for="b-brand"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-brand" required list="dl-brand" placeholder="ACDelco" autocomplete="off"></label>
-          <label class="f" for="b-part"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-part" required placeholder="PF63" autocomplete="off"></label>
+          <label class="f" for="b-part"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-part" required placeholder="A12345" autocomplete="off"></label>
         </div>
         <div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">How many</span><div class="stepper"><button type="button" data-act="cnt" data-t="b-qty" data-d="-1" data-min="1" aria-label="Fewer filters" disabled>&minus;</button><output id="b-qty" aria-live="polite">1</output><button type="button" data-act="cnt" data-t="b-qty" data-d="1" data-min="1" aria-label="More filters">+</button></div></div>
         <p id="b-err" class="hint" style="color:var(--low)" hidden></p>
-        <div class="dlg-acts"><button type="submit" class="btn primary">Add filters</button></div>
+        <div class="dlg-acts"><button type="submit" class="btn primary">Add filters</button><button type="button" class="btn" data-act="dlg-close" data-id="load">Cancel</button></div>
       </form>
     </div>
 
@@ -828,7 +887,7 @@ var dirty=false, writing=false, syncState='boot', syncMsg='';
 var pending=null, delAction=null;
 var scope='all', addingVeh=false, scopeLoaded=false;
 var menuId=null, editing=null, loadTab='oil';
-var formFilterBrand='';
+var formFilterBrand='',formFilterPart='';
 var formVeh='', formFilter='', filterPicked=false, addVeh='', fltVeh='';
 var formLines=[{oilId:'',qt:8,touched:false,picked:false}];
 var pourSel={};
@@ -1069,7 +1128,7 @@ function openEdit(kind,id){
         +'<label class="f" for="e-lqt"><span class="lt">Quarts<span class="req" aria-hidden="true">*</span></span><input type="number" id="e-lqt" inputmode="decimal" step="0.25" min="0" value="'+q(e.total)+'"></label></div>'
         +(e.kind==='topoff'?'':'<label class="f" for="e-lflt">Filter<input type="text" id="e-lflt" autocomplete="off" placeholder="Brand and part number" value="'+esc(e.filter?e.filter.label:'')+'"></label>');
     }
-    if(e.filter&&e.filter.ext)h+='<label class="f" for="e-lfb">Filter not from my stash<input type="text" id="e-lfb" placeholder="Brand" value="'+esc(e.filter.name||'')+'"></label>';
+    if(e.filter&&e.filter.ext)h+='<fieldset><legend>Filter not from my stash</legend><div class="row2"><label class="f" for="e-lfb">Brand<input type="text" id="e-lfb" placeholder="Brand" autocomplete="off" value="'+esc(e.filter.brand!=null?e.filter.brand:(e.filter.name||''))+'"></label><label class="f" for="e-lfp">Part number<input type="text" id="e-lfp" placeholder="A12345" autocomplete="off" value="'+esc(e.filter.partNo||'')+'"></label></div></fieldset>';
     if(!e.added)h+='<p class="hint" style="margin:0">To change the oil or amount, delete this entry and log it again. Deleting puts the oil back in stock.</p>';
     h+=''
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
@@ -1098,7 +1157,7 @@ function openEdit(kind,id){
       +gradeFields('ev','Oil weight',true)
       +'<label class="f" for="e-vint">Oil change interval (mi)<input type="number" id="e-vint" inputmode="numeric" min="500" step="500" placeholder="5000" value="'+(vv.interval||5000)+'"></label><p class="hint" style="margin:-12px 0 0">You get a reminder 500 mi before this when you update mileage.</p>'
       +'<div class="row2"><label class="f" for="e-vcap"><span class="lt">Oil fill with filter (qt)<span class="req" aria-hidden="true">*</span></span><input type="number" id="e-vcap" required inputmode="decimal" step="0.25" min="0.25" value="'+vv.capacityQt+'"></label></div>'
-      +'<label class="f" for="e-vnotes">Notes<textarea id="e-vnotes" rows="5" placeholder="Anything worth remembering, like drain plug size or torque specs">'+esc(vv.notes||'')+'</textarea></label>'
+      +'<div class="f"><span class="lt" id="e-vnotes-l">Notes</span>'+rteHTML('e-vnotes',vv.notes||'','e-vnotes-l')+'</div>'
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
       +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
   }else{
@@ -1151,7 +1210,7 @@ function toast(msg){
 
 /* ---------- rendering ---------- */
 function renderAll(){
-  if(scope!=='all'&&scope!=='none'&&!vehicle(scope))scope='all';
+  if(scope!=='all'&&!vehicle(scope))scope='all';
   if(formVeh&&!vehicle(formVeh))formVeh='';
   if(addVeh&&!vehicle(addVeh))addVeh='';
   if(fltVeh&&!vehicle(fltVeh))fltVeh='';
@@ -1162,15 +1221,13 @@ function renderAll(){
   renderFilterSelect();updateFormPreview();renderLast();renderLogSum();
   if($('#dlg-load').open)renderAddOil();
   $('#m-export').hidden=$('#m-backup').hidden=false;
-  renderHistory();
-  var nv=vehicle(scope),ns=$('#notes-sec');ns.hidden=!(nv&&nv.notes);$('#notes-body').textContent=nv&&nv.notes?nv.notes:'';
+  renderHistory();renderNotes();
   syncCombos();
 }
 var vbarScope=null;
 function renderVBar(){
   var el=$('#vbar'),sl=el.scrollLeft,h='<button type="button" class="tab" data-act="scope" data-id="all" aria-pressed="'+(scope==='all')+'">All</button>';
   state.vehicles.forEach(function(v){h+='<button type="button" class="tab" data-act="scope" data-id="'+esc(v.id)+'" aria-pressed="'+(scope===v.id)+'">'+esc(v.name)+'</button>'});
-  if(hasUnassigned()||scope==='none')h+='<button type="button" class="tab" data-act="scope" data-id="none" aria-pressed="'+(scope==='none')+'">Unassigned</button>';
   h+='<button type="button" class="tab add" data-act="veh-new">+ Add vehicle</button>';
   el.innerHTML=h;el.scrollLeft=sl;
   if(vbarScope!==scope){vbarScope=scope;var sel=el.querySelector('[aria-pressed="true"]');if(sel){var l=sel.offsetLeft-16,r=sel.offsetLeft+sel.offsetWidth+16;if(l<el.scrollLeft)el.scrollLeft=l;else if(r>el.scrollLeft+el.clientWidth)el.scrollLeft=r-el.clientWidth}}
@@ -1332,6 +1389,58 @@ function readPhoto(file,cb){
   };
   img.onerror=function(){URL.revokeObjectURL(url);cb(null)};img.src=url;
 }
+/* crop, zoom and rotate before saving: the frame is the card's 3:2 shape, saved at 480x320 */
+var crop=null,cropPts={};
+function openCrop(file,vid){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+    crop={img:img,url:url,vid:vid,rot:0,z:1,ox:0,oy:0};
+    var v=vehicle(vid);$('#cr-kick').textContent=v?v.name:'';$('#cr-zoom').value=1;
+    showDlg('#dlg-crop');var d=$('#dlg-crop');d.scrollTop=0;d.focus();requestAnimationFrame(cropDraw);
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);toast('Could not read that image. Try a JPEG or PNG.')};
+  img.src=url;
+}
+function cropPaint(cv,SW,SH,k){
+  var c=crop,iw=c.img.naturalWidth,ih=c.img.naturalHeight,rw=c.rot%180?ih:iw,rh=c.rot%180?iw:ih;
+  var s=Math.max(SW/rw,SH/rh)*c.z,mx=Math.max(0,(rw*s-SW)/2),my=Math.max(0,(rh*s-SH)/2);
+  c.ox=Math.max(-mx,Math.min(mx,c.ox));c.oy=Math.max(-my,Math.min(my,c.oy));
+  var x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#111';x.fillRect(0,0,cv.width,cv.height);
+  x.imageSmoothingQuality='high';
+  x.setTransform(k,0,0,k,0,0);x.translate(SW/2+c.ox,SH/2+c.oy);x.rotate(c.rot*Math.PI/180);
+  x.drawImage(c.img,-iw*s/2,-ih*s/2,iw*s,ih*s);
+}
+function cropDraw(){
+  if(!crop)return;var st=$('#cr-stage'),SW=st.clientWidth,SH=st.clientHeight;if(!SW||!SH)return;
+  var k=window.devicePixelRatio||1,cv=$('#cr-cv');cv.width=Math.round(SW*k);cv.height=Math.round(SH*k);cropPaint(cv,SW,SH,k);
+}
+function cropZoom(z,cx,cy){
+  var c=crop;if(!c)return;z=Math.max(1,Math.min(4,z));
+  c.ox=cx-(cx-c.ox)*z/c.z;c.oy=cy-(cy-c.oy)*z/c.z;c.z=z;$('#cr-zoom').value=z;cropDraw();
+}
+function cropRel(e){var r=$('#cr-stage').getBoundingClientRect();return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}}
+function cropUse(){
+  if(!crop)return;var st=$('#cr-stage'),SW=st.clientWidth,SH=st.clientHeight,c=document.createElement('canvas');c.width=480;c.height=320;
+  cropPaint(c,SW,SH,480/SW);var d=c.toDataURL('image/jpeg',0.82),vid=crop.vid;
+  closeDlg('#dlg-crop');setPhoto(vid,d);toast('Photo saved.');
+}
+(function(){
+  var st=$('#cr-stage'),last=null;
+  st.addEventListener('pointerdown',function(e){if(!crop)return;st.setPointerCapture(e.pointerId);cropPts[e.pointerId]=cropRel(e);last=null;st.classList.add('drag')});
+  st.addEventListener('pointermove',function(e){
+    if(!crop||!cropPts[e.pointerId])return;var p=cropRel(e),ids=Object.keys(cropPts);
+    if(ids.length===1){var o=cropPts[e.pointerId];crop.ox+=p.x-o.x;crop.oy+=p.y-o.y;cropPts[e.pointerId]=p;cropDraw();return}
+    cropPts[e.pointerId]=p;var a=cropPts[ids[0]],b=cropPts[ids[1]],dist=Math.hypot(a.x-b.x,a.y-b.y),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    if(last&&last.d>0){crop.ox+=mid.x-last.m.x;crop.oy+=mid.y-last.m.y;cropZoom(crop.z*dist/last.d,mid.x,mid.y)}
+    last={d:dist,m:mid};
+  });
+  function up(e){delete cropPts[e.pointerId];last=null;if(!Object.keys(cropPts).length)st.classList.remove('drag')}
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  st.addEventListener('wheel',function(e){if(!crop)return;e.preventDefault();var p=cropRel(e);cropZoom(crop.z*Math.exp(-e.deltaY*0.002),p.x,p.y)},{passive:false});
+  $('#cr-zoom').addEventListener('input',function(e){cropZoom(parseFloat(e.target.value)||1,0,0)});
+  if(window.ResizeObserver){var cro=new ResizeObserver(function(){cropDraw()});cro.observe(st)}
+  $('#dlg-crop').addEventListener('close',function(){if(crop){URL.revokeObjectURL(crop.url);crop=null}cropPts={}});
+})();
 function refreshPhotoRow(){var el=$('#e-photo');if(el&&editing&&editing.kind==='veh')el.innerHTML=photoRowInner(editing.id)}
 function openPhoto(id){
   var v=vehicle(id);if(!v||!photos[id])return;
@@ -1354,8 +1463,6 @@ function vehTable(){
       +'<span class="vc-stat"><span class="vc-cov"><b>'+cv.covered+'</b><span>'+plural(cv.covered,'change','changes')+' covered</span></span><span class="status '+st.c+'">'+st.t+'</span></span>'
       +'<span class="vrow"><span>Oil</span><b>'+q(cv.oil)+' qt</b></span><span class="vrow"><span>Filters</span><b>'+q(cv.fl)+'</b></span></button></article>';
   });
-  if(hasUnassigned())h+='<article class="vcard"><button type="button" class="vc-main" data-act="scope" data-id="none"><span class="vc-head"><span class="vc-titles"><span class="vc-name">Unassigned</span><span class="vsub">Not tied to a vehicle</span></span></span>'
-    +'<span class="vrow"><span>Oil</span><b>'+q(statsFor('none').left)+' qt</b></span><span class="vrow"><span>Filters</span><b>'+q(filtersLeftFor('none'))+'</b></span></button></article>';
   return '<div class="vcards">'+h+'</div>';
 }
 function oilRow(o,usual){
@@ -1429,7 +1536,7 @@ function renderStock(){
   else if(scope==='all')groups=state.vehicles.map(function(x){return {id:x.id,title:x.name,detail:vdetail(x)}});
   if(scope==='none'||(scope==='all'&&hasUnassigned()))groups.push({id:'',title:'Unassigned',detail:'Not tied to a vehicle'});
   if(!state.oils.length&&!state.filters.length&&(scope==='all'||scope==='none')){
-    el.innerHTML='<div class="empty"><b>No oil in stock yet.</b> Use Add oil or filters to add what you have, or upload a list.</div>';return;
+    el.innerHTML='<div class="empty"><b>No oil in stock yet.</b> Use Add oil or filters to add what you have, or upload a list.</div>';renderHistory();renderNotes();return;
   }
   el.innerHTML=groups.map(function(g){
     var c=g.id?capFor(g.id):0,veh=vehicle(g.id);
@@ -1441,7 +1548,83 @@ function renderStock(){
       +'<div class="ssec"><h4 class="sub">Oil</h4>'+(oils.length?oilGroupsHTML(oils,c):'<p class="none">No oil here yet.</p>')+'</div>'
       +'<div class="ssec"><h4 class="sub">Oil filters</h4>'+(fl.length?filtersHTML(fl):'<p class="none">No filters here yet.</p>')+'</div></section>';
   }).join('');
-  renderHistory();
+  renderHistory();renderNotes();
+}
+/* ---------- notes: light rich text (headings, bold, italic, underline, lists), cleaned to a short allowlist ---------- */
+function cleanHTML(h){
+  var t=document.createElement('template');t.innerHTML=String(h||'');
+  var OK={B:1,I:1,U:1,UL:1,OL:1,LI:1,H3:1,P:1,DIV:1,BR:1},MAP={STRONG:'B',EM:'I',H1:'H3',H2:'H3',H4:'H3',H5:'H3',H6:'H3'};
+  (function walk(n){
+    var c=n.firstChild;
+    while(c){
+      var nx=c.nextSibling;
+      if(c.nodeType===1){
+        var tg=MAP[c.tagName]||c.tagName;
+        if(/^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|SVG|IMG|META|LINK|TITLE)$/.test(c.tagName))c.parentNode.removeChild(c);
+        else if(OK[tg]){var el=document.createElement(tg.toLowerCase());while(c.firstChild)el.appendChild(c.firstChild);c.parentNode.replaceChild(el,c);walk(el)}
+        else{walk(c);while(c.firstChild)n.insertBefore(c.firstChild,c);c.parentNode.removeChild(c)}
+      }else if(c.nodeType!==3)c.parentNode.removeChild(c);
+      c=nx;
+    }
+  })(t.content);
+  var out=t.innerHTML.trim(),pr=document.createElement('div');pr.innerHTML=out;
+  return pr.textContent.trim()||pr.querySelector('li')?out:'';
+}
+function noteHTML(n){if(!n)return '';return /<\/?(b|i|u|ul|ol|li|h3|p|div|br|strong|em)[\s>\/]/i.test(n)?cleanHTML(n):esc(n).replace(/\n/g,'<br>')}
+function readNotes(sel){var ed=$(sel);return ed?cleanHTML(ed.innerHTML):''}
+var RTE_BTNS=[['h','Heading','H'],['bold','Bold','B'],['italic','Italic','<i>I</i>'],['underline','Underline','<u>U</u>'],
+  ['ul','Bulleted list','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>'],
+  ['ol','Numbered list','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1V9M3.5 9h3M3.5 14.5a1.5 1.5 0 0 1 3 0c0 1.2-3 2-3 3.5h3"/></svg>']];
+var RTE_CMD={bold:'bold',italic:'italic',underline:'underline',ul:'insertUnorderedList',ol:'insertOrderedList'};
+function rteHTML(id,html,labelId){
+  return '<div class="rte"><div class="rte-bar" role="toolbar" aria-label="Formatting">'+RTE_BTNS.map(function(b){return '<button type="button" class="rte-b" data-act="rte" data-cmd="'+b[0]+'" aria-label="'+b[1]+'" aria-pressed="false">'+b[2]+'</button>'}).join('')+'</div>'
+    +'<div class="rte-ed notes-body" id="'+id+'" contenteditable="true" role="textbox" aria-multiline="true"'+(labelId?' aria-labelledby="'+labelId+'"':' aria-label="Notes"')+' data-ph="Anything worth remembering, like drain plug size or torque specs">'+noteHTML(html)+'</div></div>';
+}
+function rteState(ed){
+  var bar=ed&&ed.parentNode.querySelector('.rte-bar');if(!bar)return;
+  bar.querySelectorAll('.rte-b').forEach(function(b){
+    var c=b.dataset.cmd,on=false;
+    try{on=c==='h'?String(document.queryCommandValue('formatBlock')).toLowerCase().replace(/[<>]/g,'')==='h3':document.queryCommandState(RTE_CMD[c])}catch(e){}
+    b.setAttribute('aria-pressed',String(!!on));
+  });
+}
+function rteRun(btn){
+  var ed=btn.closest('.rte').querySelector('.rte-ed');if(document.activeElement!==ed)ed.focus();
+  var c=btn.dataset.cmd;
+  try{document.execCommand('defaultParagraphSeparator',false,'div')}catch(e){}
+  if(!ed.textContent.trim()&&!ed.querySelector('li,h3')){ed.innerHTML='<div><br></div>';var rg=document.createRange();rg.setStart(ed.firstChild,0);rg.collapse(true);var sl=window.getSelection();sl.removeAllRanges();sl.addRange(rg)}
+  if(c==='h'){var cur=String(document.queryCommandValue('formatBlock')).toLowerCase().replace(/[<>]/g,'');document.execCommand('formatBlock',false,cur==='h3'?'div':'h3')}
+  else document.execCommand(RTE_CMD[c],false,null);
+  rteState(ed);
+}
+document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('.rte-b'))e.preventDefault()});
+document.addEventListener('selectionchange',function(){var a=document.activeElement;if(a&&a.classList&&a.classList.contains('rte-ed'))rteState(a)});
+document.addEventListener('input',function(e){var ed=e.target;if(ed.classList&&ed.classList.contains('rte-ed')&&!ed.textContent.trim()&&/^(<br>|<div><br><\/div>|<p><br><\/p>)?$/.test(ed.innerHTML.trim()))ed.innerHTML=''});
+document.addEventListener('paste',function(e){
+  var ed=e.target.closest&&e.target.closest('.rte-ed');if(!ed)return;
+  e.preventDefault();var cd=e.clipboardData||window.clipboardData,h=cd.getData('text/html'),t=cd.getData('text/plain');
+  document.execCommand('insertHTML',false,h?cleanHTML(h):esc(t).replace(/\n/g,'<br>'));
+},true);
+document.addEventListener('drop',function(e){
+  var ed=e.target.closest&&e.target.closest('.rte-ed');if(!ed)return;
+  e.preventDefault();var dt=e.dataTransfer;if(!dt)return;var h=dt.getData('text/html'),t=dt.getData('text/plain');
+  ed.focus();document.execCommand('insertHTML',false,h?cleanHTML(h):esc(t).replace(/\n/g,'<br>'));
+},true);
+var notesVeh=null;
+function renderNotes(){
+  var ns=$('#notes-sec'),v=vehicle(scope),list=v?[v]:(scope==='all'?state.vehicles:[]);
+  ns.hidden=!list.length;if(!list.length){$('#notes-body').innerHTML='';return}
+  $('#notes-body').innerHTML=list.map(function(x){
+    var mid='n_'+x.id,open=menuId===mid,body=noteHTML(x.notes),d=vdetail(x);
+    return '<section class="ngrp'+(open?' open':'')+'"><div class="grp-h ngrp-h"><h3>'+esc(x.name)+'</h3>'+(d?'<span>'+esc(d)+'</span>':'')+dotsBtn(mid,'notes for '+x.name,open)
+      +(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="notes-edit" data-id="'+esc(x.id)+'">'+(body?'Edit':'Add notes')+'</button>'+(body?'<button type="button" role="menuitem" class="del" data-act="notes-del" data-id="'+esc(x.id)+'">Delete</button>':'')+'</div>':'')+'</div>'
+      +(body?'<div class="notes-body">'+body+'</div>':'<p class="none">No notes yet.</p>')+'</section>';
+  }).join('');
+}
+function openNotes(id){
+  var v=vehicle(id);if(!v)return;notesVeh=id;
+  $('#nt-kick').textContent=v.name;$('#nt-wrap').innerHTML=rteHTML('nt-ed',v.notes||'');
+  showDlg('#dlg-notes');var d=$('#dlg-notes');d.scrollTop=0;d.focus();
 }
 
 function closeMenu(){if(menuId){menuId=null;renderStock();renderHero()}}
@@ -1502,7 +1685,7 @@ function renderFilterSelect(){
   if(formFilter&&formFilter!=='__ext'&&!ch.some(function(f){return f.id===formFilter}))formFilter='';
   if(!filterPicked&&!formFilter&&ch.length){formFilter=(ch.filter(function(f){return formVeh&&vidOf(f)===formVeh})[0]||ch[0]).id}
   wrap.hidden=false;
-  var bw=$('#f-fbrand-wrap');bw.hidden=formFilter!=='__ext';if(document.activeElement!==$('#f-fbrand'))$('#f-fbrand').value=formFilterBrand;syncCombos();
+  $('#f-fext').hidden=formFilter!=='__ext';if(document.activeElement!==$('#f-fbrand'))$('#f-fbrand').value=formFilterBrand;if(document.activeElement!==$('#f-fpart'))$('#f-fpart').value=formFilterPart;syncCombos();
   if(document.activeElement===sel)return;
   sel.innerHTML='<option value="">No filter</option>'+ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===formFilter?' selected':'')+'>'+esc(filterName(f))+(logPast?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join('')+'<option value="__ext"'+(formFilter==='__ext'?' selected':'')+'>Not from my stash</option>';
 }
@@ -1527,7 +1710,7 @@ function validateForm(){
     return {id:k,label:oilLabel(o),qt:agg[k],have:have,after:r2(have-agg[k]),plan:plan,opts:pp.opts};
   });
   var fr=null;
-  if(formFilter==='__ext'){var fb=brandDisp(formFilterBrand.trim());if(!fb)errs.push('Enter the filter brand.');fr={label:(fb?fb+' · ':'')+'not from my stash',name:fb,ext:true}}
+  if(formFilter==='__ext'){var fb=brandDisp(formFilterBrand.trim()),fpn=formFilterPart.trim(),fnm=[fb,fpn].filter(Boolean).join(' ');if(!fb)errs.push('Enter the filter brand.');else if(!fpn)errs.push('Enter the filter part number.');fr={label:(fnm?fnm+' · ':'')+'not from my stash',name:fnm,brand:fb,partNo:fpn,ext:true}}
   else if(formFilter&&logPast){var pf=findFilter(formFilter);if(pf)fr={label:filterName(pf)}}
   else if(formFilter){var f=findFilter(formFilter);if(!f||filterLeft(f)<1)errs.push('That filter is out of stock. Add some or choose No filter.');else fr={label:filterName(f),left:filterLeft(f)}}
   var fc=capFor(formVeh);
@@ -1573,7 +1756,7 @@ function updateFormPreview(){
   pvEl.innerHTML=h?'<p class="pv-h">This change uses</p>'+h:'<span class="note">Nothing to log yet.</span>';
   $('#f-submit').disabled=!v.ok;
 }
-function resetForm(){formLines=[{oilId:'',qt:defaultQt(),touched:false,picked:false}];filterPicked=false;formFilter='';formFilterBrand='';pourSel={}}
+function resetForm(){formLines=[{oilId:'',qt:defaultQt(),touched:false,picked:false}];filterPicked=false;formFilter='';formFilterBrand='';formFilterPart='';pourSel={}}
 
 /* ---------- uploads ---------- */
 function parseDelimited(text){
@@ -1767,7 +1950,7 @@ document.addEventListener('click',function(e){
     /* switching while the bar is pinned: land on the top of the new vehicle's dashboard, just under the bar */
     if(wasStuck){var hy=$('.hero').getBoundingClientRect().top+window.scrollY-vw.offsetHeight-stickTop()-12;if(window.scrollY>hy)window.scrollTo({top:Math.max(0,hy),behavior:'instant'})}
   }
-  else if(act==='veh-new'){$('#nv-weight').innerHTML=gradeFields('nv','Oil weight',true);$('#nv-int').value='5000';['#nv-name','#nv-detail','#nv-notes'].forEach(function(x){$(x).value=''});$('#nv-cap').value='6';$('#nv-err').hidden=true;showDlg('#dlg-veh');var dv=$('#dlg-veh');dv.scrollTop=0;dv.focus()}
+  else if(act==='veh-new'){$('#nv-weight').innerHTML=gradeFields('nv','Oil weight',true);$('#nv-int').value='5000';['#nv-name','#nv-detail'].forEach(function(x){$(x).value=''});$('#nv-notes-wrap').innerHTML=rteHTML('nv-notes','','nv-notes-l');$('#nv-cap').value='6';$('#nv-err').hidden=true;showDlg('#dlg-veh');var dv=$('#dlg-veh');dv.scrollTop=0;dv.focus()}
   else if(act==='open-load')openLoad();
   else if(act==='open-import')openLoad('upload');
   else if(act==='veh-photo'){menuId=null;renderStock();renderHero();photoFor=id;var pf=$('#photo-file'),host=document.querySelector('dialog[open]')||document.body;if(pf.parentNode!==host)host.appendChild(pf);pf.value='';pf.click()}
@@ -1815,6 +1998,11 @@ document.addEventListener('click',function(e){
   }
   else if(act==='sign-out'){setAppMenu(false);if(sb)sb.auth.signOut()}
   else if(act==='hist-add'){var hv=vehicle(scope);if(hv){formVeh=hv.id;setLog(true,'full',true)}}
+  else if(act==='rte')rteRun(b);
+  else if(act==='notes-edit'){menuId=null;renderStock();openNotes(id)}
+  else if(act==='notes-del'){var nd=vehicle(id);menuId=null;renderStock();if(!nd)return;askDelete('Delete notes','Delete the notes for '+nd.name+'?','Delete',function(){nd.notes='';save();toast('Notes deleted.')})}
+  else if(act==='crop-rot'&&crop){var t=crop.ox;crop.ox=-crop.oy;crop.oy=t;crop.rot=(crop.rot+90)%360;cropDraw()}
+  else if(act==='crop-use')cropUse();
   else if(act==='hist-more'){histN+=5;renderHistory()}
   else if(act==='hist-less'){histN=3;renderHistory();var hs=$('#hist-sec');if(hs&&hs.getBoundingClientRect().top<0)hs.scrollIntoView({block:'start'})}
   else if(act==='rm-log'){
@@ -1919,7 +2107,7 @@ document.addEventListener('submit',function(e){
       var eo=$('#e-loil').value.trim();e.total=r2(eq);e.oils=[{label:eo||'oil',qt:r2(eq)}];
       var ef=$('#e-lflt');if(ef){var efv=ef.value.trim();e.filter=efv?{label:efv}:null}
     }
-    var fb=$('#e-lfb');if(fb&&e.filter){var b2=brandDisp(fb.value.trim());e.filter.name=b2;e.filter.label=(b2||'Filter')+' (not from stash)'}
+    var fb=$('#e-lfb');if(fb&&e.filter){var b2=brandDisp(fb.value.trim()),p2=$('#e-lfp').value.trim(),n2=[b2,p2].filter(Boolean).join(' ');e.filter.brand=b2;e.filter.partNo=p2;e.filter.name=n2;e.filter.label=(n2||'Filter')+' (not from stash)'}
     recomputeLast(fl.v);state.last=null;
     var cm=curMiles(fl.v);if(e.odo&&(!cm||e.odo>cm.mi))fl.v.mileage={mi:e.odo,date:e.date};
     closeDlg('#dlg-edit');save();toast('Entry updated.');return;
@@ -1930,7 +2118,7 @@ document.addEventListener('submit',function(e){
     if(!nm){fail('Give the vehicle a name.');return}
     if(!(cp2>0)){fail('Enter the oil fill in quarts.');return}
     var evg=getGrade('ev');if(evg.err){fail(evg.err);return}
-    ev.name=nm;ev.detail=$('#e-vdetail').value.trim();ev.weight=evg.g||'';ev.notes=$('#e-vnotes').value.trim();ev.interval=Math.round(parseFloat($('#e-vint').value))||5000;ev.capacityQt=cp2;
+    ev.name=nm;ev.detail=$('#e-vdetail').value.trim();ev.weight=evg.g||'';ev.notes=readNotes('#e-vnotes');ev.interval=Math.round(parseFloat($('#e-vint').value))||5000;ev.capacityQt=cp2;
     if(state.last&&state.last.vehicleId===ev.id)state.last.vehicleName=nm;
     closeDlg('#dlg-edit');resetForm();save();toast(nm+' updated.');return;
   }
@@ -1967,6 +2155,7 @@ form.addEventListener('input',function(e){
   var t=e.target,lineEl=t.closest&&t.closest('.line');
   if(t.name&&t.name.indexOf('pour-')===0){pourSel[t.dataset.oil]=t.value;updateFormPreview();return}
   if(t.id==='f-fbrand'){formFilterBrand=t.value;updateFormPreview();return}
+  if(t.id==='f-fpart'){formFilterPart=t.value;updateFormPreview();return}
   if(lineEl){
     var ln=formLines[+lineEl.dataset.i];if(!ln)return;
     if(t.dataset.k==='oil'){var wasExt=ln.oilId==='';ln.oilId=t.value;ln.picked=true;if(wasExt!==(ln.oilId===''))renderLines()}
@@ -1987,7 +2176,7 @@ form.addEventListener('submit',function(e){
     if(!Array.isArray(pv.log))pv.log=[];
     var pe={id:uid(),t:0,past:true,kind:ptop?'topoff':'full',date:pd,odo:po>0?Math.round(po):null,total:v.total,
       oils:v.rows.map(function(r){return r.ext?{label:(r.name||'Oil')+' (not from stash)',qt:r.qt,ext:true,name:r.name||'',brand:r.brand||'',product:r.product||'',grade:r.grade||''}:{oilId:r.id,label:r.label,qt:r.qt}}),
-      filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||''}:{filterId:formFilter,label:v.filter.label}):null};
+      filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||'',brand:v.filter.brand||'',partNo:v.filter.partNo||''}:{filterId:formFilter,label:v.filter.label}):null};
     pv.log.push(pe);recomputeLast(pv);state.last=null;
     var pcm=curMiles(pv);if(pe.odo&&(!pcm||pe.odo>pcm.mi))pv.mileage={mi:pe.odo,date:pd};
     logOpen=false;logPast=false;closeDlg('#dlg-log');resetForm();save();renderLogSum();toast('Added to history.');return;
@@ -2007,7 +2196,7 @@ form.addEventListener('submit',function(e){
     if(!Array.isArray(vv.log))vv.log=[];
     vv.log.push({id:logId,t:Date.now(),kind:logMode==='topoff'?'topoff':'full',date:ldt,odo:logMode!=='topoff'&&odo>0?Math.round(odo):null,total:v.total,
       oils:v.rows.map(function(r){return r.ext?{label:(r.name||'Oil')+' (not from stash)',qt:r.qt,ext:true,name:r.name||'',brand:r.brand||'',product:r.product||'',grade:r.grade||''}:{oilId:r.id,label:r.label,qt:r.qt}}),
-      filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||''}:{filterId:formFilter,label:v.filter.label}):null});
+      filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||'',brand:v.filter.brand||'',partNo:v.filter.partNo||''}:{filterId:formFilter,label:v.filter.label}):null});
   }
   if(vv&&logMode!=='topoff'){
     var today=isoDay(new Date()),dt=$('#f-date').value;if(!/^\d{4}-\d\d-\d\d$/.test(dt)||dt>today)dt=today;
@@ -2023,15 +2212,19 @@ form.addEventListener('submit',function(e){
   else toast('Logged '+q(v.total)+' qt.');
 });
 
+$('#notes-form').addEventListener('submit',function(e){
+  e.preventDefault();var v=vehicle(notesVeh);closeDlg('#dlg-notes');if(!v)return;
+  v.notes=readNotes('#nt-ed');save();toast('Notes saved.');
+});
 $('#veh-form').addEventListener('submit',function(e){
   e.preventDefault();
   var name=$('#nv-name').value.trim(),cp=parseFloat($('#nv-cap').value),err=$('#nv-err');
   var msg=!name?'Give the vehicle a name.':(!(cp>0)?'Enter the oil fill in quarts.':'');
   err.hidden=!msg;err.textContent=msg;if(msg)return;
   var ng=getGrade('nv');if(ng.err){err.hidden=false;err.textContent=ng.err;return}
-  var v={id:uid(),name:name,detail:$('#nv-detail').value.trim(),weight:ng.g||'',interval:Math.round(parseFloat($('#nv-int').value))||5000,capacityQt:cp,notes:$('#nv-notes').value.trim()};
+  var v={id:uid(),name:name,detail:$('#nv-detail').value.trim(),weight:ng.g||'',interval:Math.round(parseFloat($('#nv-int').value))||5000,capacityQt:cp,notes:readNotes('#nv-notes')};
   state.vehicles.push(v);
-  ['#nv-name','#nv-detail','#nv-notes'].forEach(function(s){$(s).value=''});
+  ['#nv-name','#nv-detail'].forEach(function(s){$(s).value=''});
   closeDlg('#dlg-veh');setScope(v.id);resetForm();save();
   toast(name+' added. Use Add oil or filters to load its stock.');
 });
@@ -2064,7 +2257,7 @@ $('#dlg-edit').addEventListener('close',function(){editing=null});
 $('#dlg-del').addEventListener('close',function(){delAction=null});
 $('#dlg-load').addEventListener('close',function(){var m=$('#load-msg');m.hidden=true;m.textContent=''});
 
-$('#photo-file').addEventListener('change',function(e){var f=e.target.files[0],vid=photoFor;e.target.value='';if(!f||!vid)return;readPhoto(f,function(d){if(!d){toast('Could not read that image. Try a JPEG or PNG.');return}setPhoto(vid,d);toast('Photo saved.')})});
+$('#photo-file').addEventListener('change',function(e){var f=e.target.files[0],vid=photoFor;e.target.value='';if(!f||!vid)return;openCrop(f,vid)});
 $('#file').addEventListener('change',function(e){handleFile(e.target.files[0]);e.target.value=''});
 var drop=$('#drop');
 ['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over')})});
@@ -2109,7 +2302,7 @@ $('#flt-form').addEventListener('submit',function(e){
 /* ---------- boot ---------- */
 function pickInitialScope(){
   var s='';try{s=localStorage.getItem(SCOPE_KEY)||''}catch(e){}
-  if(s==='all'||s==='none'||vehicle(s))scope=s;else scope=state.vehicles.length?state.vehicles[0].id:'all';
+  if(s==='all'||vehicle(s))scope=s;else scope=state.vehicles.length?state.vehicles[0].id:'all';
   if(vehicle(scope))formVeh=addVeh=fltVeh=scope;else{var f=state.vehicles[0];formVeh=f?f.id:'';addVeh=fltVeh=formVeh}
   formLines[0].qt=defaultQt();
 }
