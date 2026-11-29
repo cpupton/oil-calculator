@@ -276,7 +276,9 @@ textarea::placeholder{color:#A8A8A3}
 .notes-body ul,.notes-body ol{margin:4px 0;padding-left:1.6em}
 .notes-body p{margin:0}
 .ngrps{display:grid;gap:28px}
-.notes-body.clamp{max-height:calc(1.55em * 15);overflow:hidden}
+.notes-body.clamp{max-height:calc(1.55em * 15);overflow:hidden;transition:max-height .3s ease}
+.notes-body.clamp.open{-webkit-mask-image:none!important;mask-image:none!important}
+@media (prefers-reduced-motion:reduce){.notes-body.clamp{transition:none}}
 .notes-body.clamp.over{-webkit-mask-image:linear-gradient(#000 calc(100% - 3em),transparent);mask-image:linear-gradient(#000 calc(100% - 3em),transparent)}
 .nmore{margin-top:10px}
 .dlg-full{width:min(860px,calc(100% - 32px));height:calc(100dvh - 32px)}
@@ -364,7 +366,7 @@ legend{padding:0;margin-bottom:8px;font:500 14px var(--f-body);color:var(--muted
 /* stock */
 .grp{margin-bottom:36px}
 .grp:last-child{margin-bottom:0}
-.grp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.grp-h{display:grid;gap:4px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .grp-h h3{font:800 19px/1.15 var(--f-display);letter-spacing:.01em;text-transform:uppercase}
 .grp-h span{font-size:14px;color:var(--muted)}
 .sub{margin:22px 0 0;font:500 14px var(--f-body);color:var(--muted)}
@@ -641,6 +643,8 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 
 <datalist id="dl-brand"></datalist>
 <datalist id="dl-prod"></datalist>
+<datalist id="dl-part"></datalist>
+<datalist id="dl-fbrand"></datalist>
 
 <dialog id="dlg-log" aria-labelledby="lg-title" tabindex="-1">
   <div class="dlg-head"><div><p class="kicker" id="lg-kick"></p><h3 id="lg-title">Oil change</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="log" aria-label="Close">&times;</button></div>
@@ -661,8 +665,8 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       <div id="f-pour"></div>
       <label class="f" for="f-filter" id="f-filter-wrap" hidden>Oil filter used<select id="f-filter"></select></label>
       <div class="row2" id="f-fext" hidden>
-        <label class="f" for="f-fbrand" id="f-fbrand-wrap"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fbrand" list="dl-brand" placeholder="Brand" autocomplete="off"></label>
-        <label class="f" for="f-fpart"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fpart" placeholder="A12345" autocomplete="off"></label>
+        <label class="f" for="f-fbrand" id="f-fbrand-wrap"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fbrand" list="dl-fbrand" placeholder="Brand" autocomplete="off"></label>
+        <label class="f" for="f-fpart"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="f-fpart" list="dl-part" placeholder="A12345" autocomplete="off"></label>
       </div>
       <div id="f-preview" class="preview" aria-live="polite"></div>
       <div class="dlg-acts"><button type="submit" id="f-submit" class="btn primary">Log it</button><button type="button" class="btn" data-act="dlg-close" data-id="log">Cancel</button></div>
@@ -677,14 +681,6 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       <div id="nt-wrap"></div>
       <div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="notes">Cancel</button></div>
     </form>
-  </div>
-</dialog>
-
-<dialog id="dlg-nview" class="dlg-full" aria-labelledby="nv2-title" tabindex="-1">
-  <div class="dlg-head"><div><p class="kicker" id="nv2-kick"></p><h3 id="nv2-title">Notes</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="nview" aria-label="Close">&times;</button></div>
-  <div class="dlg-body stack">
-    <div class="notes-body" id="nv2-body"></div>
-    <div class="dlg-acts"><button type="button" class="btn" data-act="nview-edit" id="nv2-edit">Edit notes</button></div>
   </div>
 </dialog>
 
@@ -786,8 +782,8 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
       <form id="flt-form" class="stack" novalidate>
         <label class="f" for="b-veh">For vehicle<select id="b-veh"></select></label>
         <div class="row2">
-          <label class="f" for="b-brand"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-brand" required list="dl-brand" placeholder="ACDelco" autocomplete="off"></label>
-          <label class="f" for="b-part"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-part" required placeholder="A12345" autocomplete="off"></label>
+          <label class="f" for="b-brand"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-brand" required list="dl-fbrand" placeholder="ACDelco" autocomplete="off"></label>
+          <label class="f" for="b-part"><span class="lt">Part number<span class="req" aria-hidden="true">*</span></span><input type="text" id="b-part" list="dl-part" required placeholder="A12345" autocomplete="off"></label>
         </div>
         <div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">How many</span><div class="stepper"><button type="button" data-act="cnt" data-t="b-qty" data-d="-1" data-min="1" aria-label="Fewer filters" disabled>&minus;</button><output id="b-qty" aria-live="polite">1</output><button type="button" data-act="cnt" data-t="b-qty" data-d="1" data-min="1" aria-label="More filters">+</button></div></div>
         <p id="b-err" class="hint" style="color:var(--low)" hidden></p>
@@ -1047,7 +1043,8 @@ function pourPlans(o,Q){
 function planTitle(p){return p.title||(p.newOpen?'Opens a new '+cName(p.newOpen.sizeQt):'Nothing new opened')}
 
 /* ---------- dialogs ---------- */
-function showDlg(sel){var d=$(sel);if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','')}
+function showDlg(sel){var d=$(sel);if(!d.open&&!document.querySelector('dialog[open]'))d._sy=window.scrollY;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','')}
+document.querySelectorAll('dialog').forEach(function(d){d.addEventListener('close',function(){var y=d._sy;d._sy=null;if(y!=null&&!document.querySelector('dialog[open]'))holdScroll(y)})});
 function closeDlg(sel){var d=$(sel);if(d.close){if(d.open)d.close()}else d.removeAttribute('open')}
 function renderTabs(){
   ['upload','oil','filter'].forEach(function(t){$('#tab-'+t).hidden=loadTab!==t});
@@ -1055,10 +1052,32 @@ function renderTabs(){
   for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',String(bs[i].dataset.id===loadTab));
   var m=$('#load-msg');m.hidden=true;m.textContent='';
 }
+/* oil and filters logged as new (not from stock), newest first, so they can be picked again anywhere */
+function pastNew(){
+  var oils=[],fl=[],ko={},kf={},ents=[];
+  state.vehicles.forEach(function(v){arr(v.log).forEach(function(e){ents.push({v:v.id,e:e})})});
+  ents.sort(function(a,b){return a.e.date<b.e.date?1:a.e.date>b.e.date?-1:((b.e.t||0)-(a.e.t||0))});
+  ents.forEach(function(x){
+    var e=x.e;
+    arr(e.oils).forEach(function(o){
+      if(!o.ext&&(o.oilId||!o.label||/^oil$/i.test(o.label)))return;if(!o.ext)o={name:String(o.label).replace(/\s*\(not from stash\)$/,'')};var br=o.brand||'',gr=o.grade||'',pr=o.product||'';if(!br&&!o.name)return;
+      var k=keyOf([br||o.name,pr,gr].join('|'));if(ko[k])return;ko[k]=1;
+      oils.push({brand:br||o.name||'',product:pr,grade:gr,name:[br||o.name,pr,gr].filter(Boolean).join(' '),vid:x.v});
+    });
+    var f=e.filter;
+    if(f&&!f.ext&&!f.filterId&&f.label&&!/^filter$/i.test(f.label))f={ext:true,name:String(f.label).replace(/\s*\(not from stash\)$/,'')};
+    if(f&&f.ext){var fb=f.brand!=null?f.brand:(f.name||''),fp=f.partNo||'';if(!fb&&!fp)return;var k2=keyOf(fb+'|'+fp);if(kf[k2])return;kf[k2]=1;fl.push({brand:fb,partNo:fp,vid:x.v})}
+  });
+  return {oils:oils,filters:fl};
+}
 function fillDatalists(){
-  var b={},p={};
+  var b={},fb={},p={},pt={},pn=pastNew();
   state.oils.forEach(function(o){if(o.brand)b[brandDisp(o.brand)]=1;if(o.product)p[o.product]=1});
-  state.filters.forEach(function(f){if(f.brand)b[brandDisp(f.brand)]=1});
+  state.filters.forEach(function(f){if(f.brand)fb[brandDisp(f.brand)]=1;if(f.partNo)pt[f.partNo]=1});
+  pn.oils.forEach(function(o){if(o.brand)b[brandDisp(o.brand)]=1;if(o.product)p[o.product]=1});
+  pn.filters.forEach(function(f){if(f.brand)fb[brandDisp(f.brand)]=1;if(f.partNo)pt[f.partNo]=1});
+  $('#dl-fbrand').innerHTML=Object.keys(fb).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
+  $('#dl-part').innerHTML=Object.keys(pt).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
   $('#dl-brand').innerHTML=Object.keys(b).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
   $('#dl-prod').innerHTML=Object.keys(p).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
 }
@@ -1085,7 +1104,7 @@ function syncCombos(){
     var isProd=inp.dataset.list==='dl-prod',v=inp.value.trim();
     if(!vals.length){sel.hidden=true;inp.hidden=false;continue}
     sel.hidden=false;sel.required=inp.required;sel.setAttribute('aria-label',(inp.closest('label')&&inp.closest('label').firstChild.textContent.replace('*','').trim())||'Choose');
-    sel.innerHTML='<option value="">Select</option>'+vals.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join('')+'<option value="__new">'+(isProd?'New product…':'New brand…')+'</option>';
+    sel.innerHTML='<option value="">Select</option>'+vals.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join('')+'<option value="__new">'+(isProd?'New product…':inp.dataset.list==='dl-part'?'New part number…':'New brand…')+'</option>';
     var known=vals.indexOf(v)>=0;
     if(known||!v){sel.value=v;if(document.activeElement!==inp)inp.hidden=true}
     else{sel.value='__new';inp.hidden=false}
@@ -1153,19 +1172,19 @@ function openEdit(kind,id){
       +(e.kind==='topoff'?'':'<label class="f" for="e-lodo">Odometer<input type="text" id="e-lodo" inputmode="numeric" autocomplete="off" placeholder="Mileage" value="'+(e.odo||'')+'"></label>')+'</div>';
     arr(e.oils).forEach(function(x,i){
       if(!x.ext)return;
-      h+='<fieldset><legend>'+q(x.qt)+' qt new oil</legend><div class="row2"><input type="text" id="e-lb'+i+'" aria-label="Oil brand" placeholder="Brand" value="'+esc(x.brand||'')+'"><input type="text" id="e-lg'+i+'" aria-label="Oil weight" placeholder="5W-30" value="'+esc(x.grade||'')+'"></div></fieldset>';
+      h+='<fieldset><legend>'+q(x.qt)+' qt new oil</legend><div class="row2"><input type="text" id="e-lb'+i+'" list="dl-brand" aria-label="Oil brand" placeholder="Brand" value="'+esc(x.brand||'')+'"><input type="text" id="e-lg'+i+'" aria-label="Oil weight" placeholder="5W-30" value="'+esc(x.grade||'')+'"></div></fieldset>';
     });
     if(e.added){
       h+='<div class="row2"><label class="f" for="e-loil">Oil<input type="text" id="e-loil" autocomplete="off" placeholder="Brand and weight" value="'+esc(arr(e.oils)[0]&&arr(e.oils)[0].label!=='oil'?arr(e.oils)[0].label:'')+'"></label>'
         +'<label class="f" for="e-lqt"><span class="lt">Quarts<span class="req" aria-hidden="true">*</span></span><input type="number" id="e-lqt" inputmode="decimal" step="0.25" min="0" value="'+q(e.total)+'"></label></div>'
         +(e.kind==='topoff'?'':'<label class="f" for="e-lflt">Filter<input type="text" id="e-lflt" autocomplete="off" placeholder="Brand and part number" value="'+esc(e.filter?e.filter.label:'')+'"></label>');
     }
-    if(e.filter&&e.filter.ext)h+='<fieldset><legend>New oil filter</legend><div class="row2"><label class="f" for="e-lfb">Brand<input type="text" id="e-lfb" placeholder="Brand" autocomplete="off" value="'+esc(e.filter.brand!=null?e.filter.brand:(e.filter.name||''))+'"></label><label class="f" for="e-lfp">Part number<input type="text" id="e-lfp" placeholder="A12345" autocomplete="off" value="'+esc(e.filter.partNo||'')+'"></label></div></fieldset>';
+    if(e.filter&&e.filter.ext)h+='<fieldset><legend>New oil filter</legend><div class="row2"><label class="f" for="e-lfb">Brand<input type="text" id="e-lfb" list="dl-fbrand" placeholder="Brand" autocomplete="off" value="'+esc(e.filter.brand!=null?e.filter.brand:(e.filter.name||''))+'"></label><label class="f" for="e-lfp">Part number<input type="text" id="e-lfp" list="dl-part" placeholder="A12345" autocomplete="off" value="'+esc(e.filter.partNo||'')+'"></label></div></fieldset>';
     if(!e.added)h+='<p class="hint" style="margin:0">To change the oil or amount, delete this entry and log it again. Deleting puts the oil back in stock.</p>';
     h+=''
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
       +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
-    $('#edit-body').innerHTML=h;showDlg('#dlg-edit');var de=$('#dlg-edit');de.scrollTop=0;de.focus();return;
+    $('#edit-body').innerHTML=h;fillDatalists();syncCombos();showDlg('#dlg-edit');var de=$('#dlg-edit');de.scrollTop=0;de.focus();return;
   }
   if(kind==='oil'){
     var o=findOil(id);if(!o)return;
@@ -1672,25 +1691,28 @@ function renderNotes(){
     var mid='n_'+x.id,open=menuId===mid,body=noteHTML(x.notes),d=vdetail(x);
     return '<section class="ngrp'+(open?' open':'')+'"><div class="grp-h ngrp-h"><h3>'+esc(x.name)+'</h3>'+(d?'<span>'+esc(d)+'</span>':'')+dotsBtn(mid,'notes for '+x.name,open)
       +(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="notes-edit" data-id="'+esc(x.id)+'">'+(body?'Edit':'Add notes')+'</button>'+(body?'<button type="button" role="menuitem" class="del" data-act="notes-del" data-id="'+esc(x.id)+'">Delete</button>':'')+'</div>':'')+'</div>'
-      +(body?'<div class="notes-body'+(v?'':' clamp')+'">'+body+'</div>'+(v?'':'<button type="button" class="link nmore" data-act="nview" data-id="'+esc(x.id)+'" hidden>View full notes</button>'):'<p class="none">No notes yet.</p>')+'</section>';
+      +(body?'<div class="notes-body'+(v?'':' clamp')+'">'+body+'</div>'+(v?'':'<button type="button" class="link nmore" data-act="nview" data-id="'+esc(x.id)+'" aria-expanded="'+!!notesOpen[x.id]+'" hidden>'+(notesOpen[x.id]?'Hide full notes':'Show full notes')+'</button>'):'<p class="none">No notes yet.</p>')+'</section>';
   }).join('');
   notesClamp();
 }
-function notesClamp(){document.querySelectorAll('#notes-body .notes-body.clamp').forEach(function(el){var over=el.scrollHeight>el.clientHeight+2;el.classList.toggle('over',over);var b=el.nextElementSibling;if(b&&b.classList.contains('nmore'))b.hidden=!over})}
+var notesOpen={};
+function notesClamp(anim){document.querySelectorAll('#notes-body .notes-body.clamp').forEach(function(el){
+  if(!anim){el.style.transition='none';requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition=''})})}
+  var b=el.nextElementSibling,id=b&&b.dataset.id,cap=(parseFloat(getComputedStyle(el).lineHeight)||24)*15,over=el.scrollHeight>cap+2,open=over&&!!notesOpen[id];
+  el.classList.toggle('over',over);el.classList.toggle('open',open);el.style.maxHeight=open?el.scrollHeight+'px':'';
+  if(b&&b.classList.contains('nmore')){b.hidden=!over;b.textContent=open?'Hide full notes':'Show full notes';b.setAttribute('aria-expanded',String(open))}
+})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){notesClamp()});
 window.addEventListener('resize',function(){notesClamp()});
-function openNoteView(id){
-  var v=vehicle(id);if(!v)return;
-  $('#nv2-kick').textContent=v.name;$('#nv2-body').innerHTML=noteHTML(v.notes);$('#nv2-edit').dataset.id=id;
-  showDlg('#dlg-nview');var d=$('#dlg-nview');d.scrollTop=0;d.focus();
-}
 function openNotes(id){
   var v=vehicle(id);if(!v)return;notesVeh=id;
   $('#nt-kick').textContent=v.name;$('#nt-wrap').innerHTML=rteHTML('nt-ed',v.notes||'');
   showDlg('#dlg-notes');var d=$('#dlg-notes');d.scrollTop=0;d.focus();
 }
 
-function closeMenu(){if(menuId){menuId=null;renderStock();renderHero()}}
+/* keep the page exactly where it was: now and for the next couple of frames (iOS can shift after a re-render or focus change) */
+function holdScroll(y){var fix=function(){if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)};fix();requestAnimationFrame(function(){fix();requestAnimationFrame(fix)});setTimeout(fix,120)}
+function closeMenu(){if(menuId){var sy=window.scrollY;menuId=null;renderStock();renderHero();holdScroll(sy)}}
 
 /* ---------- vehicle selects ---------- */
 function vehOptions(sel,none){
@@ -1739,6 +1761,7 @@ function renderLines(){
     return '<div class="oline" data-i="'+i+'">'
       +'<div class="oline-h"><span>Oil '+n+'</span>'+(many?'<button type="button" class="link danger" data-act="rm-line" data-i="'+i+'" aria-label="Remove oil '+n+'">Remove</button>':'')+'</div>'
       +'<div class="tabs" role="group" aria-label="Where oil '+n+' came from"><button type="button" class="chip" data-act="line-src" data-i="'+i+'" data-id="stock" aria-pressed="'+!nw+'">From stock</button><button type="button" class="chip" data-act="line-src" data-i="'+i+'" data-id="new" aria-pressed="'+nw+'">Not from stock</button></div>'
+      +(nw&&pastNew().oils.length?'<label class="f" for="lu'+i+'">Used before<select id="lu'+i+'" data-k="prev"><option value="">Select</option>'+pastNew().oils.map(function(o,j){var on=keyOf(o.brand)===keyOf(ln.brand)&&keyOf(o.product)===keyOf(ln.product)&&keyOf(o.grade)===keyOf(gradeOf(ln.gw,ln.gv).g||'');return '<option value="'+j+'"'+(on?' selected':'')+'>'+esc(o.name)+'</option>'}).join('')+'</select></label>':'')
       +(nw?'<label class="f" for="lb'+i+'"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="lb'+i+'" data-k="brand" list="dl-brand" placeholder="Brand" autocomplete="off" value="'+esc(ln.brand||'')+'"></label>'
           +'<label class="f" for="lp'+i+'">Product<input type="text" id="lp'+i+'" data-k="product" list="dl-prod" autocomplete="off" value="'+esc(ln.product||'')+'"></label>'
           +gradeFields('lg'+i,'Weight')
@@ -1752,6 +1775,7 @@ function renderLines(){
   syncCombos();
 }
 function filterChoices(){return state.filters.filter(function(f){var v=vidOf(f);return (logPast||filterLeft(f)>0)&&(v===''||v===formVeh)})}
+var prevFilters=[];
 function renderFilterSelect(){
   var wrap=$('#f-filter-wrap'),sel=$('#f-filter'),ch=filterChoices();
   if(formFilter&&formFilter!=='__ext'&&!ch.some(function(f){return f.id===formFilter}))formFilter='';
@@ -1759,7 +1783,11 @@ function renderFilterSelect(){
   wrap.hidden=false;
   $('#f-fext').hidden=formFilter!=='__ext';if(document.activeElement!==$('#f-fbrand'))$('#f-fbrand').value=formFilterBrand;if(document.activeElement!==$('#f-fpart'))$('#f-fpart').value=formFilterPart;syncCombos();
   if(document.activeElement===sel)return;
-  sel.innerHTML='<option value="">No filter</option>'+ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===formFilter?' selected':'')+'>'+esc(filterName(f))+(logPast?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join('')+'<option value="__ext"'+(formFilter==='__ext'?' selected':'')+'>New oil filter</option>';
+  var stockKeys={};ch.forEach(function(f){stockKeys[keyOf(brandDisp(f.brand)+'|'+(f.partNo||''))]=1});
+  prevFilters=pastNew().filters.filter(function(f){return !stockKeys[keyOf(brandDisp(f.brand)+'|'+f.partNo)]}).sort(function(a,b){return (b.vid===formVeh)-(a.vid===formVeh)});
+  var pi=-1;if(formFilter==='__ext')prevFilters.forEach(function(f,i){if(pi<0&&keyOf(f.brand)===keyOf(formFilterBrand)&&keyOf(f.partNo)===keyOf(formFilterPart))pi=i});
+  var pg=prevFilters.length?'<optgroup label="Used before">'+prevFilters.map(function(f,i){return '<option value="__p'+i+'"'+(i===pi?' selected':'')+'>'+esc([brandDisp(f.brand),f.partNo].filter(Boolean).join(' '))+'</option>'}).join('')+'</optgroup>':'';
+  sel.innerHTML='<option value="">No filter</option>'+ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===formFilter?' selected':'')+'>'+esc(filterName(f))+(logPast?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join('')+pg+'<option value="__ext"'+(formFilter==='__ext'&&pi<0?' selected':'')+'>New oil filter</option>';
 }
 function validateForm(){
   var errs=[],notes=[],agg={},order=[],total=0;
@@ -2041,7 +2069,11 @@ document.addEventListener('click',function(e){
   else if(act==='dl-backup'){var d0=new Date(),stamp=d0.getFullYear()+'-'+('0'+(d0.getMonth()+1)).slice(-2)+'-'+('0'+d0.getDate()).slice(-2);var bp={};state.vehicles.forEach(function(v){if(photos[v.id])bp[v.id]=photos[v.id];if(photos[v.id+'#src'])bp[v.id+'#src']=photos[v.id+'#src']});saveFile('oil-calculator-backup-'+stamp+'.json',JSON.stringify({app:'Oil Calculator',exportedAt:stamp,source:DOC_PATH,data:state,photos:bp},null,2))}
   else if(act==='tab'){loadTab=id;renderTabs()}
   else if(act==='dlg-close')closeDlg('#dlg-'+id);
-  else if(act==='menu'){menuId=menuId===id?null:id;renderStock();renderHero();if(menuId){var first=$('.menu button');if(first)first.focus()}}
+  else if(act==='menu'){
+    var sy=window.scrollY;menuId=menuId===id?null:id;renderStock();renderHero();
+    if(menuId){var db=document.querySelector('.dots[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]'),mm=db&&db.parentNode.querySelector('.menu button');if(mm)try{mm.focus({preventScroll:true})}catch(x){}}
+    holdScroll(sy);
+  }
   else if(act==='edit'){var k=b.dataset.kind;menuId=null;renderStock();renderHero();openEdit(k,id)}
   else if(act==='ao-oil')pickAddOil(id);
   else if(act==='ao-size'){ao.size=id==='o'?'o':+id;renderAddOil();if(ao.size==='o')$('#a-osize').focus()}
@@ -2071,8 +2103,10 @@ document.addEventListener('click',function(e){
   else if(act==='sign-out'){setAppMenu(false);if(sb)sb.auth.signOut()}
   else if(act==='hist-add'){var hv=vehicle(scope);if(hv){formVeh=hv.id;setLog(true,'full',true)}}
   else if(act==='rte')rteRun(b);
-  else if(act==='nview')openNoteView(id);
-  else if(act==='nview-edit'){closeDlg('#dlg-nview');openNotes(id)}
+  else if(act==='nview'){
+    notesOpen[id]=!notesOpen[id];notesClamp(true);
+    if(!notesOpen[id]){var ng=b.closest('.ngrp');if(ng&&ng.getBoundingClientRect().top<0)ng.scrollIntoView({block:'start'})}
+  }
   else if(act==='notes-edit'){menuId=null;renderStock();openNotes(id)}
   else if(act==='notes-del'){var nd=vehicle(id);menuId=null;renderStock();if(!nd)return;askDelete('Delete notes','Delete the notes for '+nd.name+'?','Delete',function(){nd.notes='';save();toast('Notes deleted.')})}
   else if(act==='crop-rot'&&crop){var t=crop.ox;crop.ox=-crop.oy;crop.oy=t;crop.rot=(crop.rot+90)%360;cropDraw()}
@@ -2140,7 +2174,7 @@ document.addEventListener('click',function(e){
   }else if(act==='retry-sync'){if(syncState==='error'){if(mode==='db')flush();else localSave()}}
 });
 var appMenuOpen=false;
-function setAppMenu(on){appMenuOpen=on;$('#app-menu').hidden=!on;$('#app-menu-btn').setAttribute('aria-expanded',String(on));if(on){var f=$('#app-menu button:not([hidden])');if(f)f.focus()}}
+function setAppMenu(on){appMenuOpen=on;$('#app-menu').hidden=!on;$('#app-menu-btn').setAttribute('aria-expanded',String(on));if(on){var f=$('#app-menu button:not([hidden])');if(f)try{f.focus({preventScroll:true})}catch(x){}}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeMenu();if(appMenuOpen){setAppMenu(false);$('#app-menu-btn').focus()}}});
 document.addEventListener('change',function(e){
   var t=e.target;
@@ -2150,7 +2184,10 @@ document.addEventListener('change',function(e){
     filterPicked=false;formFilter='';
     if(formLines.length===1&&!formLines[0].touched)formLines[0].qt=defaultQt();
     renderLines();renderFilterSelect();updateFormPreview();
-  }else if(t.id==='f-filter'){formFilter=t.value;filterPicked=true;renderFilterSelect();updateFormPreview()}
+  }else if(t.id==='f-filter'){
+    if(t.value.indexOf('__p')===0){var pf=prevFilters[+t.value.slice(3)];if(pf){formFilter='__ext';formFilterBrand=brandDisp(pf.brand);formFilterPart=pf.partNo;$('#f-fbrand').value=formFilterBrand;$('#f-fpart').value=formFilterPart}}
+    else formFilter=t.value;
+    filterPicked=true;t.blur();renderFilterSelect();updateFormPreview()}
   else if(t.id==='a-veh'){addVeh=t.value;pickAddOil(defaultAddOil())}
   else if(t.id==='b-veh')fltVeh=t.value;
   else if(t.id==='imp-assign'&&pending)pending.assign=t.value;
@@ -2235,6 +2272,7 @@ form.addEventListener('input',function(e){
   if(lineEl){
     var ln=formLines[+lineEl.dataset.i];if(!ln)return;
     if(t.dataset.k==='oil'){ln.oilId=t.value;ln.picked=true}
+    else if(t.dataset.k==='prev'){var po=pastNew().oils[+t.value];if(po){ln.brand=brandDisp(po.brand);ln.product=po.product;var pg2=parseGrade(po.grade);ln.gw=pg2.w;ln.gv=pg2.v;renderLines()}}
     else if(t.dataset.k==='src'){if(!t.checked)return;ln.src=t.value;ln.srcPicked=true;if(ln.src==='stock'&&!ln.oilId)ln.oilId=pickOilFor();renderLines()}
     else if(t.dataset.k==='brand'){ln.brand=t.value}
     else if(t.dataset.k==='product'){ln.product=t.value}
