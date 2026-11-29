@@ -292,7 +292,8 @@ textarea::placeholder{color:#A8A8A3}
 input:hover,select:hover{border-color:var(--rule)}
 input:focus,select:focus{border-color:var(--accent);outline:none}
 .ph-full{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--surface)}
-#dlg-photo .dlg-acts{align-items:center;gap:16px}
+#dlg-photo .dlg-acts{align-items:center;gap:10px 10px}
+#dlg-photo .dlg-acts .link{flex-basis:100%;text-align:center;margin-top:6px}
 .vc-main .vthumb.has{cursor:zoom-in}
 .rem-msg{font-size:18px;line-height:1.45}
 .rem-msg b{font-variant-numeric:tabular-nums}
@@ -673,7 +674,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
   <div class="dlg-head"><div><p class="kicker" id="ph-kick"></p><h3 id="ph-title">Photo</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="photo" aria-label="Close">&times;</button></div>
   <div class="dlg-body stack">
     <img id="ph-img" class="ph-full" alt="">
-    <div class="dlg-acts"><button type="button" class="btn" data-act="veh-photo" id="ph-change">Change photo</button><button type="button" class="link danger" data-act="veh-photo-rm" id="ph-rm">Remove photo</button></div>
+    <div class="dlg-acts"><button type="button" class="btn" data-act="photo-crop" id="ph-edit">Edit photo</button><button type="button" class="btn" data-act="veh-photo" id="ph-change">Change photo</button><button type="button" class="link danger" data-act="veh-photo-rm" id="ph-rm">Remove photo</button></div>
   </div>
 </dialog>
 
@@ -1394,12 +1395,30 @@ var crop=null,cropPts={};
 function openCrop(file,vid){
   var url=URL.createObjectURL(file),img=new Image();
   img.onload=function(){
-    crop={img:img,url:url,vid:vid,rot:0,z:1,ox:0,oy:0};
+    crop={img:img,url:url,vid:vid,rot:0,z:1,ox:0,oy:0,srcData:null};
     var v=vehicle(vid);$('#cr-kick').textContent=v?v.name:'';$('#cr-zoom').value=1;
     showDlg('#dlg-crop');var d=$('#dlg-crop');d.scrollTop=0;d.focus();requestAnimationFrame(cropDraw);
   };
   img.onerror=function(){URL.revokeObjectURL(url);toast('Could not read that image. Try a JPEG or PNG.')};
   img.src=url;
+}
+function openCropExisting(vid){
+  var src=photos[vid+'#src']||photos[vid],v=vehicle(vid);if(!src||!v)return;
+  var img=new Image();
+  img.onload=function(){
+    var pc=photos[vid+'#src']&&v.photoCrop?v.photoCrop:null;
+    crop={img:img,url:null,vid:vid,rot:pc?pc.rot||0:0,z:pc?pc.z||1:1,ox:0,oy:0,srcData:src,pend:pc};
+    $('#cr-kick').textContent=v.name;$('#cr-zoom').value=crop.z;
+    showDlg('#dlg-crop');var d=$('#dlg-crop');d.scrollTop=0;d.focus();
+    requestAnimationFrame(function(){if(!crop)return;var SW=$('#cr-stage').clientWidth;if(crop.pend){crop.ox=(crop.pend.ox||0)*SW;crop.oy=(crop.pend.oy||0)*SW;crop.pend=null}cropDraw()});
+  };
+  img.onerror=function(){toast('Could not open that photo.')};
+  img.src=src;
+}
+function cropSource(img){
+  var M=1600,iw=img.naturalWidth,ih=img.naturalHeight,k=Math.min(1,M/Math.max(iw,ih)),c=document.createElement('canvas');
+  c.width=Math.round(iw*k);c.height=Math.round(ih*k);var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',0.85);
 }
 function cropPaint(cv,SW,SH,k){
   var c=crop,iw=c.img.naturalWidth,ih=c.img.naturalHeight,rw=c.rot%180?ih:iw,rh=c.rot%180?iw:ih;
@@ -1421,8 +1440,12 @@ function cropZoom(z,cx,cy){
 function cropRel(e){var r=$('#cr-stage').getBoundingClientRect();return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}}
 function cropUse(){
   if(!crop)return;var st=$('#cr-stage'),SW=st.clientWidth,SH=st.clientHeight,c=document.createElement('canvas');c.width=480;c.height=320;
-  cropPaint(c,SW,SH,480/SW);var d=c.toDataURL('image/jpeg',0.82),vid=crop.vid;
-  closeDlg('#dlg-crop');setPhoto(vid,d);toast('Photo saved.');
+  cropPaint(c,SW,SH,480/SW);var d=c.toDataURL('image/jpeg',0.82),vid=crop.vid,v=vehicle(vid);
+  var src=crop.srcData||cropSource(crop.img),fresh=!crop.srcData||!photos[vid+'#src'];
+  if(v)v.photoCrop={rot:crop.rot,z:Math.round(crop.z*1000)/1000,ox:Math.round(crop.ox/SW*10000)/10000,oy:Math.round(crop.oy/SW*10000)/10000};
+  closeDlg('#dlg-crop');
+  if(fresh&&src.length<1500000)setPhoto(vid+'#src',src);
+  setPhoto(vid,d);save();toast('Photo saved.');
 }
 (function(){
   var st=$('#cr-stage'),last=null;
@@ -1439,19 +1462,19 @@ function cropUse(){
   st.addEventListener('wheel',function(e){if(!crop)return;e.preventDefault();var p=cropRel(e);cropZoom(crop.z*Math.exp(-e.deltaY*0.002),p.x,p.y)},{passive:false});
   $('#cr-zoom').addEventListener('input',function(e){cropZoom(parseFloat(e.target.value)||1,0,0)});
   if(window.ResizeObserver){var cro=new ResizeObserver(function(){cropDraw()});cro.observe(st)}
-  $('#dlg-crop').addEventListener('close',function(){if(crop){URL.revokeObjectURL(crop.url);crop=null}cropPts={}});
+  $('#dlg-crop').addEventListener('close',function(){if(crop){if(crop.url)URL.revokeObjectURL(crop.url);crop=null}cropPts={}});
 })();
 function refreshPhotoRow(){var el=$('#e-photo');if(el&&editing&&editing.kind==='veh')el.innerHTML=photoRowInner(editing.id)}
 function openPhoto(id){
   var v=vehicle(id);if(!v||!photos[id])return;
   var pk=$('#ph-kick'),vd=vdetail(v);pk.textContent=vd;pk.hidden=!vd;$('#ph-title').textContent=v.name;$('#ph-img').src=photos[id];$('#ph-img').alt='Photo of the '+v.name;
-  $('#ph-change').dataset.id=id;$('#ph-rm').dataset.id=id;
+  $('#ph-change').dataset.id=id;$('#ph-rm').dataset.id=id;$('#ph-edit').dataset.id=id;
   showDlg('#dlg-photo');var d=$('#dlg-photo');d.scrollTop=0;d.focus();
 }
-function photoRowInner(id){return thumbHTML(id,'lg')+'<div class="ph-acts"><button type="button" class="btn" data-act="veh-photo" data-id="'+esc(id)+'">'+(photos[id]?'Change photo':'Add photo')+'</button>'+(photos[id]?'<button type="button" class="link danger" data-act="veh-photo-rm" data-id="'+esc(id)+'">Remove photo</button>':'')+'</div>'}
+function photoRowInner(id){return thumbHTML(id,'lg')+'<div class="ph-acts">'+(photos[id]?'<button type="button" class="btn" data-act="photo-crop" data-id="'+esc(id)+'">Edit photo</button>':'')+'<button type="button" class="btn" data-act="veh-photo" data-id="'+esc(id)+'">'+(photos[id]?'Change photo':'Add photo')+'</button>'+(photos[id]?'<button type="button" class="link danger" data-act="veh-photo-rm" data-id="'+esc(id)+'">Remove photo</button>':'')+'</div>'}
 function menuHTML(kind,id){
   return '<div class="menu" role="menu"><button type="button" role="menuitem" data-act="edit" data-kind="'+kind+'" data-id="'+esc(id)+'">Edit</button>'
-    +(kind==='veh'?'<button type="button" role="menuitem" data-act="veh-photo" data-id="'+esc(id)+'">'+(photos[id]?'Change photo':'Add photo')+'</button>'+(photos[id]?'<button type="button" role="menuitem" data-act="veh-photo-rm" data-id="'+esc(id)+'">Remove photo</button>':''):'')
+    +(kind==='veh'?(photos[id]?'<button type="button" role="menuitem" data-act="photo-crop" data-id="'+esc(id)+'">Edit photo</button>':'')+'<button type="button" role="menuitem" data-act="veh-photo" data-id="'+esc(id)+'">'+(photos[id]?'Change photo':'Add photo')+'</button>'+(photos[id]?'<button type="button" role="menuitem" data-act="veh-photo-rm" data-id="'+esc(id)+'">Remove photo</button>':''):'')
     +'<button type="button" role="menuitem" class="del" data-act="'+(kind==='oil'?'rm-oil':(kind==='veh'?'del-veh':'rm-filter'))+'" data-id="'+esc(id)+'">Delete</button></div>';
 }
 function vehTable(){
@@ -1853,7 +1876,7 @@ function handleFile(file){
       var d=j&&j.data&&typeof j.data==='object'?j.data:j;
       if(!d||!(Array.isArray(d.vehicles)||Array.isArray(d.oils)||Array.isArray(d.inventory)))return fail('That file does not look like an Oil Calculator backup.');
       var b=normalize(clone(d));
-      var bph={};if(j&&j.photos&&typeof j.photos==='object')Object.keys(j.photos).forEach(function(k){var u=j.photos[k];if(typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(u)&&u.length<1500000&&b.vehicles.some(function(v){return v.id===k}))bph[k]=u});
+      var bph={};if(j&&j.photos&&typeof j.photos==='object')Object.keys(j.photos).forEach(function(k){var u=j.photos[k];if(typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(u)&&u.length<1500000&&b.vehicles.some(function(v){return v.id===k||v.id+'#src'===k}))bph[k]=u});
       pending={fileName:file.name,backup:b,photos:bph,when:j.exportedAt||''};renderImport();$('#import').scrollIntoView({block:'nearest'});
     }).catch(function(){fail('Could not read that file.')});
     return;
@@ -1872,7 +1895,7 @@ function renderImport(){
     var fq=0;bk.filters.forEach(function(f){fq+=filterLeft(f)});
     el.innerHTML='<div class="imp"><h3>Backup: '+esc(pending.fileName)+'</h3>'
       +'<p class="hint" style="margin:0 0 10px">'+(pending.when?'Saved '+esc(pending.when)+'. ':'')+bk.vehicles.length+plural(bk.vehicles.length,' vehicle',' vehicles')+' ('+esc(bk.vehicles.map(function(v){return v.name}).join(', '))+'), '+bk.oils.length+plural(bk.oils.length,' oil',' oils')+' with '+q(r2(oq))+' qt, '+q(fq)+plural(fq,' filter',' filters')+'.</p>'
-      +(function(){var pn=Object.keys(pending.photos||{}).length;return pn?'<p class="hint" style="margin:0 0 10px">Includes '+pn+plural(pn,' vehicle photo',' vehicle photos')+'.</p>':''})()
+      +(function(){var pn=Object.keys(pending.photos||{}).filter(function(k){return k.indexOf('#')<0}).length;return pn?'<p class="hint" style="margin:0 0 10px">Includes '+pn+plural(pn,' vehicle photo',' vehicle photos')+'.</p>':''})()
       +'<p class="err">Restoring replaces everything in this calculator, for everyone who uses it. Export a backup first if you might want today\'s data back.</p>'
       +'<div class="acts"><button type="button" class="btn danger" data-act="imp-restore">Replace with this backup</button><button type="button" class="btn" data-act="imp-cancel">Cancel</button></div></div>';
     return;
@@ -1954,7 +1977,7 @@ document.addEventListener('click',function(e){
   else if(act==='open-load')openLoad();
   else if(act==='open-import')openLoad('upload');
   else if(act==='veh-photo'){menuId=null;renderStock();renderHero();photoFor=id;var pf=$('#photo-file'),host=document.querySelector('dialog[open]')||document.body;if(pf.parentNode!==host)host.appendChild(pf);pf.value='';pf.click()}
-  else if(act==='veh-photo-rm'){menuId=null;setPhoto(id,null);toast('Photo removed.')}
+  else if(act==='veh-photo-rm'){menuId=null;var rv=vehicle(id);if(rv&&rv.photoCrop){delete rv.photoCrop;save()}if(photos[id+'#src'])setPhoto(id+'#src',null);setPhoto(id,null);toast('Photo removed.')}
   else if(act==='log-start')setLog(true);
   else if(act==='log-mode'){logMode=logMode==='topoff'?'full':'topoff';applyLogMode()}
   else if(act==='imp-restore'&&pending&&pending.backup){
@@ -1966,7 +1989,7 @@ document.addEventListener('click',function(e){
       toast('Backup restored. '+state.vehicles.length+plural(state.vehicles.length,' vehicle',' vehicles')+' and '+state.oils.length+plural(state.oils.length,' oil',' oils')+' loaded.');
     });
   }
-  else if(act==='dl-backup'){var d0=new Date(),stamp=d0.getFullYear()+'-'+('0'+(d0.getMonth()+1)).slice(-2)+'-'+('0'+d0.getDate()).slice(-2);var bp={};state.vehicles.forEach(function(v){if(photos[v.id])bp[v.id]=photos[v.id]});saveFile('oil-calculator-backup-'+stamp+'.json',JSON.stringify({app:'Oil Calculator',exportedAt:stamp,source:DOC_PATH,data:state,photos:bp},null,2))}
+  else if(act==='dl-backup'){var d0=new Date(),stamp=d0.getFullYear()+'-'+('0'+(d0.getMonth()+1)).slice(-2)+'-'+('0'+d0.getDate()).slice(-2);var bp={};state.vehicles.forEach(function(v){if(photos[v.id])bp[v.id]=photos[v.id];if(photos[v.id+'#src'])bp[v.id+'#src']=photos[v.id+'#src']});saveFile('oil-calculator-backup-'+stamp+'.json',JSON.stringify({app:'Oil Calculator',exportedAt:stamp,source:DOC_PATH,data:state,photos:bp},null,2))}
   else if(act==='tab'){loadTab=id;renderTabs()}
   else if(act==='dlg-close')closeDlg('#dlg-'+id);
   else if(act==='menu'){menuId=menuId===id?null:id;renderStock();renderHero();if(menuId){var first=$('.menu button');if(first)first.focus()}}
@@ -1991,7 +2014,7 @@ document.addEventListener('click',function(e){
       state.oils.forEach(function(o){if(o.vehicleId===v.id)o.vehicleId=''});
       state.filters.forEach(function(f){if(f.vehicleId===v.id)f.vehicleId=''});
       state.vehicles=state.vehicles.filter(function(x){return x.id!==v.id});
-      if(photos[v.id])setPhoto(v.id,null);
+      if(photos[v.id])setPhoto(v.id,null);if(photos[v.id+'#src'])setPhoto(v.id+'#src',null);
       setScope('all');formVeh=addVeh=fltVeh='';resetForm();save();
       toast(v.name+' deleted. Its oil and filters are now unassigned.');
     });
@@ -2003,6 +2026,7 @@ document.addEventListener('click',function(e){
   else if(act==='notes-del'){var nd=vehicle(id);menuId=null;renderStock();if(!nd)return;askDelete('Delete notes','Delete the notes for '+nd.name+'?','Delete',function(){nd.notes='';save();toast('Notes deleted.')})}
   else if(act==='crop-rot'&&crop){var t=crop.ox;crop.ox=-crop.oy;crop.oy=t;crop.rot=(crop.rot+90)%360;cropDraw()}
   else if(act==='crop-use')cropUse();
+  else if(act==='photo-crop'){menuId=null;renderStock();renderHero();openCropExisting(id)}
   else if(act==='hist-more'){histN+=5;renderHistory()}
   else if(act==='hist-less'){histN=3;renderHistory();var hs=$('#hist-sec');if(hs&&hs.getBoundingClientRect().top<0)hs.scrollIntoView({block:'start'})}
   else if(act==='rm-log'){
