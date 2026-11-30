@@ -98,8 +98,11 @@ p{margin:0}
 .vbar .tab{flex:none;min-height:38px;padding:0 16px;font-size:15px;white-space:nowrap;overflow-wrap:normal}
 .vbar .tab-ico{display:inline-grid;place-items:center;padding:0 12px}
 #vbar{overflow:visible}
-.homebtn{flex:none;align-self:stretch;display:grid;justify-items:center;align-content:center;gap:4px;width:64px;padding:0;background:var(--surface);border:1.5px solid var(--rule);border-radius:var(--r-ctl);color:var(--ink);font:600 12px var(--f-body);cursor:pointer}
-.homebtn svg{height:26px;width:auto}
+.homebtn{flex:none;align-self:center;display:grid;grid-template-rows:60px auto;justify-items:center;align-content:start;gap:6px;width:64px;padding:6px 0 8px;background:color-mix(in srgb,var(--surface) 84%,var(--ink) 16%);border:1.5px solid var(--rule);border-radius:var(--r-ctl);color:var(--ink);font:600 12px var(--f-body);cursor:pointer}
+.homebtn .hb-ic{position:relative;display:grid;place-items:center;width:100%;height:60px}
+.homebtn .hb-ic::after{content:"";position:absolute;left:15%;right:15%;bottom:3px;height:1px;border-radius:0;background:currentColor;opacity:.7}
+.homebtn svg{height:28px;width:auto}
+.homebtn .hb-nm{font:600 13px var(--f-body);line-height:normal}
 .homebtn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .vdiv{flex:none;width:1px;align-self:stretch;margin:6px 0;background:var(--rule)}
 .vrail{flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-right:-16px;padding-right:16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity}
@@ -320,6 +323,10 @@ textarea::placeholder{color:#A8A8A3}
 input:hover,select:hover{border-color:var(--rule)}
 input:focus,select:focus{border-color:var(--accent);outline:none}
 .ph-full{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--surface)}
+.also{display:grid;gap:8px;margin-top:-8px}
+.also-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.also-add{justify-self:start}
+.vdel{justify-self:center;justify-content:center;margin-top:-4px}
 #dlg-photo .dlg-acts{align-items:center;gap:10px 10px}
 #dlg-photo .dlg-acts .link{flex-basis:100%;justify-content:center;text-align:center;margin-top:2px}
 .vc-main .vthumb.has{cursor:zoom-in}
@@ -799,6 +806,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
     <div id="tab-oil">
       <form id="add-form" class="stack" novalidate>
         <label class="f" for="a-veh">For vehicle<select id="a-veh"></select></label>
+        <div class="also" id="a-also"></div>
         <fieldset><legend>Which oil?</legend><div class="chiprow" id="ao-pick"></div></fieldset>
         <div id="ao-new" class="stack" hidden>
           <div class="row2">
@@ -972,7 +980,11 @@ function findFilter(id){for(var i=0;i<state.filters.length;i++)if(state.filters[
 function filterLeft(f){return Math.max(0,r2(f.qty-(f.used||0)))}
 function filterName(f){return [brandDisp(f.brand),f.partNo].filter(Boolean).join(' ')||'Oil filter'}
 function vname(id){var v=vehicle(id);return v?v.name:''}
-function statsFor(sc){var left=0,n=0;state.oils.forEach(function(o){if(!match(sc,vidOf(o)))return;left+=oilTotal(o);n++});return {left:r2(left),n:n}}
+/* oil can apply to more than one vehicle: its main vehicle plus any in o.also */
+function alsoOf(o){var m=vidOf(o);return arr(o&&o.also).filter(function(x,i,a){return x!==m&&vehicle(x)&&a.indexOf(x)===i})}
+function oilFor(o,vid){return vid===''?vidOf(o)==='':(vidOf(o)===vid||alsoOf(o).indexOf(vid)>=0)}
+function oilIn(sc,o){return sc==='all'?true:(sc==='none'?vidOf(o)==='':oilFor(o,sc))}
+function statsFor(sc){var left=0,n=0;state.oils.forEach(function(o){if(!oilIn(sc,o))return;left+=oilTotal(o);n++});return {left:r2(left),n:n}}
 function filtersLeftFor(sc){var t=0;state.filters.forEach(function(f){if(match(sc,vidOf(f)))t+=filterLeft(f)});return r2(t)}
 function filtersCountFor(sc){return state.filters.filter(function(f){return match(sc,vidOf(f))}).length}
 function coverage(id){
@@ -1150,7 +1162,7 @@ function syncCombos(){
     else{sel.value='__new';inp.hidden=false}
   }
 }
-function addChoices(){return oilsSorted(state.oils.filter(function(o){var v=vidOf(o);return v===addVeh||v===''}))}
+function addChoices(){return oilsSorted(state.oils.filter(function(o){return oilFor(o,addVeh)||vidOf(o)===''}))}
 function defaultAddOil(){
   return 'new';
 }
@@ -1172,10 +1184,23 @@ function renderAddOil(){
   $('#ao-openwrap').hidden=!!(o&&o.open);
   $('#ao-submit').textContent='Add oil';
 }
+var alsoState={a:[],e:[]};
+function alsoPrimary(p){return p==='a'?addVeh:(($('#e-veh')||{}).value||'')}
+function renderAlso(p){
+  var box=$('#'+p+'-also');if(!box)return;var prim=alsoPrimary(p);
+  var list=alsoState[p]=alsoState[p].filter(function(x,i,a){return x&&x!==prim&&vehicle(x)&&a.indexOf(x)===i});
+  if(!prim){alsoState[p]=[];box.innerHTML='';box.hidden=true;return}
+  var used=[prim].concat(list),free=state.vehicles.filter(function(v){return used.indexOf(v.id)<0});
+  box.hidden=false;
+  box.innerHTML=list.map(function(id,i){
+    return '<div class="also-row"><select data-also="'+p+'" data-i="'+i+'" aria-label="Vehicle '+(i+2)+'">'+state.vehicles.filter(function(v){return v.id===id||used.indexOf(v.id)<0}).map(function(v){return '<option value="'+esc(v.id)+'"'+(v.id===id?' selected':'')+'>'+esc(v.name)+'</option>'}).join('')+'</select><button type="button" class="link danger" data-act="also-rm" data-p="'+p+'" data-i="'+i+'">Remove</button></div>';
+  }).join('')+(free.length?'<button type="button" class="link also-add" data-act="also-add" data-p="'+p+'">+ Add another vehicle</button>':'');
+  if(!list.length&&!free.length)box.hidden=true;
+}
 function pickAddOil(id){
-  ao.oilId=id;var o=findOil(id);
+  ao.oilId=id;var o=findOil(id);alsoState.a=o?alsoOf(o):[];
   if(o){var big=arr(o.sizes)[0]||o.open;ao.size=big?(SIZES.some(function(s){return s.v===big.sizeQt})?big.sizeQt:'o'):5;if(ao.size==='o'&&big)$('#a-osize').value=big.sizeQt}
-  renderAddOil();
+  renderAddOil();renderAlso('a');
 }
 function openLoad(tab){
   if(tab)loadTab=tab;
@@ -1231,7 +1256,7 @@ function openEdit(kind,id){
     editing={kind:'oil',id:id,sizes:clone(arr(o.sizes)),open:o.open?clone(o.open):null};
     $('#de-title').textContent='Edit oil';
     h='<p class="dlg-sub" id="e-total"></p><form id="edit-form" class="stack" novalidate>'
-      +'<label class="f" for="e-veh">Vehicle<select id="e-veh">'+vehOptions(vidOf(o),'Unassigned')+'</select></label>'
+      +'<label class="f" for="e-veh">Vehicle<select id="e-veh">'+vehOptions(vidOf(o),'Unassigned')+'</select></label><div class="also" id="e-also"></div>'
       +'<div class="row2"><label class="f" for="e-brand"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="e-brand" required list="dl-brand" autocomplete="off" value="'+esc(brandDisp(o.brand))+'"></label><label class="f" for="e-prod">Product<input type="text" id="e-prod" list="dl-prod" autocomplete="off" value="'+esc(o.product||'')+'"></label></div>'
       +gradeFields('e')
       +'<fieldset><legend>Bottles</legend><div id="e-bottles"></div></fieldset>'
@@ -1251,7 +1276,8 @@ function openEdit(kind,id){
       +'<div class="row2"><label class="f" for="e-vcap"><span class="lt">Oil fill with filter (qt)<span class="req" aria-hidden="true">*</span></span><input type="number" id="e-vcap" required inputmode="decimal" step="0.25" min="0.25" value="'+vv.capacityQt+'"></label></div>'
       +'<div class="f"><span class="lt" id="e-vnotes-l">Notes</span>'+rteHTML('e-vnotes',vv.notes||'','e-vnotes-l')+'</div>'
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
-      +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
+      +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div>'
+      +'<button type="button" class="link danger vdel" data-act="del-veh" data-id="'+esc(id)+'">Delete vehicle</button></form>';
   }else{
     var f=findFilter(id);if(!f)return;
     editing={kind:'filter',id:id};
@@ -1264,7 +1290,7 @@ function openEdit(kind,id){
   }
   fillDatalists();
   $('#edit-body').innerHTML=h;syncCombos();
-  if(kind==='oil'){setGrade('e',findOil(id).grade);renderEB()}
+  if(kind==='oil'){setGrade('e',findOil(id).grade);renderEB();alsoState.e=alsoOf(findOil(id));renderAlso('e')}
   if(kind==='veh'){var gv=vehicle(id);setGrade('ev',gv&&gv.weight)}
   showDlg('#dlg-edit');
 }
@@ -1318,7 +1344,7 @@ function renderAll(){
 }
 var vbarScope=null;
 function renderVBar(){
-  var old=$('#vrail'),sl=old?old.scrollLeft:0,el,h='<button type="button" class="homebtn" data-act="scope" data-id="all" aria-label="All vehicles" aria-pressed="'+(scope==='all')+'"><svg class="ico" viewBox="2 2 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-9h10v9"/><path d="M7 15h10M7 18h10"/></svg><span>Home</span></button><span class="vdiv" aria-hidden="true"></span><div class="vrail" id="vrail">';
+  var old=$('#vrail'),sl=old?old.scrollLeft:0,el,h='<button type="button" class="homebtn" data-act="scope" data-id="all" aria-label="All vehicles" aria-pressed="'+(scope==='all')+'"><span class="hb-ic"><svg class="ico" viewBox="2 2 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-9h10v9"/><path d="M7 15h10M7 18h10"/></svg></span><span class="hb-nm">Garage</span></button><span class="vdiv" aria-hidden="true"></span><div class="vrail" id="vrail">';
   state.vehicles.forEach(function(v){var u=photos[v.id];h+='<button type="button" class="tb" data-act="scope" data-id="'+esc(v.id)+'" aria-pressed="'+(scope===v.id)+'"><span class="tb-ph">'+(u?'<img src="'+esc(u)+'" alt="">':GHOST)+'</span><span class="tb-nm">'+esc(v.nick||v.name)+'</span></button>'});
   h+='<button type="button" class="tab add" data-act="veh-new">+ Add vehicle</button></div>';
   $('#vbar').innerHTML=h;el=$('#vrail');el.scrollLeft=sl;railEdge();el.addEventListener('scroll',railEdge,{passive:true});
@@ -1420,7 +1446,7 @@ function metric(title,icon,inner){return '<div class="metric"><div class="m-in">
 var WCOL=['#FFFFFF','#5EEAD4','#FDBA74','#C4B5FD','#F9A8D4','#93C5FD'];
 function weightMix(sc){
   var g={};
-  state.oils.forEach(function(o){if(!match(sc,vidOf(o)))return;var t=oilTotal(o);if(t<=0)return;var k=o.grade?normGrade(o.grade).toUpperCase():'';g[k]=r2((g[k]||0)+t)});
+  state.oils.forEach(function(o){if(!oilIn(sc,o))return;var t=oilTotal(o);if(t<=0)return;var k=o.grade?normGrade(o.grade).toUpperCase():'';g[k]=r2((g[k]||0)+t)});
   var ks=Object.keys(g).map(function(k){return {g:k,qt:g[k]}}).sort(function(a,b){if(!a.g!==!b.g)return a.g?-1:1;return b.qt-a.qt});
   if(ks.length<2)return '';
   var tot=ks.reduce(function(a,x){return a+x.qt},0);
@@ -1665,7 +1691,7 @@ function renderStock(){
   }
   el.innerHTML=groups.map(function(g){
     var c=g.id?capFor(g.id):0,veh=vehicle(g.id);
-    var oils=state.oils.filter(function(o){return vidOf(o)===g.id});
+    var oils=state.oils.filter(function(o){return oilFor(o,g.id)});
     var fl=state.filters.filter(function(f){return vidOf(f)===g.id});
     var head='<section class="grp"><div class="grp-h"><h3>'+esc(g.title)+'</h3>'+(g.detail?'<span>'+esc(g.detail)+'</span>':'')+'</div>';
     if(!oils.length&&!fl.length)return head+'<p class="none">No oil or filters in stock yet.</p></section>';
@@ -1782,7 +1808,7 @@ function renderVehSelects(){
 function firstAvail(){
   var v=vehicle(formVeh),has=function(o){return oilTotal(o)>0};
   var pick=function(pred){var l=oilsSorted(state.oils.filter(function(o){return has(o)&&pred(o)}));return l.length?l[0].id:''};
-  return pick(function(o){return formVeh&&vidOf(o)===formVeh})||pick(function(o){return vidOf(o)===''})||pick(function(){return true});
+  return pick(function(o){return formVeh&&oilFor(o,formVeh)})||pick(function(o){return vidOf(o)===''})||pick(function(){return true});
 }
 function pickOilFor(){var a=firstAvail();if(!a&&logPast&&state.oils.length)a=oilsSorted(state.oils)[0].id;return a}
 function reconcileLines(){
@@ -1802,7 +1828,7 @@ function renderLines(){
       var l=oilTotal(o);if(!(l>0||o.id===sel||logPast))return;
       var op='<option value="'+esc(o.id)+'"'+(o.id===sel?' selected':'')+'>'+esc(oilLabel(o))+(logPast?'':' ('+q(l)+' qt)')+'</option>';
       var v=vidOf(o);
-      if(formVeh&&v===formVeh)mine+=op;else if(v==='')any+=op;else other+=op;
+      if(formVeh&&oilFor(o,formVeh))mine+=op;else if(v==='')any+=op;else other+=op;
     });
     var g=function(label,body){return body?'<optgroup label="'+esc(label)+'">'+body+'</optgroup>':''};
     return g(formVeh?'For '+vname(formVeh):'This vehicle',mine)+g('Unassigned',any)+g('Other vehicles',other)+(sel?'':'<option value="" selected disabled>No oil in stock</option>');
@@ -2145,6 +2171,7 @@ document.addEventListener('click',function(e){
   else if(act==='del-veh'){
     var v=vehicle(id);menuId=null;renderHero();if(!v)return;
     askDelete('Delete vehicle','Delete '+v.name+'? Its oil and filters stay in your stock as unassigned.','Delete vehicle',function(){
+      if(editing&&editing.kind==='veh'&&editing.id===v.id)closeDlg('#dlg-edit');
       state.oils.forEach(function(o){if(o.vehicleId===v.id)o.vehicleId=''});
       state.filters.forEach(function(f){if(f.vehicleId===v.id)f.vehicleId=''});
       state.vehicles=state.vehicles.filter(function(x){return x.id!==v.id});
@@ -2186,6 +2213,8 @@ document.addEventListener('click',function(e){
   }
   else if(act==='del-go'){var fn=delAction;delAction=null;closeDlg('#dlg-del');if(fn)fn()}
   else if(act==='flt-src'){fltSrc=id;fltNone=false;filterPicked=true;renderFilterSelect();updateFormPreview()}
+  else if(act==='also-add'){var ap=b.dataset.p,apr=alsoPrimary(ap),au=[apr].concat(alsoState[ap]),af=state.vehicles.filter(function(v){return au.indexOf(v.id)<0})[0];if(af){alsoState[ap].push(af.id);renderAlso(ap)}}
+  else if(act==='also-rm'){alsoState[b.dataset.p].splice(+b.dataset.i,1);renderAlso(b.dataset.p)}
   else if(act==='line-src'){var lsn=formLines[+b.dataset.i];if(lsn&&lsn.src!==id){lsn.src=id;lsn.srcPicked=true;if(id==='stock'&&!lsn.oilId)lsn.oilId=pickOilFor();renderLines();updateFormPreview()}}
   else if(act==='add-line'){
     var sum=0;formLines.forEach(function(l){if(Number(l.qt)>0)sum+=Number(l.qt)});
@@ -2220,8 +2249,8 @@ document.addEventListener('click',function(e){
     var rows=[['Type','Vehicle','Brand','Product or part','Weight','Size','Count','Remaining','Detail','Oil fill (qt)']];
     state.vehicles.forEach(function(v){rows.push(['Vehicle',v.name,'','',v.weight||'','','','',v.detail||'',q(v.capacityQt)])});
     state.oils.forEach(function(o){
-      arr(o.sizes).forEach(function(x){rows.push(['Oil',vname(vidOf(o)),brandDisp(o.brand),o.product,o.grade,q(x.sizeQt)+' qt',x.count,q(x.sizeQt*x.count)+' qt','',''])});
-      if(o.open)rows.push(['Oil',vname(vidOf(o)),brandDisp(o.brand),o.product,o.grade,q(o.open.sizeQt)+' qt',1,q(o.open.leftQt)+' qt','','']);
+      var vn=[vname(vidOf(o))].concat(alsoOf(o).map(vname)).join(' + ');arr(o.sizes).forEach(function(x){rows.push(['Oil',vn,brandDisp(o.brand),o.product,o.grade,q(x.sizeQt)+' qt',x.count,q(x.sizeQt*x.count)+' qt','',''])});
+      if(o.open)rows.push(['Oil',vn,brandDisp(o.brand),o.product,o.grade,q(o.open.sizeQt)+' qt',1,q(o.open.leftQt)+' qt','','']);
     });
     state.filters.forEach(function(f){rows.push(['Filter',vname(vidOf(f)),brandDisp(f.brand),f.partNo,'','',r2(f.qty),q(filterLeft(f)),'',''])});
     saveFile('oil-stock.csv',csvOf(rows));
@@ -2240,7 +2269,9 @@ document.addEventListener('change',function(e){
     renderLines();renderFilterSelect();updateFormPreview();
   }else if(t.id==='f-filter'){fltStock=t.value;filterPicked=true;t.blur();renderFilterSelect();updateFormPreview()}
   else if(t.id==='f-none')setTopoff(t.checked);
-  else if(t.id==='a-veh'){addVeh=t.value;pickAddOil(defaultAddOil())}
+  else if(t.id==='a-veh'){addVeh=t.value;alsoState.a=alsoState.a.filter(function(x){return x!==addVeh});pickAddOil(defaultAddOil())}
+  else if(t.id==='e-veh')renderAlso('e');
+  else if(t.dataset&&t.dataset.also){alsoState[t.dataset.also][+t.dataset.i]=t.value;renderAlso(t.dataset.also)}
   else if(t.id==='b-veh')fltVeh=t.value;
   else if(t.id==='imp-assign'&&pending)pending.assign=t.value;
   else if(t.id==='e-osize'&&editing&&editing.open){editing.open.sizeQt=+t.value}
@@ -2301,6 +2332,7 @@ document.addEventListener('submit',function(e){
       op={sizeQt:editing.open.sizeQt,leftQt:r2(ol)};
     }
     o.brand=nb;o.product=np;o.grade=eg.g;o.vehicleId=veh;
+    o.also=veh?alsoState.e.filter(function(x){return x!==veh&&vehicle(x)}):[];if(!o.also.length)delete o.also;
     o.sizes=editing.sizes.filter(function(x){return x.count>0}).sort(function(a,c){return c.sizeQt-a.sizeQt});
     o.open=op;
     state.last=null;closeDlg('#dlg-edit');save();
@@ -2452,6 +2484,7 @@ $('#add-form').addEventListener('submit',function(e){
   }
   err.hidden=!msg;err.textContent=msg;if(msg)return;
   if(!o)o=addLeft(state.oils,spec,size,0);
+  o.also=vidOf(o)?alsoState.a.filter(function(x){return x!==vidOf(o)&&vehicle(x)}):[];if(!o.also.length)delete o.also;
   var sealed=ao.count-(openLeft!=null?1:0);
   if(sealed>0)addCount(o,r2(size),sealed);
   if(openLeft!=null)o.open={sizeQt:r2(size),leftQt:openLeft};
