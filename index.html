@@ -97,13 +97,20 @@ p{margin:0}
 .vbar::-webkit-scrollbar{display:none}
 .vbar .tab{flex:none;min-height:38px;padding:0 16px;font-size:15px;white-space:nowrap;overflow-wrap:normal}
 .vbar .tab-ico{display:inline-grid;place-items:center;padding:0 12px}
+#vbar{overflow:visible}
+.vrail{flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-right:-16px;padding-right:16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity}
+.vrail::-webkit-scrollbar{display:none}
+.vrail .tb{scroll-snap-align:start}
+.vrail.scrolled{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px);mask-image:linear-gradient(to right,transparent 0,#000 14px)}
 .tb{flex:none;display:grid;gap:6px;justify-items:center;width:104px;padding:6px 6px 8px;background:var(--card);border:1.5px solid var(--rule);border-radius:var(--r-ctl);color:var(--ink);font:600 13px var(--f-body);cursor:pointer}
 .tb[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .tb-ph{width:90px;height:60px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:var(--surface);color:var(--muted)}
 .tb-ph img{width:100%;height:100%;object-fit:cover;display:block}
-.tb-ph svg{width:80%;height:auto}
+.tb-ph svg{height:28px;width:auto}
+.tb-ph{color:var(--ink)}
+.ico path,.ico circle{vector-effect:non-scaling-stroke}
 .tb-ph.tb-gar{color:var(--ink)}
-.tb-ph.tb-gar svg{width:30px}
+
 .tb-nm{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vbar .tab.add{border-color:transparent;background:none;box-shadow:none;padding:0 8px;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
 .vbar .tab.add:hover{border-color:transparent}
@@ -492,11 +499,11 @@ legend{padding:0;margin-bottom:8px;font:500 14px var(--f-body);color:var(--muted
 .vc-head .vc-name{margin:0}
 .vc-head .vsub{margin:0}
 .vthumb{flex:none;width:84px;height:56px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--surface);color:var(--muted)}
-.vthumb svg{width:80%;height:auto}
+.vthumb svg{height:50%;width:auto}
 .vthumb img{width:100%;height:100%;object-fit:cover;display:block}
 .vthumb.lg{width:132px;height:88px;border-radius:14px}
 .photo-row .vthumb.lg{width:100%;height:auto;aspect-ratio:3/2;border-radius:12px}
-.photo-row .vthumb.lg svg{width:40%}
+.photo-row .vthumb.lg svg{height:30%;width:auto}
 .dash .vthumb{background:rgba(255,255,255,.12);color:#fff}
 .dash-thumb{width:72px;height:48px;border-radius:10px;margin-bottom:14px}
 .photo-row{display:grid;gap:14px;justify-items:start}
@@ -694,7 +701,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
           </div>
           <p class="hint">Logged in history only. Your stock isn't touched.</p>
         </div>
-        <label class="rad1" for="f-none"><input type="checkbox" id="f-none">No filter, log a top-off instead</label>
+        <label class="rad1" for="f-none"><input type="checkbox" id="f-none">No filter (log top-off instead)</label>
       </fieldset>
       <div id="f-preview" class="preview" aria-live="polite"></div>
       <div class="dlg-acts"><button type="submit" id="f-submit" class="btn primary">Log it</button><button type="button" class="btn" data-act="dlg-close" data-id="log">Cancel</button></div>
@@ -1307,12 +1314,13 @@ function renderAll(){
 }
 var vbarScope=null;
 function renderVBar(){
-  var el=$('#vbar'),sl=el.scrollLeft,h='<button type="button" class="tb" data-act="scope" data-id="all" aria-label="All vehicles" aria-pressed="'+(scope==='all')+'"><span class="tb-ph tb-gar"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-9h10v9"/><path d="M7 15h10M7 18h10"/></svg></span><span class="tb-nm">Garage</span></button>';
+  var old=$('#vrail'),sl=old?old.scrollLeft:0,el,h='<button type="button" class="tb tb-pin" data-act="scope" data-id="all" aria-label="All vehicles" aria-pressed="'+(scope==='all')+'"><span class="tb-ph tb-gar"><svg class="ico" viewBox="2 2 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-9h10v9"/><path d="M7 15h10M7 18h10"/></svg></span><span class="tb-nm">Garage</span></button><div class="vrail" id="vrail">';
   state.vehicles.forEach(function(v){var u=photos[v.id];h+='<button type="button" class="tb" data-act="scope" data-id="'+esc(v.id)+'" aria-pressed="'+(scope===v.id)+'"><span class="tb-ph">'+(u?'<img src="'+esc(u)+'" alt="">':GHOST)+'</span><span class="tb-nm">'+esc(v.nick||v.name)+'</span></button>'});
-  h+='<button type="button" class="tab add" data-act="veh-new">+ Add vehicle</button>';
-  el.innerHTML=h;el.scrollLeft=sl;
-  if(vbarScope!==scope){vbarScope=scope;var sel=el.querySelector('[aria-pressed="true"]');if(sel){var l=sel.offsetLeft-16,r=sel.offsetLeft+sel.offsetWidth+16;if(l<el.scrollLeft)el.scrollLeft=l;else if(r>el.scrollLeft+el.clientWidth)el.scrollLeft=r-el.clientWidth}}
+  h+='<button type="button" class="tab add" data-act="veh-new">+ Add vehicle</button></div>';
+  $('#vbar').innerHTML=h;el=$('#vrail');el.scrollLeft=sl;railEdge();el.addEventListener('scroll',railEdge,{passive:true});
+  if(vbarScope!==scope){vbarScope=scope;var sel=el.querySelector('[aria-pressed="true"]');if(sel&&sel.parentNode===el){var l=sel.offsetLeft-el.offsetLeft-8,r=sel.offsetLeft-el.offsetLeft+sel.offsetWidth+16;if(l<el.scrollLeft)el.scrollLeft=l;else if(r>el.scrollLeft+el.clientWidth)el.scrollLeft=r-el.clientWidth}}
 }
+function railEdge(){var el=$('#vrail');if(el)el.classList.toggle('scrolled',el.scrollLeft>2)}
 var logOpen=false;
 function renderLogSum(){
   var el=$('#log-sum');if(!el)return;
@@ -1417,13 +1425,14 @@ function weightMix(sc){
     +ks.map(function(x){return '<i style="flex-grow:'+x.qt+';background:'+x.c+'"></i>'}).join('')+'</div>'
     +'<ul class="wlist">'+ks.map(function(x){return '<li><span><i style="background:'+x.c+'"></i>'+esc(x.g||'No weight')+'</span><b>'+q(x.qt)+'<small> qt</small></b></li>'}).join('')+'</ul></div>';
 }
-function nickQ(v){return v&&v.nick?'\u201C'+v.nick+'\u201D':''}
-function vdetail(v){return v?[nickQ(v),v.detail,v.weight].filter(Boolean).join(' · '):''}
-function vkick(v){return v?[v.name,nickQ(v)].filter(Boolean).join(' · '):''}
+/* with a nickname, it becomes the title and the vehicle name moves to the line below */
+function vtitle(v){return v?(v.nick||v.name):''}
+function vdetail(v){return v?[v.nick?v.name:'',v.detail,v.weight].filter(Boolean).join(' · '):''}
+function vkick(v){return v?[v.nick||v.name,v.nick?v.name:''].filter(Boolean).join(' · '):''}
 function renderHero(){
   var v=vehicle(scope),h='';
   var ev0=$('#m-editveh');ev0.hidden=!v;if(v){ev0.dataset.id=v.id;ev0.querySelector('span').textContent='Edit '+v.name}
-  $('#kick').textContent=v?[v.name,vdetail(v)].filter(Boolean).join(' · '):(scope==='none'?'Not assigned to a vehicle':'All vehicles');
+  $('#kick').textContent=v?[vtitle(v),vdetail(v)].filter(Boolean).join(' · '):(scope==='none'?'Not assigned to a vehicle':'All vehicles');
   var emptyAll=!state.oils.length&&!state.filters.length;
   if(v){
     var cv=coverage(v.id),st=statusOf(cv);
@@ -1460,7 +1469,7 @@ var DOTS='<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fil
 function dotsBtn(id,label,open){return '<button type="button" class="dots" data-act="menu" data-id="'+esc(id)+'" aria-label="Actions for '+esc(label)+'" aria-haspopup="menu" aria-expanded="'+open+'">'+DOTS+'</button>'}
 /* vehicle photos: small JPEG thumbnails kept in their own records (photos/<vehicle id>) */
 var photos={},photoDb=null,photoFor=null,LS_PHOTOS='oil-calc-photos';
-var GHOST='<svg viewBox="0 0 120 72" aria-hidden="true"><path d="M8 50v-9q0-4 4-5l14-4 13-12q3-3 8-3h26q5 0 8 4l9 11h14q6 0 7 5l1 13z" fill="currentColor" opacity=".16"/><rect x="40" y="21" width="17" height="11" rx="2" fill="currentColor" opacity=".1"/><rect x="61" y="21" width="15" height="11" rx="2" fill="currentColor" opacity=".1"/><circle cx="30" cy="52" r="10" fill="currentColor" opacity=".26"/><circle cx="92" cy="52" r="10" fill="currentColor" opacity=".26"/><circle cx="30" cy="52" r="4" fill="currentColor" opacity=".16"/><circle cx="92" cy="52" r="4" fill="currentColor" opacity=".16"/></svg>';
+var GHOST='<svg class="ico ico-car" viewBox="1 5 22 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>';
 function thumbHTML(id,cls){var u=photos[id];return '<span class="vthumb'+(cls?' '+cls:'')+(u?' has':'')+'">'+(u?'<img src="'+esc(u)+'" alt="">':GHOST)+'</span>'}
 function loadLocalPhotos(){try{photos=JSON.parse(localStorage.getItem(LS_PHOTOS)||'{}')||{}}catch(e){photos={}}}
 function setPhoto(id,data){
@@ -1556,7 +1565,7 @@ function cropUse(){
 function refreshPhotoRow(){var el=$('#e-photo');if(el&&editing&&editing.kind==='veh')el.innerHTML=photoRowInner(editing.id)}
 function openPhoto(id){
   var v=vehicle(id);if(!v||!photos[id])return;
-  var pk=$('#ph-kick'),vd=vdetail(v);pk.textContent=vd;pk.hidden=!vd;$('#ph-title').textContent=v.name;$('#ph-img').src=photos[id];$('#ph-img').alt='Photo of the '+v.name;
+  var pk=$('#ph-kick'),vd=vdetail(v);pk.textContent=vd;pk.hidden=!vd;$('#ph-title').textContent=vtitle(v);$('#ph-img').src=photos[id];$('#ph-img').alt='Photo of the '+v.name;
   $('#ph-change').dataset.id=id;$('#ph-rm').dataset.id=id;$('#ph-edit').dataset.id=id;
   showDlg('#dlg-photo');var d=$('#dlg-photo');d.scrollTop=0;d.focus();
 }
@@ -1571,7 +1580,7 @@ function vehTable(){
   state.vehicles.forEach(function(v){
     var cv=coverage(v.id),open=menuId===v.id,st=statusOf(cv);
     h+='<article class="vcard'+(open?' open':'')+'">'+dotsBtn(v.id,v.name,open)+(open?menuHTML('veh',v.id):'')
-      +'<button type="button" class="vc-main" data-act="scope" data-id="'+esc(v.id)+'"><span class="vc-head">'+thumbHTML(v.id)+'<span class="vc-titles"><span class="vc-name">'+esc(v.name)+'</span>'+'<span class="vsub">'+[nickQ(v),v.detail,v.weight,q(cv.c)+' qt fill'].filter(Boolean).map(function(x){return '<span class="nw">'+esc(x)+'</span>'}).join(' · ')+'</span></span></span>'
+      +'<button type="button" class="vc-main" data-act="scope" data-id="'+esc(v.id)+'"><span class="vc-head">'+thumbHTML(v.id)+'<span class="vc-titles"><span class="vc-name">'+esc(vtitle(v))+'</span>'+'<span class="vsub">'+[v.nick?v.name:'',v.detail,v.weight,q(cv.c)+' qt fill'].filter(Boolean).map(function(x){return '<span class="nw">'+esc(x)+'</span>'}).join(' · ')+'</span></span></span>'
       +'<span class="vc-stat"><span class="vc-cov"><b>'+cv.covered+'</b><span>'+plural(cv.covered,'change','changes')+' covered</span></span><span class="status '+st.c+'">'+st.t+'</span></span>'
       +'<span class="vrow"><span>Oil</span><b>'+q(cv.oil)+' qt</b></span><span class="vrow"><span>Filters</span><b>'+q(cv.fl)+'</b></span></button></article>';
   });
@@ -1644,8 +1653,8 @@ function renderHistory(){
 }
 function renderStock(){
   var el=$('#stock'),groups=[],v=vehicle(scope);
-  if(v)groups=[{id:v.id,title:v.name,detail:vdetail(v)}];
-  else if(scope==='all')groups=state.vehicles.map(function(x){return {id:x.id,title:x.name,detail:vdetail(x)}});
+  if(v)groups=[{id:v.id,title:vtitle(v),detail:vdetail(v)}];
+  else if(scope==='all')groups=state.vehicles.map(function(x){return {id:x.id,title:vtitle(x),detail:vdetail(x)}});
   if(scope==='none'||(scope==='all'&&hasUnassigned()))groups.push({id:'',title:'Unassigned',detail:'Not tied to a vehicle'});
   if(!state.oils.length&&!state.filters.length&&(scope==='all'||scope==='none')){
     el.innerHTML='<div class="empty"><b>No oil in stock yet.</b> Use Add oil or filters to add what you have, or upload a list.</div>';renderHistory();renderNotes();return;
@@ -1728,7 +1737,7 @@ function renderNotes(){
   ns.hidden=!list.length;if(!list.length){$('#notes-body').innerHTML='';return}
   $('#notes-body').innerHTML=list.map(function(x){
     var mid='n_'+x.id,open=menuId===mid,body=noteHTML(x.notes),d=vdetail(x);
-    return '<section class="ngrp'+(open?' open':'')+'"><div class="grp-h ngrp-h"><h3>'+esc(x.name)+'</h3>'+(d?'<span>'+esc(d)+'</span>':'')+dotsBtn(mid,'notes for '+x.name,open)
+    return '<section class="ngrp'+(open?' open':'')+'"><div class="grp-h ngrp-h"><h3>'+esc(vtitle(x))+'</h3>'+(d?'<span>'+esc(d)+'</span>':'')+dotsBtn(mid,'notes for '+x.name,open)
       +(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="notes-edit" data-id="'+esc(x.id)+'">'+(body?'Edit':'Add notes')+'</button>'+(body?'<button type="button" role="menuitem" class="del" data-act="notes-del" data-id="'+esc(x.id)+'">Delete</button>':'')+'</div>':'')+'</div>'
       +(body?'<div class="notes-body'+(v?'':' clamp')+'">'+body+'</div>'+(v?'':'<button type="button" class="link nmore" data-act="nview" data-id="'+esc(x.id)+'" aria-expanded="'+!!notesOpen[x.id]+'" hidden>'+(notesOpen[x.id]?'Hide full notes':'Show full notes')+'</button>'):'<p class="none">No notes yet.</p>')+'</section>';
   }).join('');
