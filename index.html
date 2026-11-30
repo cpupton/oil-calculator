@@ -996,7 +996,7 @@ var fltSrc='stock',fltNone=false,fltStock='';
 var formVeh='', formFilter='', filterPicked=false, addVeh='', fltVeh='';
 var formLines=[{oilId:'',qt:8,touched:false,picked:false}];
 var pourSel={};
-var ao={oilId:'new',size:5,count:1};
+var ao={oilId:'new',size:1,count:1};
 
 /* ---------- lookups ---------- */
 function vehicle(id){if(!id)return null;for(var i=0;i<state.vehicles.length;i++)if(state.vehicles[i].id===id)return state.vehicles[i];return null}
@@ -1228,6 +1228,7 @@ function renderAlso(p){
 function pickAddOil(id){
   ao.oilId=id;var o=findOil(id);alsoState.a=o?alsoOf(o):[];
   if(o){var big=arr(o.sizes)[0]||o.open;ao.size=big?(SIZES.some(function(s){return s.v===big.sizeQt})?big.sizeQt:'o'):5;if(ao.size==='o'&&big)$('#a-osize').value=big.sizeQt}
+  else ao.size=1;
   renderAddOil();renderAlso('a');
 }
 function openLoad(tab){
