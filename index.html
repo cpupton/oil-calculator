@@ -628,7 +628,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 .auth-card .btn{width:100%}
 .auth-err{color:var(--low)!important;font-size:14px!important}
 .m-gh{display:block;padding:10px 14px 4px;font:600 12px var(--f-body);color:var(--muted)}
-.app-menu .gcards{display:grid;gap:8px;padding:0 4px 4px}.menu button.gpick{display:flex;align-items:center;gap:12px;min-height:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}.menu button.gpick[aria-checked=true]{padding:11px;border:2px solid var(--accent);background:var(--accent-soft)}.gpick .gic{flex:none;color:var(--muted)}.gpick[aria-checked=true] .gic{color:var(--accent-ink)}.gpick .gtx{flex:1;min-width:0}.gpick .gnm{display:block;font:600 16px/1.2 var(--f-body);color:var(--ink);overflow-wrap:anywhere}.gpick .gow{display:block;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted);overflow-wrap:anywhere}.gpick .gchk{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#000}.m-gsep{display:block;height:1px;margin:6px 8px;background:var(--line)}
+.app-menu .gcards{display:grid;gap:8px;padding:0 4px 4px}.menu button.gpick{display:flex;align-items:center;gap:12px;min-height:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}.menu button.gpick[aria-checked=true]{padding:11px;border:2px solid var(--accent);background:var(--accent-soft)}.gpick .gic{flex:none;color:var(--muted)}.gpick[aria-checked=true] .gic{color:var(--accent-ink)}.gpick .gtx{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}.gpick .gnm{display:block;font:600 16px/1.2 var(--f-body);color:var(--ink);overflow-wrap:break-word}.gpick .gow{display:block;grid-column:1/-1;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted);overflow-wrap:break-word}.app-menu .gpick .gnm{grid-column:1}.app-menu .gpick .gchk{grid-column:2}.app-menu .gpick .gow{grid-column:1/-1}.gpick .gchk{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#000}.m-gsep{display:block;height:1px;margin:6px 8px;background:var(--line)}
 .app-menu .who{display:block;padding:10px 14px 6px;font:500 13px var(--f-body);color:var(--muted);overflow-wrap:anywhere}
 .cur-note{padding:12px 14px;border-radius:12px;background:var(--surface);font-size:14px;color:var(--muted)}
 
@@ -756,7 +756,6 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
   <div class="dlg-body">
     <form id="share-form" class="stack" novalidate>
       <p class="dlg-sub" style="margin:0">People you add see and change everything in this garage. They sign in at this page with the email you add here.</p>
-      <label class="f" for="sh-name">Garage name<input type="text" id="sh-name" maxlength="40" autocomplete="off"></label>
       <div id="sh-list" class="sh-list"></div>
       <label class="f" for="sh-email"><span class="lt">Email<span class="req" aria-hidden="true">*</span></span><input type="email" id="sh-email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@example.com"></label>
       <p id="sh-err" class="hint" style="color:var(--low);margin:0" hidden></p>
@@ -977,7 +976,6 @@ function normalize(d){
       filter:lc.filter?{label:lc.filter}:null});
     lc.logId=id;
   });
-  if(typeof d.garageName==='string'&&d.garageName.trim())b.garageName=d.garageName.trim().slice(0,40);
   return b;
 }
 
@@ -2552,28 +2550,21 @@ function startSession(user){
   $('#who').textContent='Signed in as '+myEmail;
   sb.from('garage_members').select('owner_id,owner_email').eq('email',myEmail).neq('owner_id',authUid).then(function(m){
     var rows=!m.error&&m.data?m.data:[];
-    garages=[{id:authUid,email:myEmail,own:true,name:''}].concat(rows.map(function(x){return {id:x.owner_id,email:x.owner_email||'',own:false,name:''}}));
+    garages=[{id:authUid,email:myEmail,own:true}].concat(rows.map(function(x){return {id:x.owner_id,email:x.owner_email||'',own:false}}));
     var last='';try{last=localStorage.getItem(GKEY+authUid)||''}catch(e){}
     var pick=garages.filter(function(g){return g.id===last})[0]||(garages[1]||garages[0]);
     $('#m-share').hidden=false;
-    loadGarageNames();switchGarage(pick.id,true);
+    switchGarage(pick.id,true);
   });
 }
 var garages=[],GKEY='oc-garage-';
-function garageLabel(g){return g.name||(g.own?'My garage':(g.email?g.email+'\u2019s garage':'Shared garage'))}
-function loadGarageNames(){
-  if(garages.length<2){renderGarages();return}
-  sb.from('garages').select('user_id,data').in('user_id',garages.map(function(g){return g.id})).then(function(r){
-    if(!r.error&&r.data)r.data.forEach(function(x){garages.forEach(function(g){if(g.id===x.user_id)g.name=x.data&&x.data.garageName||''})});
-    renderGarages();
-  });
-}
+function garageLabel(g){return g.own?'My garage':'Shared garage'}
 function renderGarages(){
   var box=$('#m-garages');if(!box)return;
   if(garages.length<2){box.hidden=true;box.innerHTML='';return}
   box.hidden=false;
   var ic='<svg class="gic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-8h10v8M7 15h10"/></svg>';
-  box.innerHTML='<span class="m-gh">Garages</span><div class="gcards">'+garages.map(function(g){var on=g.id===gid;return '<button type="button" role="menuitemradio" aria-checked="'+on+'" class="gpick" data-act="garage-pick" data-id="'+esc(g.id)+'">'+ic+'<span class="gtx"><span class="gnm">'+esc(garageLabel(g))+'</span><span class="gow">'+(g.own?'Yours':'Shared by '+esc(g.email||''))+'</span></span>'+(on?'<span class="gchk"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span>':'')+'</button>'}).join('')+'</div><span class="m-gsep"></span>';
+  box.innerHTML='<span class="m-gh">Garages</span><div class="gcards">'+garages.map(function(g){var on=g.id===gid;return '<button type="button" role="menuitemradio" aria-checked="'+on+'" class="gpick" data-act="garage-pick" data-id="'+esc(g.id)+'">'+ic+'<span class="gtx"><span class="gnm">'+esc(garageLabel(g))+'</span>'+(on?'<span class="gchk"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></span>':'')+'<span class="gow">'+(g.own?'Yours':'Shared by '+esc(g.email||''))+'</span></span></button>'}).join('')+'</div><span class="m-gsep"></span>';
 }
 function switchGarage(id,first){
   var g=garages.filter(function(x){return x.id===id})[0];if(!g)return;
@@ -2593,7 +2584,7 @@ function openGarage(){
   sb.from('garages').select('data,updated_at').eq('user_id',gid).maybeSingle().then(function(r){
     if(r.error){setSync('error',r.error.message);return}
     state=normalize(r.data&&r.data.data&&Object.keys(r.data.data).length?r.data.data:null);
-    scopeLoaded=true;pickInitialScope();resetForm();setSync('saved');renderAll();syncGarageName();
+    scopeLoaded=true;pickInitialScope();resetForm();setSync('saved');renderAll();renderGarages();
     loadPhotos();
   });
   if(chan)sb.removeChannel(chan);
@@ -2601,7 +2592,7 @@ function openGarage(){
     .on('postgres_changes',{event:'*',schema:'public',table:'garages',filter:'user_id=eq.'+gid},function(pl){
       var n=pl.new;if(!n||!n.data||dirty||writing)return;
       if(n.updated_at&&lastWrite&&new Date(n.updated_at).getTime()===new Date(lastWrite).getTime())return;
-      state=normalize(n.data);renderAll();syncGarageName();
+      state=normalize(n.data);renderAll();renderGarages();
     })
     .on('postgres_changes',{event:'*',schema:'public',table:'photos',filter:'user_id=eq.'+gid},function(){loadPhotos()})
     .subscribe();
@@ -2611,10 +2602,9 @@ function shRender(){
   $('#sh-list').innerHTML=(gid===authUid?'<div class="sh-row"><span>'+esc(myEmail)+'</span><small>You</small></div>':(ownerEmail?'<div class="sh-row"><span>'+esc(ownerEmail)+'</span><small>Owner</small></div>':''))
     +shMembers.map(function(e){return '<div class="sh-row"><span>'+esc(e)+(e===myEmail?' <small>(you)</small>':'')+'</span>'+(e===myEmail?'':'<button type="button" class="link danger" data-act="share-rm" data-id="'+esc(e)+'">Remove</button>')+'</div>'}).join('');
 }
-function syncGarageName(){garages.forEach(function(g){if(g.id===gid)g.name=state.garageName||''});renderGarages()}
 function shLoad(){return sb.from('garage_members').select('email').eq('owner_id',gid).order('added_at').then(function(r){if(r.error){shErr('Could not load people: '+r.error.message);return}shMembers=r.data.map(function(x){return x.email});shRender()})}
 function shErr(m){var e=$('#sh-err');e.hidden=!m;e.textContent=m||''}
-function openShare(){if(!sb||!gid)return;shErr('');$('#sh-email').value='';$('#sh-name').value=state.garageName||'';$('#sh-name').placeholder=garageLabel(garages.filter(function(g){return g.id===gid})[0]||{own:true});shMembers=[];shRender();shLoad();showDlg('#dlg-share');var d=$('#dlg-share');d.scrollTop=0;d.focus()}
+function openShare(){if(!sb||!gid)return;shErr('');$('#sh-email').value='';shMembers=[];shRender();shLoad();showDlg('#dlg-share');var d=$('#dlg-share');d.scrollTop=0;d.focus()}
 function endSession(){
   authUid=null;gid=null;myEmail='';garages=[];renderGarages();ref=null;photoDb=null;mode='boot';$('#m-share').hidden=true;photos={};state=blank();scope='all';
   if(chan){sb.removeChannel(chan);chan=null}
@@ -2640,7 +2630,6 @@ function init(){
     });
   });
   $('#auth-back').addEventListener('click',function(){authStep(false);$('#auth-email').value=''});
-  $('#sh-name').addEventListener('change',function(){var nv=this.value.trim().slice(0,40);if(nv===(state.garageName||''))return;if(nv)state.garageName=nv;else delete state.garageName;save();syncGarageName();toast('Garage name saved.')});
   $('#share-form').addEventListener('submit',function(e){
     e.preventDefault();var em=$('#sh-email').value.trim().toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){shErr('Enter a valid email address.');return}
