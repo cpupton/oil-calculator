@@ -630,6 +630,8 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 .auth-err{color:var(--low)!important;font-size:14px!important}
 .m-gh{display:block;padding:10px 14px 4px;font:600 12px var(--f-body);color:var(--muted)}
 .app-menu .gcards{display:grid;gap:8px;padding:0 4px 4px}.menu button.gpick{display:flex;align-items:center;gap:12px;min-height:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}.menu button.gpick[aria-checked=true]{padding:11px;border:2px solid var(--accent);background:var(--accent-soft)}.gpick .gic{flex:none;color:var(--muted)}.gpick[aria-checked=true] .gic{color:var(--accent-ink)}.gpick .gtx{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}.gpick .gnm{display:block;font:600 16px/1.2 var(--f-body);color:var(--ink);overflow-wrap:break-word}.gpick .gow{display:block;grid-column:1/-1;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.app-menu .gpick .gnm{grid-column:1}.app-menu .gpick .gchk{grid-column:2}.app-menu .gpick .gow{grid-column:1/-1}.gpick .gchk{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#000}.m-gsep{display:block;height:1px;margin:6px 8px;background:var(--line)}
+body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-start"],body.ro [data-act="open-load"],body.ro [data-act="hist-add"],body.ro [data-act="mi-open"],body.ro [data-act="notes-edit"],body.ro [data-act="notes-del"],body.ro [data-act="rm-filter"],body.ro [data-act="rm-log"],body.ro [data-act="rm-oil"],body.ro [data-act="undo"],body.ro [data-act="open-import"],body.ro [data-act="veh-photo"],body.ro [data-act="veh-photo-rm"],body.ro [data-act="photo-crop"],body.ro [data-act="del-veh"]{opacity:.45!important;cursor:not-allowed}
+.sh-row:has(.sh-r){flex-wrap:wrap;row-gap:4px;padding:10px 0}.sh-row>span:first-child{flex:1 1 190px;min-width:0}.sh-row .sh-r{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}.sh-row select{height:40px;width:auto;padding:0 34px 0 12px;background-position:right 10px center;font-size:15px;border-radius:10px}
 .app-menu .who{display:block;padding:10px 14px 6px;font:500 13px var(--f-body);color:var(--muted);overflow-wrap:anywhere}
 .cur-note{padding:12px 14px;border-radius:12px;background:var(--surface);font-size:14px;color:var(--muted)}
 
@@ -759,9 +761,10 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
   <div class="dlg-head"><h3 id="sh-title">Share garage</h3><button type="button" class="xbtn" data-act="dlg-close" data-id="share" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
     <form id="share-form" class="stack" novalidate>
-      <p class="dlg-sub" style="margin:0">People you add see and change everything in this garage. They sign in at this page with the email you add here.</p>
+      <p class="dlg-sub" style="margin:0">People you add sign in at this page with their email. Full access can change anything. Read only can look but not touch.</p>
       <div id="sh-list" class="sh-list"></div>
       <label class="f" for="sh-email"><span class="lt">Email<span class="req" aria-hidden="true">*</span></span><input type="email" id="sh-email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@example.com"></label>
+      <label class="f" for="sh-role"><span class="lt">Access</span><select id="sh-role"><option value="full">Full access</option><option value="read">Read only</option></select></label>
       <p id="sh-err" class="hint" style="color:var(--low);margin:0" hidden></p>
       <div class="dlg-acts"><button type="submit" class="btn primary" id="sh-add">Add</button><button type="button" class="btn" data-act="dlg-close" data-id="share">Cancel</button></div>
     </form>
@@ -1333,7 +1336,7 @@ function renderSync(){
 }
 function localSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));setSync('local')}catch(e){setSync('error','This browser blocked saving.')}}
 function loadLocal(){try{var t=localStorage.getItem(LS_KEY);if(t)state=normalize(JSON.parse(t))}catch(e){}}
-function save(){dirty=true;renderAll();if(mode==='db')flush();else localSave()}
+function save(){if(readOnly){toast(RO_MSG,'lock');openGarage(true);return}dirty=true;renderAll();if(mode==='db'){cacheState();flush()}else localSave()}
 function flush(){
   if(writing||!ref)return;writing=true;setSync('saving');
   (function loop(attempt){
@@ -1345,12 +1348,12 @@ function flush(){
     });
   })(0);
 }
-function toast(msg){
+function toast(msg,kind){
   var d=$('#dlg-load');
   if(d&&d.open){var m=$('#load-msg');m.textContent=msg;m.hidden=false;return}
-  var t=$('#toast'),err=/^(Could not|This browser could not|Still saving)/.test(msg);
+  var t=$('#toast'),err=kind==='lock'||/^(Could not|This browser could not|Still saving)/.test(msg);
   t.classList.toggle('err',err);t.classList.remove('out');
-  t.querySelector('.t-ic').innerHTML=err?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>';
+  t.querySelector('.t-ic').innerHTML=kind==='lock'?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>':err?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>';
   t.querySelector('.t-msg').textContent=msg;
   if(!t.hidden){t.style.animation='none';void t.offsetWidth;t.style.animation=''}
   t.hidden=false;clearTimeout(toast.t);clearTimeout(toast.h);toast.t=setTimeout(toastHide,4200);
@@ -2158,6 +2161,7 @@ document.addEventListener('click',function(e){
   if(th){var vm=th.closest('.vc-main');if(vm&&vehicle(vm.dataset.id)){openPhoto(vm.dataset.id);return}}
   var b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   var act=b.dataset.act,id=b.dataset.id;
+  if(readOnly&&RO_ACTS.indexOf(act)>=0){toast(RO_MSG,'lock');return}
   if(act==='scope'){
     var vw=$('#vbar-wrap'),wasStuck=vw.classList.contains('stuck');
     setScope(id);addingVeh=false;menuId=null;resetForm();renderAll();
@@ -2587,19 +2591,34 @@ function sendCode(em,btn,label){
 function startSession(user){
   if(authUid===user.id)return;
   authUid=user.id;myEmail=String(user.email||'').toLowerCase();gid=null;
-  showApp(true);setSync('boot');
-  /* a garage someone shared with this email wins; otherwise the person's own garage */
+  setSync('boot');
   $('#who').textContent='Signed in as '+myEmail;
-  sb.from('garage_members').select('owner_id,owner_email').eq('email',myEmail).neq('owner_id',authUid).then(function(m){
+  /* show the last garage from this device right away, then refresh it from the database */
+  var last0='';try{last0=localStorage.getItem(GKEY+authUid)||''}catch(e){}
+  var c=cacheRead(last0||authUid);
+  if(c){
+    gid=last0||authUid;garages=c.g&&c.g.length?c.g:[{id:authUid,email:myEmail,own:true}];
+    var g0=garages.filter(function(x){return x.id===gid})[0];ownerEmail=g0&&!g0.own?g0.email:myEmail;
+    state=normalize(c.s);photos=c.p||{};scopeLoaded=true;pickInitialScope();resetForm();renderAll();renderGarages();
+    applyRole();showApp(true);openGarage(true);
+  }
+  sb.from('garage_members').select('*').eq('email',myEmail).neq('owner_id',authUid).then(function(m){
     var rows=!m.error&&m.data?m.data:[];
-    garages=[{id:authUid,email:myEmail,own:true}].concat(rows.map(function(x){return {id:x.owner_id,email:x.owner_email||'',own:false}}));
+    garages=[{id:authUid,email:myEmail,own:true}].concat(rows.map(function(x){return {id:x.owner_id,email:x.owner_email||'',own:false,role:x.role==='read'?'read':'full'}}));
     var last='';try{last=localStorage.getItem(GKEY+authUid)||''}catch(e){}
     var pick=garages.filter(function(g){return g.id===last})[0]||(garages[1]||garages[0]);
-    $('#m-share').hidden=false;
-    switchGarage(pick.id,true);
+    cacheGarages();
+    if(c&&pick.id===gid){var gp=garages.filter(function(x){return x.id===gid})[0];ownerEmail=gp&&!gp.own?gp.email:myEmail;applyRole();renderGarages();renderAll()}
+    else switchGarage(pick.id,true);
   });
 }
-var garages=[],GKEY='oc-garage-';
+var garages=[],GKEY='oc-garage-',CKEY='oc-cache-',readOnly=false;
+var RO_ACTS=["veh-new", "edit", "log-start", "open-load", "hist-add", "mi-open", "notes-edit", "notes-del", "rm-filter", "rm-log", "rm-oil", "undo", "open-import", "veh-photo", "veh-photo-rm", "photo-crop", "del-veh"],RO_MSG='You aren\u2019t a certified mechanic yet. Ask the garage owner if you know enough yet to modify and play with the tools.';
+function applyRole(){var g=garages.filter(function(x){return x.id===gid})[0];readOnly=!!(g&&!g.own&&g.role==='read');document.body.classList.toggle('ro',readOnly);$('#m-share').hidden=!(g&&g.own)}
+function cacheRead(id){try{var s=localStorage.getItem(CKEY+authUid+'-'+id);if(!s)return null;var c={s:JSON.parse(s)};var g=localStorage.getItem(CKEY+authUid+'-garages');if(g)c.g=JSON.parse(g);var p=localStorage.getItem(CKEY+authUid+'-'+id+'-photos');if(p)c.p=JSON.parse(p);return c}catch(e){return null}}
+function cacheState(){if(!authUid||!gid||!scopeLoaded)return;try{localStorage.setItem(CKEY+authUid+'-'+gid,JSON.stringify(state))}catch(e){}}
+function cacheGarages(){if(!authUid)return;try{localStorage.setItem(CKEY+authUid+'-garages',JSON.stringify(garages))}catch(e){}}
+function cachePhotos(){if(!authUid||!gid)return;var k=CKEY+authUid+'-'+gid+'-photos',p={};Object.keys(photos).forEach(function(id){if(!/#src$/.test(id))p[id]=photos[id]});try{localStorage.setItem(k,JSON.stringify(p))}catch(e){try{localStorage.removeItem(k)}catch(x){}}}
 function garageLabel(g){return g.own?'My garage':'Shared garage'}
 function renderGarages(){
   var box=$('#m-garages');if(!box)return;
@@ -2613,20 +2632,25 @@ function switchGarage(id,first){
   if(!first&&(dirty||writing)){toast('Still saving. Try again in a moment.');return}
   gid=g.id;ownerEmail=g.own?myEmail:g.email;
   try{localStorage.setItem(GKEY+authUid,gid)}catch(e){}
-  menuId=null;scope='all';renderGarages();openGarage();
+  menuId=null;scope='all';applyRole();
+  var c=first?null:cacheRead(gid);if(c){state=normalize(c.s);photos=c.p||{};pickInitialScope();resetForm();renderAll()}
+  renderGarages();openGarage();
   if(!first)toast('Switched to '+garageLabel(g)+'.');
 }
-function openGarage(){
+function openGarage(fromCache){
   ref={set:function(d){var ts=new Date().toISOString();lastWrite=ts;return sb.from('garages').upsert({user_id:gid,data:d,updated_at:ts}).then(function(r){if(r.error)throw sbErr(r.error)})}};
   photoDb={doc:function(p){var vid=p.replace(/^photos\//,'');return {
     set:function(x){return sb.from('photos').upsert({user_id:gid,vehicle_id:vid,data:x.data,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw sbErr(r.error)})},
     delete:function(){return sb.from('photos').delete().eq('user_id',gid).eq('vehicle_id',vid).then(function(r){if(r.error)throw sbErr(r.error)})}}}};
   mode='db';
-  var loadPhotos=function(){return sb.from('photos').select('vehicle_id,data').eq('user_id',gid).then(function(r){if(r.error)return;var p={};r.data.forEach(function(x){p[x.vehicle_id]=x.data});photos=p;renderAll();refreshPhotoRow()})};
+  var loadPhotos=function(){return sb.from('photos').select('vehicle_id,data').eq('user_id',gid).then(function(r){if(r.error)return;var p={};r.data.forEach(function(x){p[x.vehicle_id]=x.data});photos=p;cachePhotos();renderAll();refreshPhotoRow()})};
   sb.from('garages').select('data,updated_at').eq('user_id',gid).maybeSingle().then(function(r){
-    if(r.error){setSync('error',r.error.message);return}
+    if(r.error){setSync('error',r.error.message);showApp(true);return}
+    if(fromCache&&(dirty||writing)){showApp(true);loadPhotos();return}
     state=normalize(r.data&&r.data.data&&Object.keys(r.data.data).length?r.data.data:null);
-    scopeLoaded=true;pickInitialScope();resetForm();setSync('saved');renderAll();renderGarages();
+    scopeLoaded=true;
+    if(fromCache){if(scope!=='all'&&!vehicle(scope))pickInitialScope()}else{pickInitialScope();resetForm()}
+    setSync('saved');renderAll();renderGarages();cacheState();showApp(true);
     loadPhotos();
   });
   if(chan)sb.removeChannel(chan);
@@ -2634,7 +2658,7 @@ function openGarage(){
     .on('postgres_changes',{event:'*',schema:'public',table:'garages',filter:'user_id=eq.'+gid},function(pl){
       var n=pl.new;if(!n||!n.data||dirty||writing)return;
       if(n.updated_at&&lastWrite&&new Date(n.updated_at).getTime()===new Date(lastWrite).getTime())return;
-      state=normalize(n.data);renderAll();renderGarages();
+      state=normalize(n.data);renderAll();renderGarages();cacheState();
     })
     .on('postgres_changes',{event:'*',schema:'public',table:'photos',filter:'user_id=eq.'+gid},function(){loadPhotos()})
     .subscribe();
@@ -2642,13 +2666,14 @@ function openGarage(){
 var shMembers=[];
 function shRender(){
   $('#sh-list').innerHTML=(gid===authUid?'<div class="sh-row"><span>'+esc(myEmail)+'</span><small>You</small></div>':(ownerEmail?'<div class="sh-row"><span>'+esc(ownerEmail)+'</span><small>Owner</small></div>':''))
-    +shMembers.map(function(e){return '<div class="sh-row"><span>'+esc(e)+(e===myEmail?' <small>(you)</small>':'')+'</span>'+(e===myEmail?'':'<button type="button" class="link danger" data-act="share-rm" data-id="'+esc(e)+'">Remove</button>')+'</div>'}).join('');
+    +shMembers.map(function(m){var e=m.email;return '<div class="sh-row"><span>'+esc(e)+'</span><span class="sh-r"><select class="sh-role" data-email="'+esc(e)+'" aria-label="Access for '+esc(e)+'"><option value="full"'+(m.role!=='read'?' selected':'')+'>Full access</option><option value="read"'+(m.role==='read'?' selected':'')+'>Read only</option></select><button type="button" class="link danger" data-act="share-rm" data-id="'+esc(e)+'">Remove</button></span></div>'}).join('');
 }
-function shLoad(){return sb.from('garage_members').select('email').eq('owner_id',gid).order('added_at').then(function(r){if(r.error){shErr('Could not load people: '+r.error.message);return}shMembers=r.data.map(function(x){return x.email});shRender()})}
+function shLoad(){return sb.from('garage_members').select('*').eq('owner_id',gid).order('added_at').then(function(r){if(r.error){shErr('Could not load people: '+r.error.message);return}shMembers=r.data.map(function(x){return {email:x.email,role:x.role==='read'?'read':'full'}});shRender()})}
 function shErr(m){var e=$('#sh-err');e.hidden=!m;e.textContent=m||''}
 function openShare(){if(!sb||!gid)return;shErr('');$('#sh-email').value='';shMembers=[];shRender();shLoad();showDlg('#dlg-share');var d=$('#dlg-share');d.scrollTop=0;d.focus()}
 function endSession(){
-  authUid=null;gid=null;myEmail='';garages=[];renderGarages();ref=null;photoDb=null;mode='boot';$('#m-share').hidden=true;photos={};state=blank();scope='all';
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('oc-cache-')===0)localStorage.removeItem(k)})}catch(e){}
+  authUid=null;gid=null;myEmail='';garages=[];renderGarages();ref=null;photoDb=null;mode='boot';$('#m-share').hidden=true;readOnly=false;document.body.classList.remove('ro');photos={};state=blank();scope='all';
   if(chan){sb.removeChannel(chan);chan=null}
   authStep(false);showApp(false);
 }
@@ -2681,14 +2706,16 @@ function init(){
   });
   $('#auth-resend').addEventListener('click',function(){var em=pendEmail;if(!em)return;sendCode(em,this,'Send a new code').then(function(ok){if(ok){authStep(true,em);toast('New code sent.')}})});
   $('#auth-back').addEventListener('click',function(){authStep(false);$('#auth-email').value=''});
+  $('#sh-list').addEventListener('change',function(e){var sel=e.target.closest('.sh-role');if(!sel)return;var em=sel.dataset.email,rl=sel.value;sel.disabled=true;
+    sb.from('garage_members').update({role:rl}).eq('owner_id',gid).eq('email',em).then(function(r){sel.disabled=false;if(r.error){shErr('Could not change access: '+r.error.message);shLoad();return}shErr('');toast(em+' now has '+(rl==='read'?'read-only':'full')+' access.')})});
   $('#share-form').addEventListener('submit',function(e){
     e.preventDefault();var em=$('#sh-email').value.trim().toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){shErr('Enter a valid email address.');return}
-    if(em===myEmail||em===ownerEmail||shMembers.indexOf(em)>=0){shErr('That email already has access.');return}
+    if(em===myEmail||em===ownerEmail||shMembers.some(function(m){return m.email===em})){shErr('That email already has access.');return}
     var b=$('#sh-add');b.disabled=true;
-    sb.from('garage_members').insert({owner_id:gid,email:em,owner_email:ownerEmail||myEmail}).then(function(r){
+    var rl=$('#sh-role').value;sb.from('garage_members').insert(rl==='read'?{owner_id:gid,email:em,owner_email:ownerEmail||myEmail,role:'read'}:{owner_id:gid,email:em,owner_email:ownerEmail||myEmail}).then(function(r){
       b.disabled=false;if(r.error){shErr('Could not add: '+r.error.message);return}
-      shErr('');$('#sh-email').value='';toast('Added '+em+'. Send them this page so they can sign in.');shLoad();
+      shErr('');$('#sh-email').value='';$('#sh-role').value='full';toast('Added '+em+'. Send them this page so they can sign in.');shLoad();
     });
   });
 }
