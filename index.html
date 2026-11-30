@@ -586,7 +586,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 .imp .assignrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;font-size:15px}
 .assign{width:auto;max-width:100%}
 
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(480px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:12px 8px 12px 14px;background:#1F1F1E;color:#F2F2F2;border:1px solid rgba(255,255,255,.1);border-radius:10px;font:500 15px/1.35 var(--f-body);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:toastIn .22s ease-out}.toast.out{animation:toastOut .18s ease-in forwards}@keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes toastOut{to{opacity:0;transform:translate(-50%,-14px)}}@media (prefers-reduced-motion:reduce){.toast,.toast.out{animation:none}}.toast .t-ic{flex:none;display:grid;place-items:center;width:22px;height:22px;color:#3DD47A}.toast.err .t-ic{color:#F07563}.toast .t-msg{flex:1;min-width:0;overflow-wrap:break-word}.toast .t-x{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:-6px 0;padding:0;background:none;border:0;border-radius:8px;color:#A8A8A4;cursor:pointer}.toast .t-x:hover{background:rgba(255,255,255,.08);color:#F2F2F2}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(480px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:12px 8px 12px 14px;background:#1F1F1E;color:#F2F2F2;border:1px solid rgba(255,255,255,.1);border-radius:10px;font:500 15px/1.35 var(--f-body);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:toastIn .22s ease-out}.toast[popover]{inset:auto;top:calc(12px + env(safe-area-inset-top,0px));left:50%;margin:0;overflow:visible}.toast[popover]:not(:popover-open){display:none}.toast.out{animation:toastOut .18s ease-in forwards}@keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes toastOut{to{opacity:0;transform:translate(-50%,-14px)}}@media (prefers-reduced-motion:reduce){.toast,.toast.out{animation:none}}.toast .t-ic{flex:none;display:grid;place-items:center;width:22px;height:22px;color:#3DD47A}.toast.err .t-ic{color:#F07563}.toast .t-msg{flex:1;min-width:0;overflow-wrap:break-word}.toast .t-x{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:-6px 0;padding:0;background:none;border:0;border-radius:8px;color:#A8A8A4;cursor:pointer}.toast .t-x:hover{background:rgba(255,255,255,.08);color:#F2F2F2}
 .toast[hidden]{display:none}
 @media (max-width:420px){
   .row2{grid-template-columns:1fr}
@@ -1356,9 +1356,19 @@ function toast(msg,kind){
   t.querySelector('.t-ic').innerHTML=kind==='lock'?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>':err?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>';
   t.querySelector('.t-msg').textContent=msg;
   if(!t.hidden){t.style.animation='none';void t.offsetWidth;t.style.animation=''}
-  t.hidden=false;clearTimeout(toast.t);clearTimeout(toast.h);toast.t=setTimeout(toastHide,4200);
+  t.hidden=false;toastTop(t);clearTimeout(toast.t);clearTimeout(toast.h);toast.t=setTimeout(toastHide,4200);
 }
-function toastHide(){var t=$('#toast');if(t.hidden)return;clearTimeout(toast.t);t.classList.add('out');clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true;t.classList.remove('out')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:180)}
+/* a popover joins the top layer, so the toast shows above open dialogs; re-showing puts it on top of the newest one */
+/* inside the open dialog so it stays tappable (a modal makes everything outside it inert) */
+function toastTop(t){
+  var d=[].slice.call(document.querySelectorAll('dialog[open]')).pop(),home=d||document.body;
+  if(typeof t.showPopover==='function'){if(!t.popover)t.popover='manual';try{if(t.matches(':popover-open'))t.hidePopover()}catch(x){}}
+  if(t.parentNode!==home)home.appendChild(t);
+  if(typeof t.showPopover==='function')try{t.showPopover()}catch(x){}
+}
+/* when that dialog closes, bring a still-visible toast back out to the page */
+document.addEventListener('close',function(e){var t=$('#toast');if(t&&!t.hidden&&e.target.tagName==='DIALOG'&&e.target.contains(t))toastTop(t)},true);
+function toastHide(){var t=$('#toast');if(t.hidden)return;clearTimeout(toast.t);t.classList.add('out');clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true;t.classList.remove('out');if(t.popover)try{t.hidePopover()}catch(x){}},matchMedia('(prefers-reduced-motion: reduce)').matches?0:180)}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#toast .t-x'))toastHide()});
 
 /* ---------- rendering ---------- */
