@@ -627,6 +627,11 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 .auth-card p{font-size:16px;color:var(--muted)}
 .auth-card .btn{width:100%}
 .auth-err{color:var(--low)!important;font-size:14px!important}
+.m-gh{display:block;padding:10px 14px 4px;font:600 12px var(--f-body);color:var(--muted)}
+.app-menu .gpick{grid-template-columns:22px minmax(0,1fr)}
+.app-menu .gpick .gchk{grid-row:1;align-self:center;color:var(--accent)}
+.app-menu .gpick span{overflow-wrap:anywhere}
+.m-gsep{display:block;height:1px;margin:6px 8px;background:var(--line)}
 .app-menu .who{display:block;padding:10px 14px 6px;font:500 13px var(--f-body);color:var(--muted);overflow-wrap:anywhere}
 .cur-note{padding:12px 14px;border-radius:12px;background:var(--surface);font-size:14px;color:var(--muted)}
 
@@ -654,7 +659,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 <div class="top-acts">
     <button type="button" id="sync" class="sync" data-s="boot" data-act="retry-sync">Connecting</button>
     <div class="hmenu"><button type="button" class="hbtn" id="app-menu-btn" data-act="app-menu" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" fill="currentColor"><circle cx="3" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="13" cy="8" r="1.6"/></svg></button>
-    <div class="menu app-menu" id="app-menu" role="menu" hidden><button type="button" role="menuitem" data-act="edit" data-kind="veh" id="m-editveh" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit vehicle</span><small>Name, oil weight, interval, fill, photo and notes</small></button><button type="button" role="menuitem" data-act="share-open" id="m-share" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Share garage</span><small>Let family use this garage with their own email</small></button><button type="button" role="menuitem" data-act="open-import"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/></svg><span>Import a file</span><small>Add stock from a spreadsheet, or restore a backup</small></button><button type="button" role="menuitem" data-act="dl-stash" id="m-export" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg><span>Export to spreadsheet</span><small>A CSV to view or edit. Importing it adds to your stock</small></button><button type="button" role="menuitem" data-act="dl-backup" id="m-backup" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Export backup (full restore)</span><small>An exact copy. Importing it replaces everything</small></button><span class="who" id="who"></span><button type="button" role="menuitem" data-act="sign-out"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></button></div></div>
+    <div class="menu app-menu" id="app-menu" role="menu" hidden><div id="m-garages" hidden></div><button type="button" role="menuitem" data-act="edit" data-kind="veh" id="m-editveh" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit vehicle</span><small>Name, oil weight, interval, fill, photo and notes</small></button><button type="button" role="menuitem" data-act="share-open" id="m-share" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Share garage</span><small>Let family use this garage with their own email</small></button><button type="button" role="menuitem" data-act="open-import"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/></svg><span>Import a file</span><small>Add stock from a spreadsheet, or restore a backup</small></button><button type="button" role="menuitem" data-act="dl-stash" id="m-export" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg><span>Export to spreadsheet</span><small>A CSV to view or edit. Importing it adds to your stock</small></button><button type="button" role="menuitem" data-act="dl-backup" id="m-backup" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Export backup (full restore)</span><small>An exact copy. Importing it replaces everything</small></button><span class="who" id="who"></span><button type="button" role="menuitem" data-act="sign-out"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></button></div></div>
     </div>
   </header>
 
@@ -754,6 +759,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
   <div class="dlg-body">
     <form id="share-form" class="stack" novalidate>
       <p class="dlg-sub" style="margin:0">People you add see and change everything in this garage. They sign in at this page with the email you add here.</p>
+      <label class="f" for="sh-name">Garage name<input type="text" id="sh-name" maxlength="40" autocomplete="off"></label>
       <div id="sh-list" class="sh-list"></div>
       <label class="f" for="sh-email"><span class="lt">Email<span class="req" aria-hidden="true">*</span></span><input type="email" id="sh-email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@example.com"></label>
       <p id="sh-err" class="hint" style="color:var(--low);margin:0" hidden></p>
@@ -974,6 +980,7 @@ function normalize(d){
       filter:lc.filter?{label:lc.filter}:null});
     lc.logId=id;
   });
+  if(typeof d.garageName==='string'&&d.garageName.trim())b.garageName=d.garageName.trim().slice(0,40);
   return b;
 }
 
@@ -2234,6 +2241,7 @@ document.addEventListener('click',function(e){
   else if(act==='flt-src'){fltSrc=id;fltNone=false;filterPicked=true;renderFilterSelect();updateFormPreview()}
   else if(act==='also-add'){var ap=b.dataset.p,apr=alsoPrimary(ap),au=[apr].concat(alsoState[ap]),af=state.vehicles.filter(function(v){return au.indexOf(v.id)<0})[0];if(af){alsoState[ap].push(af.id);renderAlso(ap)}}
   else if(act==='also-rm'){alsoState[b.dataset.p].splice(+b.dataset.i,1);renderAlso(b.dataset.p)}
+  else if(act==='garage-pick'){setAppMenu(false);if(id!==gid)switchGarage(id)}
   else if(act==='share-open'){setAppMenu(false);openShare()}
   else if(act==='share-rm'){var se=id;askDelete('Remove person','Remove '+se+' from this garage? They will no longer see it.','Remove',function(){sb.from('garage_members').delete().eq('owner_id',gid).eq('email',se).then(function(r){if(r.error){toast('Could not remove: '+r.error.message);return}toast('Removed '+se+'.');if($('#dlg-share').open)shLoad()})})}
   else if(act==='line-src'){var lsn=formLines[+b.dataset.i];if(lsn&&lsn.src!==id){lsn.src=id;lsn.srcPicked=true;if(id==='stock'&&!lsn.oilId)lsn.oilId=pickOilFor();renderLines();updateFormPreview()}}
@@ -2544,12 +2552,38 @@ function startSession(user){
   authUid=user.id;myEmail=String(user.email||'').toLowerCase();gid=null;
   showApp(true);setSync('boot');
   /* a garage someone shared with this email wins; otherwise the person's own garage */
-  sb.from('garage_members').select('owner_id,owner_email').eq('email',myEmail).neq('owner_id',authUid).limit(1).then(function(m){
-    var row=!m.error&&m.data&&m.data[0];gid=row?row.owner_id:authUid;ownerEmail=row?(row.owner_email||''):myEmail;
-    $('#who').textContent='Signed in as '+myEmail+(row?' · Shared garage'+(ownerEmail?' from '+ownerEmail:''):'');
+  $('#who').textContent='Signed in as '+myEmail;
+  sb.from('garage_members').select('owner_id,owner_email').eq('email',myEmail).neq('owner_id',authUid).then(function(m){
+    var rows=!m.error&&m.data?m.data:[];
+    garages=[{id:authUid,email:myEmail,own:true,name:''}].concat(rows.map(function(x){return {id:x.owner_id,email:x.owner_email||'',own:false,name:''}}));
+    var last='';try{last=localStorage.getItem(GKEY+authUid)||''}catch(e){}
+    var pick=garages.filter(function(g){return g.id===last})[0]||(garages[1]||garages[0]);
     $('#m-share').hidden=false;
-    openGarage();
+    loadGarageNames();switchGarage(pick.id,true);
   });
+}
+var garages=[],GKEY='oc-garage-';
+function garageLabel(g){return g.name||(g.own?'My garage':(g.email?g.email+'\u2019s garage':'Shared garage'))}
+function loadGarageNames(){
+  if(garages.length<2){renderGarages();return}
+  sb.from('garages').select('user_id,data').in('user_id',garages.map(function(g){return g.id})).then(function(r){
+    if(!r.error&&r.data)r.data.forEach(function(x){garages.forEach(function(g){if(g.id===x.user_id)g.name=x.data&&x.data.garageName||''})});
+    renderGarages();
+  });
+}
+function renderGarages(){
+  var box=$('#m-garages');if(!box)return;
+  if(garages.length<2){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;
+  box.innerHTML='<span class="m-gh">Garages</span>'+garages.map(function(g){var on=g.id===gid;return '<button type="button" role="menuitemradio" aria-checked="'+on+'" class="gpick" data-act="garage-pick" data-id="'+esc(g.id)+'"><svg class="gchk" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(on?'':' style="visibility:hidden"')+'><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>'+esc(garageLabel(g))+'</span></button>'}).join('')+'<span class="m-gsep"></span>';
+}
+function switchGarage(id,first){
+  var g=garages.filter(function(x){return x.id===id})[0];if(!g)return;
+  if(!first&&(dirty||writing)){toast('Still saving. Try again in a moment.');return}
+  gid=g.id;ownerEmail=g.own?myEmail:g.email;
+  try{localStorage.setItem(GKEY+authUid,gid)}catch(e){}
+  menuId=null;scope='all';renderGarages();openGarage();
+  if(!first)toast('Switched to '+garageLabel(g)+'.');
 }
 function openGarage(){
   ref={set:function(d){var ts=new Date().toISOString();lastWrite=ts;return sb.from('garages').upsert({user_id:gid,data:d,updated_at:ts}).then(function(r){if(r.error)throw sbErr(r.error)})}};
@@ -2561,7 +2595,7 @@ function openGarage(){
   sb.from('garages').select('data,updated_at').eq('user_id',gid).maybeSingle().then(function(r){
     if(r.error){setSync('error',r.error.message);return}
     state=normalize(r.data&&r.data.data&&Object.keys(r.data.data).length?r.data.data:null);
-    scopeLoaded=true;pickInitialScope();resetForm();setSync('saved');renderAll();
+    scopeLoaded=true;pickInitialScope();resetForm();setSync('saved');renderAll();syncGarageName();
     loadPhotos();
   });
   if(chan)sb.removeChannel(chan);
@@ -2569,7 +2603,7 @@ function openGarage(){
     .on('postgres_changes',{event:'*',schema:'public',table:'garages',filter:'user_id=eq.'+gid},function(pl){
       var n=pl.new;if(!n||!n.data||dirty||writing)return;
       if(n.updated_at&&lastWrite&&new Date(n.updated_at).getTime()===new Date(lastWrite).getTime())return;
-      state=normalize(n.data);renderAll();
+      state=normalize(n.data);renderAll();syncGarageName();
     })
     .on('postgres_changes',{event:'*',schema:'public',table:'photos',filter:'user_id=eq.'+gid},function(){loadPhotos()})
     .subscribe();
@@ -2579,11 +2613,12 @@ function shRender(){
   $('#sh-list').innerHTML=(gid===authUid?'<div class="sh-row"><span>'+esc(myEmail)+'</span><small>You</small></div>':(ownerEmail?'<div class="sh-row"><span>'+esc(ownerEmail)+'</span><small>Owner</small></div>':''))
     +shMembers.map(function(e){return '<div class="sh-row"><span>'+esc(e)+(e===myEmail?' <small>(you)</small>':'')+'</span>'+(e===myEmail?'':'<button type="button" class="link danger" data-act="share-rm" data-id="'+esc(e)+'">Remove</button>')+'</div>'}).join('');
 }
+function syncGarageName(){garages.forEach(function(g){if(g.id===gid)g.name=state.garageName||''});renderGarages()}
 function shLoad(){return sb.from('garage_members').select('email').eq('owner_id',gid).order('added_at').then(function(r){if(r.error){shErr('Could not load people: '+r.error.message);return}shMembers=r.data.map(function(x){return x.email});shRender()})}
 function shErr(m){var e=$('#sh-err');e.hidden=!m;e.textContent=m||''}
-function openShare(){if(!sb||!gid)return;shErr('');$('#sh-email').value='';shMembers=[];shRender();shLoad();showDlg('#dlg-share');var d=$('#dlg-share');d.scrollTop=0;d.focus()}
+function openShare(){if(!sb||!gid)return;shErr('');$('#sh-email').value='';$('#sh-name').value=state.garageName||'';$('#sh-name').placeholder=garageLabel(garages.filter(function(g){return g.id===gid})[0]||{own:true});shMembers=[];shRender();shLoad();showDlg('#dlg-share');var d=$('#dlg-share');d.scrollTop=0;d.focus()}
 function endSession(){
-  authUid=null;gid=null;myEmail='';ref=null;photoDb=null;mode='boot';$('#m-share').hidden=true;photos={};state=blank();scope='all';
+  authUid=null;gid=null;myEmail='';garages=[];renderGarages();ref=null;photoDb=null;mode='boot';$('#m-share').hidden=true;photos={};state=blank();scope='all';
   if(chan){sb.removeChannel(chan);chan=null}
   authStep(false);showApp(false);
 }
@@ -2607,6 +2642,7 @@ function init(){
     });
   });
   $('#auth-back').addEventListener('click',function(){authStep(false);$('#auth-email').value=''});
+  $('#sh-name').addEventListener('change',function(){var nv=this.value.trim().slice(0,40);if(nv===(state.garageName||''))return;if(nv)state.garageName=nv;else delete state.garageName;save();syncGarageName();toast('Garage name saved.')});
   $('#share-form').addEventListener('submit',function(e){
     e.preventDefault();var em=$('#sh-email').value.trim().toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){shErr('Enter a valid email address.');return}
