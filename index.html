@@ -1232,13 +1232,15 @@ function pickAddOil(id){
 }
 function openLoad(tab){
   if(tab)loadTab=tab;
+  /* from the Garage screen, don't pre-pick a vehicle */
+  if(!vehicle(scope)){addVeh='';fltVeh='';alsoState.a=[]}
   renderVehSelects();fillDatalists();ao.count=1;pickAddOil(defaultAddOil());
   var lf=null;state.filters.forEach(function(f){if(vidOf(f)===fltVeh)lf=f});
   if(lf&&!$('#b-brand').value){$('#b-brand').value=brandDisp(lf.brand);$('#b-part').value=lf.partNo||''}
   renderTabs();renderImport();showDlg('#dlg-load');syncCombos();
 }
 function oilOptions(sel){
-  return '<option value="">None</option>'+oilsSorted(state.oils).map(function(o){var v=vidOf(o);return '<option value="'+esc(o.id)+'"'+(o.id===sel?' selected':'')+'>'+esc(oilLabel(o)+(v?' · '+vname(v):' · unassigned'))+'</option>'}).join('');
+  return '<option value="">None</option>'+oilsSorted(state.oils).map(function(o){var v=vidOf(o);return '<option value="'+esc(o.id)+'"'+(o.id===sel?' selected':'')+'>'+esc(oilLabel(o)+(v?' · '+vname(v):' · Any vehicle'))+'</option>'}).join('');
 }
 function renderEB(){
   var e=editing,h='<div class="blist">';
@@ -1284,7 +1286,7 @@ function openEdit(kind,id){
     editing={kind:'oil',id:id,sizes:clone(arr(o.sizes)),open:o.open?clone(o.open):null};
     $('#de-title').textContent='Edit oil';
     h='<p class="dlg-sub" id="e-total"></p><form id="edit-form" class="stack" novalidate>'
-      +'<label class="f" for="e-veh">Vehicle<select id="e-veh">'+vehOptions(vidOf(o),'Unassigned')+'</select></label><div class="also" id="e-also"></div>'
+      +'<label class="f" for="e-veh">Vehicle<select id="e-veh">'+vehOptions(vidOf(o),'Any vehicle')+'</select></label><div class="also" id="e-also"></div>'
       +'<div class="row2"><label class="f" for="e-brand"><span class="lt">Brand<span class="req" aria-hidden="true">*</span></span><input type="text" id="e-brand" required list="dl-brand" autocomplete="off" value="'+esc(brandDisp(o.brand))+'"></label><label class="f" for="e-prod">Product<input type="text" id="e-prod" list="dl-prod" autocomplete="off" value="'+esc(o.product||'')+'"></label></div>'
       +gradeFields('e')
       +'<fieldset><legend>Bottles</legend><div id="e-bottles"></div></fieldset>'
@@ -1311,7 +1313,7 @@ function openEdit(kind,id){
     editing={kind:'filter',id:id};
     $('#de-title').textContent='Edit filter';
     h='<p class="dlg-sub">'+esc(filterName(f))+'</p><form id="edit-form" class="stack" novalidate>'
-      +'<label class="f" for="e-veh">Vehicle<select id="e-veh">'+vehOptions(vidOf(f),'Unassigned')+'</select></label>'
+      +'<label class="f" for="e-veh">Vehicle<select id="e-veh">'+vehOptions(vidOf(f),'Any vehicle')+'</select></label>'
       +'<div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">On hand</span><div class="stepper"><button type="button" data-act="cnt" data-t="e-have" data-d="-1" data-min="0" aria-label="Fewer filters"'+(filterLeft(f)<=0?' disabled':'')+'>&minus;</button><output id="e-have" aria-live="polite">'+filterLeft(f)+'</output><button type="button" data-act="cnt" data-t="e-have" data-d="1" data-min="0" aria-label="More filters">+</button></div></div>'
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
       +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
@@ -1508,7 +1510,7 @@ function renderHero(){
   var v=vehicle(scope),h='';
   var ev0=$('#m-editveh');ev0.hidden=!v;if(v){ev0.dataset.id=v.id;ev0.querySelector('span').textContent='Edit '+v.name}
   var vn=state.vehicles.length;
-  $('#vi-n').textContent=v?vtitle(v):(scope==='none'?'Not assigned to a vehicle':garageLabel((garages||[]).filter(function(g){return g.id===gid})[0]||{own:true}));
+  $('#vi-n').textContent=v?vtitle(v):(scope==='none'?'Any vehicle':garageLabel((garages||[]).filter(function(g){return g.id===gid})[0]||{own:true}));
   $('#vi-s').textContent=v?vdetail(v):(scope==='none'?'':(vn?vn+(vn===1?' vehicle':' vehicles'):'No vehicles yet'));
   var emptyAll=!state.oils.length&&!state.filters.length;
   if(v){
@@ -1524,7 +1526,7 @@ function renderHero(){
       +metric('Filters',ICO_FILTER,'<p class="val">'+q(cv.fl)+'<small>on hand</small></p>'+sbar(cv.fl/segs,segs,resLevel(cv.fc,true),q(cv.fl)+' filters, enough for '+cv.fc+' changes'))
       +'</div><p class="dash-cap">Each bar segment is one '+q(cv.c)+' qt oil change.</p>'+ctaHTML(v)+'</div>';
     var un=statsFor('none').left;
-    $('#hero-hint').textContent=un>0?q(un)+' qt of unassigned oil is not counted here. Assign it from the oil\'s menu.':'';
+    $('#hero-hint').textContent=un>0?q(un)+' qt marked Any vehicle isn\'t counted here. Assign it to a vehicle from the oil\'s menu.':'';
   }else if(emptyAll){
     h=state.vehicles.length
       ?'<div class="dash"><div class="dash-empty"><h2 class="ttl">Oil on hand</h2><p>Add the oil and filters on your shelf, or upload a list, and this shows what you have across every vehicle.</p><button type="button" class="btn primary" data-act="open-load">Add oil or filters</button></div></div>'
@@ -1534,7 +1536,7 @@ function renderHero(){
   }else{
     var s=statsFor(scope),fl=filtersLeftFor(scope);
     var wm=weightMix(scope);
-    h='<div class="dash'+(wm?' has-mix':'')+'"><div class="dash-top"><div><h2 class="ttl">'+(scope==='none'?'Unassigned oil':'Oil on hand')+'</h2><p class="huge">'+(s.left>=100?Math.round(s.left):q(s.left))+'<small>qt</small></p><p class="hc-note">'+q(r2(s.left/4))+' gal'+(scope==='all'?' across every vehicle':'')+'</p></div>'+ico(ICO_JUG,'top-ico')+'</div>'+wm
+    h='<div class="dash'+(wm?' has-mix':'')+'"><div class="dash-top"><div><h2 class="ttl">'+(scope==='none'?'Any vehicle oil':'Oil on hand')+'</h2><p class="huge">'+(s.left>=100?Math.round(s.left):q(s.left))+'<small>qt</small></p><p class="hc-note">'+q(r2(s.left/4))+' gal'+(scope==='all'?' across every vehicle':'')+'</p></div>'+ico(ICO_JUG,'top-ico')+'</div>'+wm
       +'<div class="dash-metrics two">'+metric('Oils',ICO_DROP,'<p class="val">'+s.n+'<small>'+plural(s.n,'kind','kinds')+'</small></p>')
       +metric('Filters',ICO_FILTER,'<p class="val">'+q(fl)+'<small>on hand</small></p>')+'</div>'+(scope==='all'&&state.vehicles.length?ctaHTML(null):'')+'</div>';
     if(scope==='all'&&state.vehicles.length)h+=vehTable();
@@ -1732,7 +1734,7 @@ function renderStock(){
   var el=$('#stock'),groups=[],v=vehicle(scope);
   if(v)groups=[{id:v.id,title:vtitle(v),detail:vdetail(v)}];
   else if(scope==='all')groups=state.vehicles.map(function(x){return {id:x.id,title:vtitle(x),detail:vdetail(x)}});
-  if(scope==='none'||(scope==='all'&&hasUnassigned()))groups.push({id:'',title:'Unassigned',detail:'Not tied to a vehicle'});
+  if(scope==='none'||(scope==='all'&&hasUnassigned()))groups.push({id:'',title:'Any vehicle',detail:'Not tied to a vehicle'});
   if(!state.oils.length&&!state.filters.length&&(scope==='all'||scope==='none')){
     el.innerHTML='<div class="empty"><b>No oil in stock yet.</b> Use Add oil or filters to add what you have, or upload a list.</div>';renderHistory();renderNotes();return;
   }
@@ -1847,8 +1849,8 @@ function fillSel(id,cur,none){var el=$(id);if(!el||document.activeElement===el)r
 function renderVehSelects(){
   fillSel('#f-veh',formVeh,'No vehicle');
   $('#f-veh').closest('label').hidden=!!vehicle(scope);
-  fillSel('#a-veh',addVeh,'No vehicle');
-  fillSel('#b-veh',fltVeh,'No vehicle');
+  fillSel('#a-veh',addVeh,'Any vehicle');
+  fillSel('#b-veh',fltVeh,'Any vehicle');
 }
 
 /* ---------- log form ---------- */
@@ -1878,7 +1880,7 @@ function renderLines(){
       if(formVeh&&oilFor(o,formVeh))mine+=op;else if(v==='')any+=op;else other+=op;
     });
     var g=function(label,body){return body?'<optgroup label="'+esc(label)+'">'+body+'</optgroup>':''};
-    return g(formVeh?'For '+vname(formVeh):'This vehicle',mine)+g('Unassigned',any)+g('Other vehicles',other)+(sel?'':'<option value="" selected disabled>No oil in stock</option>');
+    return g(formVeh?'For '+vname(formVeh):'This vehicle',mine)+g('Any vehicle',any)+g('Other vehicles',other)+(sel?'':'<option value="" selected disabled>No oil in stock</option>');
   };
   var many=formLines.length>1;
   $('#f-lines').innerHTML=formLines.map(function(ln,i){
@@ -2117,7 +2119,7 @@ function renderImport(){
   el.innerHTML='<div class="imp"><h3>'+n+plural(n,' row',' rows')+' found in '+esc(pending.fileName)+'</h3>'
     +'<div class="tbl"><table><thead><tr><th>Type</th><th>Item</th><th>Weight</th><th class="n">Bottle</th><th class="n">Count</th><th class="n">Left</th><th>Vehicle</th></tr></thead><tbody>'+body+'</tbody></table></div>'
     +'<p class="hint" style="margin:0 0 10px">Bottle sizes of the same oil merge into one oil. Vehicle rows update a vehicle with the same name, or add it. Other vehicle names that do not exist yet are added.</p>'
-    +(unl?'<div class="assignrow"><label for="imp-assign">Rows with no vehicle go to</label><select id="imp-assign" class="assign">'+vehOptions(pending.assign,'Unassigned')+'</select></div>':'')
+    +(unl?'<div class="assignrow"><label for="imp-assign">Rows with no vehicle go to</label><select id="imp-assign" class="assign">'+vehOptions(pending.assign,'Any vehicle')+'</select></div>':'')
     +(pending.skipped.length?'<ul class="skipped">'+pending.skipped.map(function(s){return '<li>Skipped '+esc(s)+'</li>'}).join('')+'</ul>':'')
     +'<div class="acts"><button type="button" class="btn primary" data-act="imp-add">Add to my stock</button><button type="button" class="btn" data-act="imp-cancel">Cancel</button></div></div>';
 }
@@ -2219,14 +2221,14 @@ document.addEventListener('click',function(e){
   else if(act==='eb-unopen'&&editing){editing.open=null;renderEB()}
   else if(act==='del-veh'){
     var v=vehicle(id);menuId=null;renderHero();if(!v)return;
-    askDelete('Delete vehicle','Delete '+v.name+'? Its oil and filters stay in your stock as unassigned.','Delete vehicle',function(){
+    askDelete('Delete vehicle','Delete '+v.name+'? Its oil and filters stay in your stock under Any vehicle.','Delete vehicle',function(){
       if(editing&&editing.kind==='veh'&&editing.id===v.id)closeDlg('#dlg-edit');
       state.oils.forEach(function(o){if(o.vehicleId===v.id)o.vehicleId=''});
       state.filters.forEach(function(f){if(f.vehicleId===v.id)f.vehicleId=''});
       state.vehicles=state.vehicles.filter(function(x){return x.id!==v.id});
       if(photos[v.id])setPhoto(v.id,null);if(photos[v.id+'#src'])setPhoto(v.id+'#src',null);
       setScope('all');formVeh=addVeh=fltVeh='';resetForm();save();
-      toast(v.name+' deleted. Its oil and filters are now unassigned.');
+      toast(v.name+' deleted. Its oil and filters are now under Any vehicle.');
     });
   }
   else if(act==='sign-out'){setAppMenu(false);if(sb)sb.auth.signOut()}
