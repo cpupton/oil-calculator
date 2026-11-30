@@ -2669,6 +2669,17 @@ function shRender(){
     +shMembers.map(function(m){var e=m.email;return '<div class="sh-row"><span>'+esc(e)+'</span><span class="sh-r"><select class="sh-role" data-email="'+esc(e)+'" aria-label="Access for '+esc(e)+'"><option value="full"'+(m.role!=='read'?' selected':'')+'>Full access</option><option value="read"'+(m.role==='read'?' selected':'')+'>Read only</option></select><button type="button" class="link danger" data-act="share-rm" data-id="'+esc(e)+'">Remove</button></span></div>'}).join('');
 }
 function shLoad(){return sb.from('garage_members').select('*').eq('owner_id',gid).order('added_at').then(function(r){if(r.error){shErr('Could not load people: '+r.error.message);return}shMembers=r.data.map(function(x){return {email:x.email,role:x.role==='read'?'read':'full'}});shRender()})}
+/* emails an invite only if this person has never signed in; needs the invite-member Edge Function */
+function sendInvite(em){
+  var fallback=function(){toast('Added '+em+'. Send them this page so they can sign in.')};
+  if(!sb.functions||!sb.functions.invoke){fallback();return}
+  sb.functions.invoke('invite-member',{body:{email:em}}).then(function(r){
+    var st=r&&r.data&&r.data.status;
+    if(!r.error&&st==='invited')toast('Added '+em+'. We emailed them an invite.');
+    else if(!r.error&&st==='exists')toast('Added '+em+'. They already have an account, so your garage shows up next time they sign in.');
+    else fallback();
+  }).catch(fallback);
+}
 function shErr(m){var e=$('#sh-err');e.hidden=!m;e.textContent=m||''}
 function openShare(){if(!sb||!gid)return;shErr('');$('#sh-email').value='';shMembers=[];shRender();shLoad();showDlg('#dlg-share');var d=$('#dlg-share');d.scrollTop=0;d.focus()}
 function endSession(){
@@ -2715,7 +2726,7 @@ function init(){
     var b=$('#sh-add');b.disabled=true;
     var rl=$('#sh-role').value;sb.from('garage_members').insert(rl==='read'?{owner_id:gid,email:em,owner_email:ownerEmail||myEmail,role:'read'}:{owner_id:gid,email:em,owner_email:ownerEmail||myEmail}).then(function(r){
       b.disabled=false;if(r.error){shErr('Could not add: '+r.error.message);return}
-      shErr('');$('#sh-email').value='';$('#sh-role').value='full';toast('Added '+em+'. Send them this page so they can sign in.');shLoad();
+      shErr('');$('#sh-email').value='';$('#sh-role').value='full';shLoad();sendInvite(em);
     });
   });
 }
