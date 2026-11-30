@@ -84,7 +84,7 @@ p{margin:0}
 
 /* vehicle switcher */
 /* sticky, one line, scrolls sideways; bg extends edge to edge via shadow + clip */
-.vbar-wrap{position:sticky;top:0;z-index:15;margin:0 -16px 20px}
+.vbar-wrap{position:sticky;top:0;z-index:15;margin:0 -16px 8px}.vinfo{margin:0 0 18px;padding:0 4px}.vi-n{font:700 20px/1.2 var(--f-body);color:var(--ink);overflow-wrap:break-word}.vi-s{margin-top:2px;font:500 15px/1.35 var(--f-body);color:var(--muted);overflow-wrap:break-word}.vi-s:empty{display:none}
 .vbar-wrap::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;background:var(--bg);transition:box-shadow .2s}
 @media (max-width:640px) and (pointer:coarse){.framed .vbar-wrap{top:56px}.framed .vbar-wrap.stuck::before{top:-56px}}
 .vbar-wrap.stuck::before{box-shadow:0 8px 14px -10px rgba(0,0,0,.28)}
@@ -653,7 +653,6 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 <main class="wrap" id="app" hidden>
   <header class="top">
     <div>
-      <p class="kicker" id="kick">All vehicles</p>
       <h1>Oil Calculator</h1>
     </div>
 <div class="top-acts">
@@ -664,6 +663,7 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
   </header>
 
   <div class="vbar-wrap" id="vbar-wrap"><nav class="vbar" id="vbar" aria-label="Vehicle"></nav></div>
+  <div class="vinfo" id="vinfo"><p class="vi-n" id="vi-n"></p><p class="vi-s" id="vi-s"></p></div>
 
 
   <section class="hero panel" aria-label="Oil changes covered">
@@ -1493,7 +1493,9 @@ function vkick(v){return v?[v.nick||v.name,v.nick?v.name:''].filter(Boolean).joi
 function renderHero(){
   var v=vehicle(scope),h='';
   var ev0=$('#m-editveh');ev0.hidden=!v;if(v){ev0.dataset.id=v.id;ev0.querySelector('span').textContent='Edit '+v.name}
-  $('#kick').textContent=v?[vtitle(v),vdetail(v)].filter(Boolean).join(' · '):(scope==='none'?'Not assigned to a vehicle':'All vehicles');
+  var vn=state.vehicles.length;
+  $('#vi-n').textContent=v?vtitle(v):(scope==='none'?'Not assigned to a vehicle':garageLabel((garages||[]).filter(function(g){return g.id===gid})[0]||{own:true}));
+  $('#vi-s').textContent=v?vdetail(v):(scope==='none'?'':(vn?vn+(vn===1?' vehicle':' vehicles'):'No vehicles yet'));
   var emptyAll=!state.oils.length&&!state.filters.length;
   if(v){
     var cv=coverage(v.id),st=statusOf(cv);
