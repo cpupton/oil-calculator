@@ -638,10 +638,13 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
   <div class="auth-card">
     <div><p class="kicker" style="margin-bottom:6px">Oil and filter tracker</p><h1>Oil Calculator</h1></div>
     <form id="auth-form" class="stack" novalidate>
-      <p id="auth-msg">Sign in with your email. We'll send you a link, no password needed.</p>
+      <p id="auth-msg">Sign in with your email. We'll send you a code, no password needed.</p>
       <label class="f" for="auth-email" id="auth-email-wrap">Email<input type="email" id="auth-email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
+      <label class="f" for="auth-code" id="auth-code-wrap" hidden>Code<input type="text" id="auth-code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="123456"></label>
       <p class="auth-err" id="auth-err" hidden></p>
-      <button type="submit" class="btn primary" id="auth-go">Email me a sign-in link</button>
+      <button type="submit" class="btn primary" id="auth-go">Email me a code</button>
+      <button type="submit" class="btn primary" id="auth-verify" hidden>Sign in</button>
+      <button type="button" class="link" id="auth-resend" hidden style="justify-self:center">Send a new code</button>
       <button type="button" class="link" id="auth-back" hidden style="justify-self:center">Use a different email</button>
     </form>
   </div>
@@ -2538,9 +2541,22 @@ var SB_URL='https://vmbgcbgskagbvuuubnkq.supabase.co',SB_KEY='sb_publishable_f4u
 var sb=null,authUid=null,gid=null,myEmail='',ownerEmail='',lastWrite='',chan=null;
 function sbErr(e){var x=new Error(e&&e.message||'Save failed');x.code=/fetch|network/i.test(x.message)?'unavailable':(e&&e.code==='23514'?'invalid_argument':e&&e.code);return x}
 function showApp(on){$('#auth').hidden=on;$('#app').hidden=!on}
+var PKEY='oc-pending-email',pendEmail='';
 function authStep(sent,email){
-  $('#auth-email-wrap').hidden=sent;$('#auth-go').hidden=sent;$('#auth-back').hidden=!sent;$('#auth-err').hidden=true;
-  $('#auth-msg').innerHTML=sent?'Check your inbox. We sent a sign-in link to <b>'+esc(email)+'</b>. Open it on this device. The first one may land in spam.':'Sign in with your email. We\'ll send you a link, no password needed.';
+  pendEmail=sent?email:'';
+  try{if(sent)localStorage.setItem(PKEY,JSON.stringify({e:email,t:Date.now()}));else localStorage.removeItem(PKEY)}catch(x){}
+  $('#auth-email-wrap').hidden=sent;$('#auth-go').hidden=sent;$('#auth-code-wrap').hidden=!sent;$('#auth-verify').hidden=!sent;$('#auth-resend').hidden=!sent;$('#auth-back').hidden=!sent;$('#auth-err').hidden=true;
+  if(!sent)$('#auth-code').value='';
+  $('#auth-msg').innerHTML=sent?'We sent a code to <b>'+esc(email)+'</b>. Enter it below. The first one may land in spam.':'Sign in with your email. We\'ll send you a code, no password needed.';
+}
+function pendingEmail(){try{var p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p&&p.e&&Date.now()-p.t<3600000)return p.e}catch(x){}return ''}
+function sendCode(em,btn,label){
+  var er=$('#auth-err');btn.disabled=true;btn.textContent='Sending…';
+  return sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
+    btn.disabled=false;btn.textContent=label;
+    if(r.error){er.hidden=false;er.textContent=/rate|seconds/i.test(r.error.message)?'Please wait a minute before asking for another code.':r.error.message;return false}
+    return true;
+  });
 }
 function startSession(user){
   if(authUid===user.id)return;
@@ -2617,18 +2633,27 @@ function init(){
     if(session&&session.user)startSession(session.user);
     else if(ev==='SIGNED_OUT')endSession();
   });
-  sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(s&&s.user)startSession(s.user);else{authStep(false);showApp(false)}});
+  sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(s&&s.user)startSession(s.user);else{var pe=pendingEmail();authStep(!!pe,pe);showApp(false)}});
   $('#auth-form').addEventListener('submit',function(e){
     e.preventDefault();
-    var em=$('#auth-email').value.trim(),er=$('#auth-err');
+    var er=$('#auth-err');
+    if(pendEmail){
+      var code=$('#auth-code').value.replace(/\D/g,'');
+      if(code.length<6){er.hidden=false;er.textContent='Enter the code from the email.';return}
+      var vb=$('#auth-verify');vb.disabled=true;vb.textContent='Signing in…';
+      sb.auth.verifyOtp({email:pendEmail,token:code,type:'email'}).then(function(r){
+        vb.disabled=false;vb.textContent='Sign in';
+        if(r.error||!r.data||!r.data.user){er.hidden=false;er.textContent=/expired|invalid/i.test(r.error&&r.error.message||'')?'That code didn\'t work or has expired. Check it or send a new one.':(r.error&&r.error.message||'Could not sign in. Try again.');return}
+        try{localStorage.removeItem(PKEY)}catch(x){}
+        startSession(r.data.user);
+      });
+      return;
+    }
+    var em=$('#auth-email').value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.hidden=false;er.textContent='Enter a valid email address.';return}
-    var go=$('#auth-go');go.disabled=true;go.textContent='Sending…';
-    sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
-      go.disabled=false;go.textContent='Email me a sign-in link';
-      if(r.error){er.hidden=false;er.textContent=/rate|seconds/i.test(r.error.message)?'Please wait a minute before asking for another link.':r.error.message;return}
-      authStep(true,em);
-    });
+    sendCode(em,$('#auth-go'),'Email me a code').then(function(ok){if(ok)authStep(true,em)});
   });
+  $('#auth-resend').addEventListener('click',function(){var em=pendEmail;if(!em)return;sendCode(em,this,'Send a new code').then(function(ok){if(ok){authStep(true,em);toast('New code sent.')}})});
   $('#auth-back').addEventListener('click',function(){authStep(false);$('#auth-email').value=''});
   $('#share-form').addEventListener('submit',function(e){
     e.preventDefault();var em=$('#sh-email').value.trim().toLowerCase();
