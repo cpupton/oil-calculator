@@ -569,6 +569,12 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
   dialog.sheet .dlg-body>.hint:last-child{padding-bottom:16px}
 }
 @media (max-width:640px) and (prefers-reduced-motion:reduce){dialog.sheet{animation:none}}
+/* keyboard open in Safari: Safari shows a strip of the page under its address bar that nothing can cover,
+   so blank the page out in the sheet's color and the strip blends into the sheet */
+html.kb-open,html.kb-open body{background:var(--card)}
+html.kb-open #app,html.kb-open #auth{visibility:hidden}
+html.kb-open dialog.sheet::backdrop{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.kb-open dialog.sheet{box-shadow:none}
 /* crop photo: its own full-screen page with a back arrow, on every screen size */
 dialog.croppage{position:fixed;inset:0;width:auto;max-width:none;height:auto;max-height:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;overscroll-behavior:none}
 html.crop-lock,html.crop-lock body{overflow:hidden;overscroll-behavior:none}
@@ -1196,20 +1202,22 @@ document.querySelectorAll('dialog.sheet').forEach(function(d){
    on top of the keyboard (the visible area) instead of the bottom of the screen behind it */
 function sheetFit(){
   var vv=window.visualViewport;if(!vv)return;
+  var kbOpen=false;
   document.querySelectorAll('dialog.sheet').forEach(function(d){
     if(!d.open||!sheetMQ.matches){d.style.top=d.style.bottom=d.style.margin=d.style.maxHeight='';return}
     /* place the sheet by the visible area only: its bottom edge sits on the bottom of what you can see (the keyboard, when it's open) */
     d.style.margin='0';d.style.bottom='auto';
-    var full=vv.height>=document.documentElement.clientHeight-60;
+    var full=vv.height>=document.documentElement.clientHeight-60;if(!full)kbOpen=true;
     d.style.maxHeight=Math.round(vv.height-(full?40:8))+'px';
     d.style.top=Math.round(vv.offsetTop+vv.height-d.offsetHeight)+'px';
     var a=document.activeElement;
     if(!full&&a&&d.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){var r=a.getBoundingClientRect(),dr=d.getBoundingClientRect(),foot=d.querySelector('.dlg-acts'),fh=foot?foot.offsetHeight:0;if(r.bottom>dr.bottom-fh-8)d.scrollTop+=r.bottom-(dr.bottom-fh-8);else if(r.top<dr.top+80)d.scrollTop-=dr.top+80-r.top}
   });
+  document.documentElement.classList.toggle('kb-open',kbOpen);
 }
 if(window.visualViewport){visualViewport.addEventListener('resize',sheetFit);visualViewport.addEventListener('scroll',sheetFit)}
 document.addEventListener('focusin',function(){setTimeout(sheetFit,60)});
-document.querySelectorAll('dialog.sheet').forEach(function(d){d.addEventListener('close',function(){d.style.top=d.style.bottom=d.style.margin=d.style.maxHeight=''})});
+document.querySelectorAll('dialog.sheet').forEach(function(d){d.addEventListener('close',function(){d.style.top=d.style.bottom=d.style.margin=d.style.maxHeight='';sheetFit()})});
 window.addEventListener('resize',sheetFit);
 if(window.ResizeObserver){var sheetRO=new ResizeObserver(function(){sheetFit()});document.querySelectorAll('dialog.sheet').forEach(function(d){[].forEach.call(d.children,function(c){sheetRO.observe(c)})})}
 function closeDlg(sel){var d=$(sel);if(d.close){if(d.open)d.close()}else d.removeAttribute('open')}
