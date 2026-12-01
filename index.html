@@ -557,6 +557,28 @@ dialog{width:min(620px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding
 .crop-zoom svg{flex:none}
 #cr-zoom{flex:1;height:44px;padding:0;background:none;border:0;accent-color:var(--ink)}
 dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
+/* mobile: data-entry dialogs become bottom sheets with pinned buttons */
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@media (max-width:640px){
+  dialog.sheet{width:100%;max-width:100%;margin:auto 0 0;max-height:calc(100dvh - 40px);border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.35);animation:sheetUp .3s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+  dialog.sheet .dlg-head{padding-top:26px}
+  dialog.sheet .dlg-head::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--rule)}
+  dialog.sheet .dlg-head h3{font-size:26px}
+  dialog.sheet .dlg-body{padding-bottom:0}
+  dialog.sheet .dlg-acts{position:sticky;bottom:0;z-index:2;margin:20px -28px 0;padding:12px 28px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+  dialog.sheet .dlg-body>.hint:last-child{padding-bottom:16px}
+  dialog.sheet.full{height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  dialog.sheet.full[open]{display:flex;flex-direction:column}
+  dialog.sheet.full .dlg-head{padding-top:calc(26px + env(safe-area-inset-top,0px))}
+  dialog.sheet.full .dlg-head::before{top:calc(9px + env(safe-area-inset-top,0px))}
+  #dlg-crop .dlg-body{flex:1;display:flex;flex-direction:column;gap:16px;padding:0}
+  #dlg-crop .crop-stage{margin:auto 0;border-radius:0}
+  #dlg-crop .crop-grid{border-radius:0}
+  #dlg-crop .hint,#dlg-crop .crop-ctl{padding:0 20px}
+  #dlg-crop .hint{margin:0!important}
+  #dlg-crop .dlg-acts{margin:0;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){dialog.sheet{animation:none}}
 .dlg-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 20px 12px 28px;background:var(--card)}
 .dlg-head h3{font:800 30px/1.1 var(--f-body);letter-spacing:-.025em}
 .dlg-head .xbtn{width:48px;height:48px;border-radius:50%;background:var(--seg);color:var(--ink)}
@@ -698,7 +720,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
 <datalist id="dl-prod"></datalist>
 <datalist id="dl-fbrand"></datalist>
 
-<dialog id="dlg-log" aria-labelledby="lg-title" tabindex="-1">
+<dialog id="dlg-log" class="sheet" aria-labelledby="lg-title" tabindex="-1">
   <div class="dlg-head"><div><p class="kicker" id="lg-kick"></p><h3 id="lg-title">Oil change</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="log" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
     <p class="dlg-sub" id="lg-sub" hidden>For a change you already did. Your stock isn't touched.</p>
@@ -734,7 +756,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   </div>
 </dialog>
 
-<dialog id="dlg-notes" aria-labelledby="nt-title" tabindex="-1">
+<dialog id="dlg-notes" class="sheet" aria-labelledby="nt-title" tabindex="-1">
   <div class="dlg-head"><div><p class="kicker" id="nt-kick"></p><h3 id="nt-title">Notes</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="notes" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
     <form id="notes-form" class="stack" novalidate>
@@ -744,7 +766,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   </div>
 </dialog>
 
-<dialog id="dlg-crop" aria-labelledby="cr-title" tabindex="-1">
+<dialog id="dlg-crop" class="sheet full" aria-labelledby="cr-title" tabindex="-1">
   <div class="dlg-head"><div><p class="kicker" id="cr-kick"></p><h3 id="cr-title">Crop photo</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="crop" aria-label="Close">&times;</button></div>
   <div class="dlg-body stack">
     <div class="crop-stage" id="cr-stage"><canvas id="cr-cv" aria-label="Photo preview" role="img"></canvas><div class="crop-grid" aria-hidden="true"></div></div>
@@ -757,7 +779,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   </div>
 </dialog>
 
-<dialog id="dlg-share" aria-labelledby="sh-title" tabindex="-1">
+<dialog id="dlg-share" class="sheet" aria-labelledby="sh-title" tabindex="-1">
   <div class="dlg-head"><h3 id="sh-title">Share garage</h3><button type="button" class="xbtn" data-act="dlg-close" data-id="share" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
     <form id="share-form" class="stack" novalidate>
@@ -787,7 +809,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   </div>
 </dialog>
 
-<dialog id="dlg-mi" aria-labelledby="mi-title" tabindex="-1">
+<dialog id="dlg-mi" class="sheet" aria-labelledby="mi-title" tabindex="-1">
   <div class="dlg-head"><div><p class="kicker" id="mi-kick"></p><h3 id="mi-title">Current mileage</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="mi" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
   <form id="mi-form" class="stack" novalidate>
@@ -798,7 +820,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   </div>
 </dialog>
 
-<dialog id="dlg-veh" aria-labelledby="dv-title" tabindex="-1">
+<dialog id="dlg-veh" class="sheet" aria-labelledby="dv-title" tabindex="-1">
   <div class="dlg-head"><h3 id="dv-title">Add a vehicle</h3><button type="button" class="xbtn" data-act="dlg-close" data-id="veh" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
   <form id="veh-form" novalidate>
@@ -808,6 +830,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
         <label class="f" for="nv-detail">Engine or trim<input type="text" id="nv-detail" placeholder="250 inline-6"></label>
       </div>
       <label class="f" for="nv-nick">Nickname<input type="text" id="nv-nick" maxlength="30" autocomplete="off"></label>
+      <p class="hint">Once the vehicle has been added to the garage you can add a photo.</p>
       <div id="nv-weight"></div>
       <label class="f" for="nv-int">Oil change interval (mi)<input type="number" id="nv-int" inputmode="numeric" min="500" step="500" placeholder="5000" value="5000"></label><p class="hint" style="margin:-12px 0 0">You get a reminder 500 mi before this when you update mileage.</p>
       <div class="row2">
@@ -818,11 +841,10 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
       <div class="dlg-acts"><button type="submit" class="btn primary">Add vehicle</button><button type="button" class="btn" data-act="dlg-close" data-id="veh">Cancel</button></div>
     </div>
   </form>
-    <p class="hint">You can add a photo from the vehicle's ⋯ menu once it's saved.</p>
   </div>
 </dialog>
 
-<dialog id="dlg-load" aria-labelledby="dl-title">
+<dialog id="dlg-load" class="sheet" aria-labelledby="dl-title">
   <div class="dlg-head"><h3 id="dl-title">Add oil or filters</h3><button type="button" class="xbtn" data-act="dlg-close" data-id="load" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
     <div class="tabs" role="group" aria-label="What to add">
@@ -881,7 +903,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   </div>
 </dialog>
 
-<dialog id="dlg-edit" aria-labelledby="de-title">
+<dialog id="dlg-edit" class="sheet" aria-labelledby="de-title">
   <div class="dlg-head"><h3 id="de-title">Edit</h3><button type="button" class="xbtn" data-act="dlg-close" data-id="edit" aria-label="Close">&times;</button></div>
   <div class="dlg-body" id="edit-body"></div>
 </dialog>
@@ -1124,8 +1146,38 @@ function pourPlans(o,Q){
 function planTitle(p){return p.title||(p.newOpen?'Opens a new '+cName(p.newOpen.sizeQt):'Nothing new opened')}
 
 /* ---------- dialogs ---------- */
-function showDlg(sel){var d=$(sel);if(!d.open&&!document.querySelector('dialog[open]'))d._sy=window.scrollY;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','')}
+function showDlg(sel){var d=$(sel);if(!d.open&&!document.querySelector('dialog[open]'))d._sy=window.scrollY;var was=d.open;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');if(!was)sheetMark(d)}
 document.querySelectorAll('dialog').forEach(function(d){d.addEventListener('close',function(){var y=d._sy;d._sy=null;if(y!=null&&!document.querySelector('dialog[open]'))holdScroll(y)})});
+/* bottom sheets: swipe down to close; asks first if anything was changed */
+var sheetMQ=window.matchMedia?matchMedia('(max-width:640px)'):{matches:false};
+function sheetSnap(d){var o=[];d.querySelectorAll('input,select,textarea').forEach(function(e){if(e.closest('.sh-list'))return;o.push(e.type==='checkbox'||e.type==='radio'?e.checked:e.value)});d.querySelectorAll('[contenteditable="true"],output,[aria-pressed]').forEach(function(e){o.push(e.hasAttribute('aria-pressed')?e.getAttribute('aria-pressed'):e.innerHTML)});return JSON.stringify(o)}
+function sheetMark(d){if(d&&d.classList.contains('sheet'))requestAnimationFrame(function(){requestAnimationFrame(function(){d._snap=sheetSnap(d)})})}
+function sheetReset(d){d.style.transition='';d.style.transform=''}
+document.querySelectorAll('dialog.sheet').forEach(function(d){
+  var y0=0,x0=0,t0=0,dy=0,track=false,drag=false;
+  d.addEventListener('close',function(){sheetReset(d)});
+  d.addEventListener('touchstart',function(e){
+    track=false;drag=false;dy=0;if(!sheetMQ.matches||e.touches.length!==1)return;
+    var t=e.target,inHead=!!t.closest('.dlg-head');
+    if(t.closest('.xbtn'))return;
+    if(!inHead&&(d.classList.contains('full')||d.scrollTop>0||t.closest('input,select,textarea,[contenteditable="true"],.crop-stage')))return;
+    track=true;y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();
+  },{passive:true});
+  d.addEventListener('touchmove',function(e){
+    if(!track)return;var y=e.touches[0].clientY-y0,x=e.touches[0].clientX-x0;
+    if(!drag){if(y>8&&Math.abs(x)<y)drag=true;else if(y<-4||Math.abs(x)>12){track=false;return}else return}
+    e.preventDefault();dy=Math.max(0,y);d.style.transition='none';d.style.transform='translateY('+dy+'px)';
+  },{passive:false});
+  d.addEventListener('touchend',function(){
+    if(!drag){track=false;return}track=drag=false;
+    var fast=dy>60&&dy/Math.max(1,Date.now()-t0)>0.6;
+    d.style.transition='transform .2s ease';
+    if(dy<110&&!fast){d.style.transform='';return}
+    if(d._snap!=null&&sheetSnap(d)!==d._snap){d.style.transform='';askDelete('Discard changes?','You changed something here. Close without saving?','Discard',function(){closeDlg('#'+d.id)});return}
+    d.style.transform='translateY(100%)';setTimeout(function(){closeDlg('#'+d.id)},180);
+  });
+  d.addEventListener('touchcancel',function(){if(drag){d.style.transition='transform .2s ease';d.style.transform=''}track=drag=false});
+});
 function closeDlg(sel){var d=$(sel);if(d.close){if(d.open)d.close()}else d.removeAttribute('open')}
 function renderTabs(){
   ['upload','oil','filter'].forEach(function(t){$('#tab-'+t).hidden=loadTab!==t});
