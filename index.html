@@ -332,7 +332,7 @@ input:focus,select:focus{border-color:var(--accent);outline:none}
 .sh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .sh-row:first-child{border-top:1px solid var(--line)}
 .sh-row small{color:var(--muted)}
-.vdel{justify-self:center;justify-content:center;margin-top:-4px}
+.vdel{justify-self:center;align-self:center;justify-content:center;margin:8px auto 0;text-align:center}@media (min-width:641px){#dlg-edit .vdel{order:2}}
 #dlg-photo .dlg-acts{align-items:center;gap:10px 10px}
 #dlg-photo .dlg-acts .link{flex-basis:100%;justify-content:center;text-align:center;margin-top:2px}
 .vc-main .vthumb.has{cursor:zoom-in}
@@ -1371,8 +1371,8 @@ function openEdit(kind,id){
       +'<div class="row2"><label class="f" for="e-vcap"><span class="lt">Oil fill with filter (qt)<span class="req" aria-hidden="true">*</span></span><input type="number" id="e-vcap" required inputmode="decimal" step="0.25" min="0.25" value="'+vv.capacityQt+'"></label></div>'
       +'<div class="f"><span class="lt" id="e-vnotes-l">Notes</span>'+rteHTML('e-vnotes',vv.notes||'','e-vnotes-l')+'</div>'
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
-      +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div>'
-      +'<button type="button" class="link danger vdel" data-act="del-veh" data-id="'+esc(id)+'">Delete vehicle</button></form>';
+      +'<button type="button" class="link danger vdel" data-act="del-veh" data-id="'+esc(id)+'">Delete vehicle</button>'
+      +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
   }else{
     var f=findFilter(id);if(!f)return;
     editing={kind:'filter',id:id};
