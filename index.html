@@ -291,7 +291,7 @@ textarea::placeholder{color:#A8A8A3}
 .h-main{flex:1;min-width:0;display:grid;gap:3px}
 .h-t{font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .h-t b{color:var(--ink);font-weight:700}
-.h-d{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.h-d{font-size:14px;color:var(--muted);overflow-wrap:anywhere}#f-notes,#e-lnotes{min-height:96px}.h-n{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
 .hrow.tpo{background:transparent;border:1.5px dashed var(--line)}
 .hrow.tpo .h-t b{color:var(--muted);font-weight:600}
 .hlist>.link{justify-self:start}
@@ -757,6 +757,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
         </div>
         <label class="rad1" for="f-none"><input type="checkbox" id="f-none">No filter (Log a top-off instead)</label>
       </fieldset>
+      <label class="f" for="f-notes">Notes<textarea id="f-notes" rows="3" maxlength="1000" placeholder="Anything worth remembering about this one"></textarea></label>
       <div id="f-preview" class="preview" aria-live="polite"></div>
       <div class="dlg-acts"><button type="submit" id="f-submit" class="btn primary">Log it</button><button type="button" class="btn" data-act="dlg-close" data-id="log">Cancel</button></div>
     </form>
@@ -1342,7 +1343,7 @@ function openEdit(kind,id){
     }
     if(e.filter&&e.filter.ext)h+='<fieldset><legend>New oil filter</legend><div class="row2"><label class="f" for="e-lfb">Brand<input type="text" id="e-lfb" placeholder="Brand" autocomplete="off" value="'+esc(e.filter.brand!=null?e.filter.brand:(e.filter.name||''))+'"></label><label class="f" for="e-lfp">Part number<input type="text" id="e-lfp" placeholder="A12345" autocomplete="off" value="'+esc(e.filter.partNo||'')+'"></label></div></fieldset>';
     if(!e.added)h+='<p class="hint" style="margin:0">To change the oil or amount, delete this entry and log it again. Deleting puts the oil back in stock.</p>';
-    h+=''
+    h+='<label class="f" for="e-lnotes">Notes<textarea id="e-lnotes" rows="3" maxlength="1000" placeholder="Anything worth remembering about this one">'+esc(e.notes||'')+'</textarea></label>'
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
       +'<button type="button" class="link danger vdel" data-act="rm-log" data-id="'+esc(e.id)+'">'+(e.kind==='topoff'?'Delete top-off':'Delete oil change')+'</button>'
       +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
@@ -1510,9 +1511,10 @@ function applyLogMode(reset){
   var cm=curMiles(v);$('#f-odo').placeholder=cm?'Last known '+fmtMi(cm.mi):'Mileage';
   reconcileLines();renderLines();renderFilterSelect();updateFormPreview();
 }
+function logNotesVal(){var t=($('#f-notes').value||'').trim().slice(0,1000);return t||undefined}
 function setLog(on,mode,past){
   if(on){
-    logOpen=true;logMode=mode||'full';logPast=!!past;fillDatalists();$('#f-odo').value='';var fd=$('#f-date');fd.value=isoDay(new Date());fd.max=fd.value;applyLogMode(true);showDlg('#dlg-log');
+    logOpen=true;logMode=mode||'full';logPast=!!past;fillDatalists();$('#f-odo').value='';$('#f-notes').value='';var fd=$('#f-date');fd.value=isoDay(new Date());fd.max=fd.value;applyLogMode(true);showDlg('#dlg-log');
     /* no field starts selected: focus the dialog itself so Tab still starts at the top */
     var dl=$('#dlg-log');dl.scrollTop=0;dl.focus();
   }else closeDlg('#dlg-log');
@@ -1796,7 +1798,7 @@ function renderHistory(){
     var open=menuId===e.id,top=e.kind==='topoff',since='';
     if(!top&&e.odo>0){var i=fullsAsc.indexOf(e);if(i>0)since=' · +'+fmtMi(e.odo-fullsAsc[i-1].odo)}
     return '<article class="hrow'+(top?' tpo':'')+(open?' open':'')+'"><div class="h-main"><p class="h-t"><b>'+(top?'Top-off · ':'')+esc(fmtDate(e.date))+'</b></p>'+(e.odo?'<p class="h-d">'+fmtMi(e.odo)+esc(since)+'</p>':'')
-      +'<p class="h-d">'+esc(logLine(e))+'</p></div>'+dotsBtn(e.id,'this entry',open)+(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="edit" data-kind="log" data-id="'+esc(e.id)+'">Edit</button><button type="button" role="menuitem" class="del" data-act="rm-log" data-id="'+esc(e.id)+'">Delete</button></div>':'')+'</article>';
+      +'<p class="h-d">'+esc(logLine(e))+'</p>'+(e.notes?'<p class="h-n">'+esc(String(e.notes).split(/\n/)[0])+'</p>':'')+'</div>'+dotsBtn(e.id,'this entry',open)+(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="edit" data-kind="log" data-id="'+esc(e.id)+'">Edit</button><button type="button" role="menuitem" class="del" data-act="rm-log" data-id="'+esc(e.id)+'">Delete</button></div>':'')+'</article>';
   }).join('')+(rest>0?'<button type="button" class="link" data-act="hist-more">Show '+Math.min(5,rest)+' more</button>':(L.length>3?'<button type="button" class="link" data-act="hist-less">Show fewer</button>':''));
 }
 function renderStock(){
@@ -1885,8 +1887,8 @@ function renderNotes(){
   ns.hidden=!list.length;if(!list.length){$('#notes-body').innerHTML='';return}
   $('#notes-body').innerHTML=list.map(function(x){
     var mid='n_'+x.id,open=menuId===mid,body=noteHTML(x.notes),d=vdetail(x);
-    return '<section class="ngrp'+(open?' open':'')+'"><div class="grp-h ngrp-h"><h3>'+esc(vtitle(x))+'</h3>'+(d?'<span>'+esc(d)+'</span>':'')+dotsBtn(mid,'notes for '+x.name,open)
-      +(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="notes-edit" data-id="'+esc(x.id)+'">'+(body?'Edit':'Add notes')+'</button>'+(body?'<button type="button" role="menuitem" class="del" data-act="notes-del" data-id="'+esc(x.id)+'">Delete</button>':'')+'</div>':'')+'</div>'
+    return '<section class="ngrp'+(open?' open':'')+'"><div class="grp-h ngrp-h"><h3>'+esc(vtitle(x))+'</h3>'+(d?'<span>'+esc(d)+'</span>':'')+(body?dotsBtn(mid,'notes for '+x.name,open)
+      +(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="notes-edit" data-id="'+esc(x.id)+'">Edit</button><button type="button" role="menuitem" class="del" data-act="notes-del" data-id="'+esc(x.id)+'">Delete</button></div>':''):'')+'</div>'
       +(body?'<div class="notes-body'+(v?'':' clamp')+'">'+body+'</div>'+(v?'':'<button type="button" class="link nmore" data-act="nview" data-id="'+esc(x.id)+'" aria-expanded="'+!!notesOpen[x.id]+'" hidden>'+(notesOpen[x.id]?'Hide full notes':'Show full notes')+'</button>'):'<p class="none">No notes yet.</p>')+'</section>';
   }).join('');
   notesClamp();
@@ -1900,6 +1902,7 @@ function notesClamp(anim){document.querySelectorAll('#notes-body .notes-body.cla
 })}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){notesClamp()});
 window.addEventListener('resize',function(){notesClamp()});
+function notesHas(v){return !!String(v&&v.notes||'').replace(/<[^>]*>/g,'').trim()}
 function openNotes(id){
   var v=vehicle(id);if(!v)return;notesVeh=id;
   $('#nt-kick').textContent=vkick(v);$('#nt-wrap').innerHTML=rteHTML('nt-ed',v.notes||'');var nd0=$('#nt-del');nd0.dataset.id=id;nd0.hidden=!String(v.notes||'').replace(/<[^>]*>/g,'').trim();
@@ -2416,6 +2419,7 @@ document.addEventListener('submit',function(e){
     if(!/^\d{4}-\d\d-\d\d$/.test(d)){fail('Pick the date of the change.');return}
     if(d>isoDay(new Date())){fail('The date can\'t be in the future.');return}
     e.date=d;
+    var en=$('#e-lnotes');if(en){var ent=en.value.trim().slice(0,1000);if(ent)e.notes=ent;else delete e.notes}
     var oe=$('#e-lodo');if(oe){var n=parseFloat(oe.value.replace(/[^\d.]/g,''));e.odo=n>0?Math.round(n):null}
     arr(e.oils).forEach(function(x,i){
       if(!x.ext)return;
@@ -2497,7 +2501,7 @@ form.addEventListener('submit',function(e){
     var pd=$('#f-date').value,ptd=isoDay(new Date());if(!/^\d{4}-\d\d-\d\d$/.test(pd)||pd>ptd)pd=ptd;
     var ptop=logMode==='topoff',po=parseFloat($('#f-odo').value.replace(/[^\d.]/g,''));
     if(!Array.isArray(pv.log))pv.log=[];
-    var pe={id:uid(),t:0,past:true,kind:ptop?'topoff':'full',date:pd,odo:po>0?Math.round(po):null,total:v.total,
+    var pe={id:uid(),t:0,past:true,kind:ptop?'topoff':'full',date:pd,odo:po>0?Math.round(po):null,total:v.total,notes:logNotesVal(),
       oils:v.rows.map(function(r){return r.ext?{label:(r.name||'Oil')+' (not from stash)',qt:r.qt,ext:true,name:r.name||'',brand:r.brand||'',product:r.product||'',grade:r.grade||''}:{oilId:r.id,label:r.label,qt:r.qt}}),
       filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||'',brand:v.filter.brand||'',partNo:v.filter.partNo||''}:{filterId:formFilter,label:v.filter.label}):null};
     pv.log.push(pe);recomputeLast(pv);state.last=null;
@@ -2517,7 +2521,7 @@ form.addEventListener('submit',function(e){
     var ldt=$('#f-date').value,ltd=isoDay(new Date());if(!/^\d{4}-\d\d-\d\d$/.test(ldt)||ldt>ltd)ldt=ltd;
     logId=uid();
     if(!Array.isArray(vv.log))vv.log=[];
-    vv.log.push({id:logId,t:Date.now(),kind:logMode==='topoff'?'topoff':'full',date:ldt,odo:odo>0?Math.round(odo):null,total:v.total,
+    vv.log.push({id:logId,t:Date.now(),kind:logMode==='topoff'?'topoff':'full',date:ldt,odo:odo>0?Math.round(odo):null,total:v.total,notes:logNotesVal(),
       oils:v.rows.map(function(r){return r.ext?{label:(r.name||'Oil')+' (not from stash)',qt:r.qt,ext:true,name:r.name||'',brand:r.brand||'',product:r.product||'',grade:r.grade||''}:{oilId:r.id,label:r.label,qt:r.qt}}),
       filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||'',brand:v.filter.brand||'',partNo:v.filter.partNo||''}:{filterId:formFilter,label:v.filter.label}):null});
   }
