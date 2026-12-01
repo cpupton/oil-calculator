@@ -332,7 +332,7 @@ input:focus,select:focus{border-color:var(--accent);outline:none}
 .sh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .sh-row:first-child{border-top:1px solid var(--line)}
 .sh-row small{color:var(--muted)}
-.vdel{justify-self:center;align-self:center;justify-content:center;margin:8px auto 0;text-align:center}@media (min-width:641px){#dlg-edit .vdel{order:2}}
+.vdel{justify-self:center;align-self:center;justify-content:center;margin:8px auto 0;text-align:center}@media (min-width:641px){#dlg-edit .vdel,#dlg-notes .vdel{order:2}}.vdel[hidden]{display:none}
 #dlg-photo .dlg-acts{align-items:center;gap:10px 10px}
 #dlg-photo .dlg-acts .link{flex-basis:100%;justify-content:center;text-align:center;margin-top:2px}
 .vc-main .vthumb.has{cursor:zoom-in}
@@ -768,6 +768,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   <div class="dlg-body">
     <form id="notes-form" class="stack" novalidate>
       <div id="nt-wrap"></div>
+      <button type="button" class="link danger vdel" data-act="notes-del" id="nt-del" hidden>Delete notes</button>
       <div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="notes">Cancel</button></div>
     </form>
   </div>
@@ -1343,6 +1344,7 @@ function openEdit(kind,id){
     if(!e.added)h+='<p class="hint" style="margin:0">To change the oil or amount, delete this entry and log it again. Deleting puts the oil back in stock.</p>';
     h+=''
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
+      +'<button type="button" class="link danger vdel" data-act="rm-log" data-id="'+esc(e.id)+'">'+(e.kind==='topoff'?'Delete top-off':'Delete oil change')+'</button>'
       +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
     $('#edit-body').innerHTML=h;fillDatalists();syncCombos();showDlg('#dlg-edit');var de=$('#dlg-edit');de.scrollTop=0;de.focus();return;
   }
@@ -1356,6 +1358,7 @@ function openEdit(kind,id){
       +gradeFields('e')
       +'<fieldset><legend>Bottles</legend><div id="e-bottles"></div></fieldset>'
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
+      +'<button type="button" class="link danger vdel" data-act="rm-oil" data-id="'+esc(o.id)+'">Delete oil</button>'
       +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
   }else if(kind==='veh'){
     var vv=vehicle(id);if(!vv)return;
@@ -1381,6 +1384,7 @@ function openEdit(kind,id){
       +'<label class="f" for="e-veh">Vehicle<select id="e-veh">'+vehOptions(vidOf(f),'Any vehicle')+'</select></label>'
       +'<div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">On hand</span><div class="stepper"><button type="button" data-act="cnt" data-t="e-have" data-d="-1" data-min="0" aria-label="Fewer filters"'+(filterLeft(f)<=0?' disabled':'')+'>&minus;</button><output id="e-have" aria-live="polite">'+filterLeft(f)+'</output><button type="button" data-act="cnt" data-t="e-have" data-d="1" data-min="0" aria-label="More filters">+</button></div></div>'
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
+      +'<button type="button" class="link danger vdel" data-act="rm-filter" data-id="'+esc(f.id)+'">Delete filter</button>'
       +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
   }
   fillDatalists();
@@ -1898,7 +1902,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){not
 window.addEventListener('resize',function(){notesClamp()});
 function openNotes(id){
   var v=vehicle(id);if(!v)return;notesVeh=id;
-  $('#nt-kick').textContent=vkick(v);$('#nt-wrap').innerHTML=rteHTML('nt-ed',v.notes||'');
+  $('#nt-kick').textContent=vkick(v);$('#nt-wrap').innerHTML=rteHTML('nt-ed',v.notes||'');var nd0=$('#nt-del');nd0.dataset.id=id;nd0.hidden=!String(v.notes||'').replace(/<[^>]*>/g,'').trim();
   showDlg('#dlg-notes');var d=$('#dlg-notes');d.scrollTop=0;d.focus();
 }
 
@@ -2304,7 +2308,7 @@ document.addEventListener('click',function(e){
     if(!notesOpen[id]){var ng=b.closest('.ngrp');if(ng&&ng.getBoundingClientRect().top<0)ng.scrollIntoView({block:'start'})}
   }
   else if(act==='notes-edit'){menuId=null;renderStock();openNotes(id)}
-  else if(act==='notes-del'){var nd=vehicle(id);menuId=null;renderStock();if(!nd)return;askDelete('Delete notes','Delete the notes for '+nd.name+'?','Delete',function(){nd.notes='';save();toast('Notes deleted.')})}
+  else if(act==='notes-del'){var nd=vehicle(id);menuId=null;renderStock();if(!nd)return;askDelete('Delete notes','Delete the notes for '+nd.name+'?','Delete',function(){nd.notes='';closeDlg('#dlg-notes');save();toast('Notes deleted.')})}
   else if(act==='crop-rot'&&crop){var t=crop.ox;crop.ox=-crop.oy;crop.oy=t;crop.rot=(crop.rot+90)%360;cropDraw()}
   else if(act==='crop-use')cropUse();
   else if(act==='photo-crop'){menuId=null;renderStock();renderHero();openCropExisting(id)}
@@ -2318,6 +2322,7 @@ document.addEventListener('click',function(e){
     if(!e.past&&e.filter&&e.filter.filterId&&findFilter(e.filter.filterId))back.push('1 '+filterName(findFilter(e.filter.filterId)));
     var exact=state.last&&state.last.logId===e.id;
     askDelete('Delete entry',(e.kind==='topoff'?'Delete the top-off on ':'Delete the oil change on ')+fmtDate(e.date)+'?'+(back.length?' This puts '+back.join(' and ')+' back in your stock.':''),'Delete',function(){
+      closeDlg('#dlg-edit');
       if(exact){undoLast();save();toast('Entry deleted.'+(back.length?' Stock put back.':''));return}
       if(!e.past)arr(e.oils).forEach(function(x){var o=x.oilId?findOil(x.oilId):null;if(o)returnOil(o,x.qt)});
       if(!e.past&&e.filter&&e.filter.filterId){var ff=findFilter(e.filter.filterId);if(ff)ff.used=Math.max(0,(ff.used||0)-1)}
@@ -2347,13 +2352,13 @@ document.addEventListener('click',function(e){
     var oo=findOil(id);menuId=null;renderStock();if(!oo)return;
     askDelete('Delete oil','Delete '+oilLabel(oo)+' ('+q(oilTotal(oo))+' qt) from your stock?','Delete oil',function(){
       state.oils=state.oils.filter(function(o){return o.id!==id});
-      state.last=null;save();toast('Oil removed from stock.');
+      closeDlg('#dlg-edit');state.last=null;save();toast('Oil removed from stock.');
     });
   }else if(act==='rm-filter'){
     var fi=findFilter(id);menuId=null;renderStock();if(!fi)return;
     askDelete('Delete filter','Delete '+filterName(fi)+' ('+q(filterLeft(fi))+' on hand) from your stock?','Delete filter',function(){
       state.filters=state.filters.filter(function(f){return f.id!==id});
-      state.last=null;save();toast('Filter removed from stock.');
+      closeDlg('#dlg-edit');state.last=null;save();toast('Filter removed from stock.');
     });
   }else if(act==='mi-open'){
     var mv=vehicle(scope);if(!mv)return;miVeh=mv.id;miConfirm=false;
