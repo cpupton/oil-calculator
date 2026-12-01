@@ -567,18 +567,24 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
   dialog.sheet .dlg-body{padding-bottom:0}
   dialog.sheet .dlg-acts{position:sticky;bottom:0;z-index:2;margin:20px -28px 0;padding:12px 28px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
   dialog.sheet .dlg-body>.hint:last-child{padding-bottom:16px}
-  dialog.sheet.full{height:100dvh;max-height:100dvh;margin:0;border-radius:0}
-  dialog.sheet.full[open]{display:flex;flex-direction:column}
-  dialog.sheet.full .dlg-head{padding-top:calc(26px + env(safe-area-inset-top,0px))}
-  dialog.sheet.full .dlg-head::before{top:calc(9px + env(safe-area-inset-top,0px))}
-  #dlg-crop .dlg-body{flex:1;display:flex;flex-direction:column;gap:16px;padding:0}
-  #dlg-crop .crop-stage{margin:auto 0;border-radius:0}
-  #dlg-crop .crop-grid{border-radius:0}
-  #dlg-crop .hint,#dlg-crop .crop-ctl{padding:0 20px}
-  #dlg-crop .hint{margin:0!important}
-  #dlg-crop .dlg-acts{margin:0;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:640px) and (prefers-reduced-motion:reduce){dialog.sheet{animation:none}}
+/* crop photo: its own full-screen page with a back arrow, on every screen size */
+dialog.croppage{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none;overflow:hidden}
+dialog.croppage[open]{display:flex;flex-direction:column}
+dialog.croppage::backdrop{background:var(--card)}
+#dlg-crop .dlg-head{justify-content:flex-start;gap:14px;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 12px 12px}
+#dlg-crop .dlg-head h3{font-size:24px}
+#dlg-crop .dlg-head .kicker{margin:0 0 2px}
+#dlg-crop .backbtn{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;background:none;border:0;border-radius:50%;color:var(--ink);cursor:pointer}
+#dlg-crop .backbtn:hover{background:var(--surface)}
+#dlg-crop .dlg-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;width:100%;max-width:min(760px,calc((100dvh - 260px) * 1.5));margin:0 auto;padding:0 0 calc(14px + env(safe-area-inset-bottom,0px))}
+#dlg-crop .crop-stage{margin:auto 0;border-radius:0}
+#dlg-crop .crop-grid{border-radius:0}
+#dlg-crop .hint,#dlg-crop .crop-ctl,#dlg-crop .dlg-acts{padding:0 20px}
+#dlg-crop .hint{margin:0!important}
+#dlg-crop .dlg-acts{margin:0}
+@media (min-width:641px){#dlg-crop .crop-stage{border-radius:16px}#dlg-crop .crop-grid{border-radius:16px}}
 .dlg-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 20px 12px 28px;background:var(--card)}
 .dlg-head h3{font:800 30px/1.1 var(--f-body);letter-spacing:-.025em}
 .dlg-head .xbtn{width:48px;height:48px;border-radius:50%;background:var(--seg);color:var(--ink)}
@@ -766,8 +772,8 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   </div>
 </dialog>
 
-<dialog id="dlg-crop" class="sheet full" aria-labelledby="cr-title" tabindex="-1">
-  <div class="dlg-head"><div><p class="kicker" id="cr-kick"></p><h3 id="cr-title">Crop photo</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="crop" aria-label="Close">&times;</button></div>
+<dialog id="dlg-crop" class="croppage" aria-labelledby="cr-title" tabindex="-1">
+  <div class="dlg-head"><button type="button" class="backbtn" data-act="dlg-close" data-id="crop" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><div><p class="kicker" id="cr-kick"></p><h3 id="cr-title">Crop photo</h3></div></div>
   <div class="dlg-body stack">
     <div class="crop-stage" id="cr-stage"><canvas id="cr-cv" aria-label="Photo preview" role="img"></canvas><div class="crop-grid" aria-hidden="true"></div></div>
     <p class="hint" style="margin:-8px 0 0">Drag to position. Pinch or use the slider to zoom.</p>
