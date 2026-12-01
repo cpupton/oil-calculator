@@ -1192,6 +1192,21 @@ document.querySelectorAll('dialog.sheet').forEach(function(d){
   d.addEventListener('touchmove',function(e){if(!e.target.closest('input[type="range"]'))e.preventDefault()},{passive:false});
   d.addEventListener('close',function(){document.documentElement.classList.remove('crop-lock')});
 })();
+/* iPhone keyboard: Safari doesn't shrink the page for the keyboard, so sit the open sheet
+   on top of the keyboard (the visible area) instead of the bottom of the screen behind it */
+function sheetFit(){
+  var vv=window.visualViewport;if(!vv)return;
+  document.querySelectorAll('dialog.sheet').forEach(function(d){
+    if(!d.open||!sheetMQ.matches){d.style.bottom='';d.style.maxHeight='';return}
+    var kb=Math.round(window.innerHeight-vv.height-vv.offsetTop);
+    if(kb>60){d.style.bottom=kb+'px';d.style.maxHeight=Math.round(vv.height-8)+'px'}
+    else{d.style.bottom='';d.style.maxHeight=''}
+    var a=document.activeElement;if(kb>60&&a&&d.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){var r=a.getBoundingClientRect(),dr=d.getBoundingClientRect(),foot=d.querySelector('.dlg-acts'),fh=foot?foot.offsetHeight:0;if(r.bottom>dr.bottom-fh-8)d.scrollTop+=r.bottom-(dr.bottom-fh-8);else if(r.top<dr.top+80)d.scrollTop-=dr.top+80-r.top}
+  });
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',sheetFit);visualViewport.addEventListener('scroll',sheetFit)}
+document.addEventListener('focusin',function(){setTimeout(sheetFit,60)});
+document.querySelectorAll('dialog.sheet').forEach(function(d){d.addEventListener('close',function(){d.style.bottom='';d.style.maxHeight=''})});
 function closeDlg(sel){var d=$(sel);if(d.close){if(d.open)d.close()}else d.removeAttribute('open')}
 function renderTabs(){
   ['upload','oil','filter'].forEach(function(t){$('#tab-'+t).hidden=loadTab!==t});
