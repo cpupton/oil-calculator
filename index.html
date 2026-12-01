@@ -570,7 +570,8 @@ dialog::backdrop{background:rgba(10,10,10,.5);backdrop-filter:blur(3px)}
 }
 @media (max-width:640px) and (prefers-reduced-motion:reduce){dialog.sheet{animation:none}}
 /* crop photo: its own full-screen page with a back arrow, on every screen size */
-dialog.croppage{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none;overflow:hidden}
+dialog.croppage{position:fixed;inset:0;width:auto;max-width:none;height:auto;max-height:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;overscroll-behavior:none}
+html.crop-lock,html.crop-lock body{overflow:hidden;overscroll-behavior:none}
 dialog.croppage[open]{display:flex;flex-direction:column}
 dialog.croppage::backdrop{background:var(--card)}
 #dlg-crop .dlg-head{justify-content:flex-start;gap:14px;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 12px 12px}
@@ -578,7 +579,7 @@ dialog.croppage::backdrop{background:var(--card)}
 #dlg-crop .dlg-head .kicker{margin:0 0 2px}
 #dlg-crop .backbtn{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;background:none;border:0;border-radius:50%;color:var(--ink);cursor:pointer}
 #dlg-crop .backbtn:hover{background:var(--surface)}
-#dlg-crop .dlg-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;width:100%;max-width:min(760px,calc((100dvh - 260px) * 1.5));margin:0 auto;padding:0 0 calc(14px + env(safe-area-inset-bottom,0px))}
+#dlg-crop .dlg-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;width:100%;max-width:min(760px,calc((100svh - 260px) * 1.5));margin:0 auto;padding:0 0 calc(14px + env(safe-area-inset-bottom,0px))}
 #dlg-crop .crop-stage{margin:auto 0;border-radius:0}
 #dlg-crop .crop-grid{border-radius:0}
 #dlg-crop .hint,#dlg-crop .crop-ctl,#dlg-crop .dlg-acts{padding:0 20px}
@@ -1152,7 +1153,7 @@ function pourPlans(o,Q){
 function planTitle(p){return p.title||(p.newOpen?'Opens a new '+cName(p.newOpen.sizeQt):'Nothing new opened')}
 
 /* ---------- dialogs ---------- */
-function showDlg(sel){var d=$(sel);if(!d.open&&!document.querySelector('dialog[open]'))d._sy=window.scrollY;var was=d.open;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');if(!was)sheetMark(d)}
+function showDlg(sel){var d=$(sel);if(d.id==='dlg-crop')document.documentElement.classList.add('crop-lock');if(!d.open&&!document.querySelector('dialog[open]'))d._sy=window.scrollY;var was=d.open;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');if(!was)sheetMark(d)}
 document.querySelectorAll('dialog').forEach(function(d){d.addEventListener('close',function(){var y=d._sy;d._sy=null;if(y!=null&&!document.querySelector('dialog[open]'))holdScroll(y)})});
 /* bottom sheets: swipe down to close; asks first if anything was changed */
 var sheetMQ=window.matchMedia?matchMedia('(max-width:640px)'):{matches:false};
@@ -1184,6 +1185,11 @@ document.querySelectorAll('dialog.sheet').forEach(function(d){
   });
   d.addEventListener('touchcancel',function(){if(drag){d.style.transition='transform .2s ease';d.style.transform=''}track=drag=false});
 });
+/* crop page: hold the page still underneath so swipes don't drag the screen around */
+(function(){var d=document.getElementById('dlg-crop');if(!d)return;
+  d.addEventListener('touchmove',function(e){if(!e.target.closest('input[type="range"]'))e.preventDefault()},{passive:false});
+  d.addEventListener('close',function(){document.documentElement.classList.remove('crop-lock')});
+})();
 function closeDlg(sel){var d=$(sel);if(d.close){if(d.open)d.close()}else d.removeAttribute('open')}
 function renderTabs(){
   ['upload','oil','filter'].forEach(function(t){$('#tab-'+t).hidden=loadTab!==t});
