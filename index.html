@@ -1226,7 +1226,7 @@ function renderAlso(p){
   if(!list.length&&!free.length)box.hidden=true;
 }
 function pickAddOil(id){
-  ao.oilId=id;var o=findOil(id);alsoState.a=o?alsoOf(o):[];
+  ao.oilId=id;ao.touched=false;if(id==='new'&&ao.count<1)ao.count=1;var o=findOil(id);alsoState.a=o?alsoOf(o):[];
   if(o){var big=arr(o.sizes)[0]||o.open;ao.size=big?(SIZES.some(function(s){return s.v===big.sizeQt})?big.sizeQt:'o'):5;if(ao.size==='o'&&big)$('#a-osize').value=big.sizeQt}
   else ao.size=1;
   renderAddOil();renderAlso('a');
@@ -1666,14 +1666,14 @@ function vehTable(){
   });
   return '<div class="vcards">'+h+'</div>';
 }
-function oilRow(o,usual){
-  var tot=oilTotal(o),open=menuId===o.id;
+function oilRow(o,usual,gk){
+  var key=o.id+'@'+(gk||''),tot=oilTotal(o),open=menuId===key;
   var chips=arr(o.sizes).map(function(x){return '<span class="pc">'+q(x.sizeQt)+' qt × '+x.count+'</span>'}).join('');
   if(o.open)chips+='<span class="pc open">Open '+esc(cName(o.open.sizeQt))+' · '+q(o.open.leftQt)+' qt left</span>';
   if(!chips)chips='<span class="pc">Empty</span>';
-  return '<article class="prod prow'+(open?' open':'')+'"><div class="p-main"><p class="p-name">'+esc(oilName(o))+'</p><div class="pchips">'+chips+'</div></div><p class="p-qty'+(tot<=0?' zero':'')+'">'+q(tot)+'<small>qt</small></p>'+dotsBtn(o.id,oilLabel(o),open)+(open?menuHTML('oil',o.id):'')+'</article>';
+  return '<article class="prod prow'+(open?' open':'')+'"><div class="p-main"><p class="p-name">'+esc(oilName(o))+'</p><div class="pchips">'+chips+'</div></div><p class="p-qty'+(tot<=0?' zero':'')+'">'+q(tot)+'<small>qt</small></p>'+dotsBtn(key,oilLabel(o),open)+(open?menuHTML('oil',o.id):'')+'</article>';
 }
-function oilGroupsHTML(oils,c,usualId){
+function oilGroupsHTML(oils,c,usualId,gk){
   var grades={};
   oils.forEach(function(o){var g=o.grade?normGrade(o.grade).toUpperCase():'';(grades[g]=grades[g]||[]).push(o)});
   var keys=Object.keys(grades).map(function(g){return {g:g,tot:r2(grades[g].reduce(function(a,o){return a+oilTotal(o)},0))}});
@@ -1683,7 +1683,7 @@ function oilGroupsHTML(oils,c,usualId){
     var list=grades[k.g].slice().sort(function(a,b){return oilName(a).localeCompare(oilName(b))});
     return '<div class="wsec"><div class="wsec-h"><span class="wchip'+(k.g?'':' none')+'">'+(k.g?esc(k.g):'No weight')+'</span></div>'
       +(k.g?'':'<p class="wnote">Add the weight from the oil\'s ⋯ menu so it sorts with the rest.</p>')
-      +'<div class="plist">'+list.map(function(o){return oilRow(o,o.id===usualId)}).join('')+'</div></div>';
+      +'<div class="plist">'+list.map(function(o){return oilRow(o,o.id===usualId,gk)}).join('')+'</div></div>';
   }).join('');
 }
 function filtersHTML(fl){
@@ -1746,7 +1746,7 @@ function renderStock(){
     var head='<section class="grp"><div class="grp-h"><h3>'+esc(g.title)+'</h3>'+(g.detail?'<span>'+esc(g.detail)+'</span>':'')+'</div>';
     if(!oils.length&&!fl.length)return head+'<p class="none">No oil or filters in stock yet.</p></section>';
     return head
-      +'<div class="ssec"><h4 class="sub">Oil</h4>'+(oils.length?oilGroupsHTML(oils,c):'<p class="none">No oil here yet.</p>')+'</div>'
+      +'<div class="ssec"><h4 class="sub">Oil</h4>'+(oils.length?oilGroupsHTML(oils,c,null,g.id):'<p class="none">No oil here yet.</p>')+'</div>'
       +'<div class="ssec"><h4 class="sub">Oil filters</h4>'+(fl.length?filtersHTML(fl):'<p class="none">No filters here yet.</p>')+'</div></section>';
   }).join('');
   renderHistory();renderNotes();
@@ -2208,7 +2208,7 @@ document.addEventListener('click',function(e){
   else if(act==='edit'){var k=b.dataset.kind;menuId=null;renderStock();renderHero();openEdit(k,id)}
   else if(act==='ao-oil')pickAddOil(id);
   else if(act==='ao-size'){ao.size=id==='o'?'o':+id;renderAddOil();if(ao.size==='o')$('#a-osize').focus()}
-  else if(act==='ao-count'){ao.count=Math.max(1,ao.count+(+b.dataset.d));renderAddOil()}
+  else if(act==='ao-count'){ao.touched=true;ao.count=Math.max(ao.oilId==='new'?1:0,ao.count+(+b.dataset.d));renderAddOil()}
   else if(act==='cnt'){var co=$('#'+b.dataset.t),mn=+b.dataset.min,cn=Math.max(mn,(parseInt(co.textContent,10)||0)+(+b.dataset.d));co.textContent=cn;var mb=b.parentNode.querySelector('[data-d="-1"]');mb.disabled=cn<=mn;if(mb.disabled&&b===mb)b.parentNode.querySelector('[data-d="1"]').focus()}
   else if(act==='eb-step'&&editing){var sz=+b.dataset.size;editing.sizes.forEach(function(x){if(Math.abs(x.sizeQt-sz)<1e-6)x.count=Math.max(0,x.count+(+b.dataset.d))});renderEB();var again=$('[data-act="eb-step"][data-size="'+sz+'"][data-d="'+b.dataset.d+'"]');if(again&&!again.disabled)again.focus()}
   else if(act==='eb-addsize'&&editing){
@@ -2265,7 +2265,7 @@ document.addEventListener('click',function(e){
   }
   else if(act==='del-go'){var fn=delAction;delAction=null;closeDlg('#dlg-del');if(fn)fn()}
   else if(act==='flt-src'){fltSrc=id;fltNone=false;filterPicked=true;renderFilterSelect();updateFormPreview()}
-  else if(act==='also-add'){var ap=b.dataset.p,apr=alsoPrimary(ap),au=[apr].concat(alsoState[ap]),af=state.vehicles.filter(function(v){return au.indexOf(v.id)<0})[0];if(af){alsoState[ap].push(af.id);renderAlso(ap)}}
+  else if(act==='also-add'){var ap=b.dataset.p,apr=alsoPrimary(ap),au=[apr].concat(alsoState[ap]),af=state.vehicles.filter(function(v){return au.indexOf(v.id)<0})[0];if(af){alsoState[ap].push(af.id);renderAlso(ap);if(ap==='a'&&ao.oilId!=='new'&&!ao.touched){ao.count=0;renderAddOil()}}}
   else if(act==='also-rm'){alsoState[b.dataset.p].splice(+b.dataset.i,1);renderAlso(b.dataset.p)}
   else if(act==='garage-pick'){setAppMenu(false);if(id!==gid)switchGarage(id)}
   else if(act==='share-open'){setAppMenu(false);openShare()}
@@ -2544,9 +2544,10 @@ $('#add-form').addEventListener('submit',function(e){
   var sealed=ao.count-(openLeft!=null?1:0);
   if(sealed>0)addCount(o,r2(size),sealed);
   if(openLeft!=null)o.open={sizeQt:r2(size),leftQt:openLeft};
-  state.last=null;$('#a-open').value='';ao.count=1;ao.oilId='new';
+  state.last=null;$('#a-open').value='';var added=Math.max(0,sealed)+(openLeft!=null?1:0);ao.count=1;ao.oilId='new';
   closeDlg('#dlg-load');resetForm();save();
-  toast('Added '+(sealed+(openLeft!=null?1:0))+' × '+cName(size)+' to '+oilLabel(o)+'. '+q(oilTotal(o))+' qt on hand.');
+  if(!added)toast('Saved. '+oilLabel(o)+' is now used by '+[vidOf(o)].concat(alsoOf(o)).map(vname).filter(Boolean).join(', ')+'. Still '+q(oilTotal(o))+' qt on hand.');
+  else toast('Added '+added+' × '+cName(size)+' to '+oilLabel(o)+'. '+q(oilTotal(o))+' qt on hand.');
 });
 $('#flt-form').addEventListener('submit',function(e){
   e.preventDefault();
