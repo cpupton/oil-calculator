@@ -333,6 +333,10 @@ input:focus,select:focus{border-color:var(--accent);outline:none}
 .sh-row:first-child{border-top:1px solid var(--line)}
 .sh-row small{color:var(--muted)}
 .vdel{justify-self:center;align-self:center;justify-content:center;margin:8px auto 0;text-align:center}@media (min-width:641px){#dlg-edit .vdel,#dlg-notes .vdel{order:2}}.vdel[hidden]{display:none}
+/* field errors */
+input.invalid,select.invalid,textarea.invalid{border-color:var(--low)!important}
+.invalid:not(input):not(select):not(textarea){outline:1.5px solid var(--low);outline-offset:4px;border-radius:12px}
+.ferr{margin:6px 0 0;font:500 14px/1.35 var(--f-body);color:var(--low)}
 #dlg-photo .dlg-acts{align-items:center;gap:10px 10px}
 #dlg-photo .dlg-acts .link{flex-basis:100%;justify-content:center;text-align:center;margin-top:2px}
 .vc-main .vthumb.has{cursor:zoom-in}
@@ -1161,7 +1165,7 @@ function pourPlans(o,Q){
 function planTitle(p){return p.title||(p.newOpen?'Opens a new '+cName(p.newOpen.sizeQt):'Nothing new opened')}
 
 /* ---------- dialogs ---------- */
-function showDlg(sel){var d=$(sel);if(d.id==='dlg-crop')document.documentElement.classList.add('crop-lock');if(!d.open&&!document.querySelector('dialog[open]'))d._sy=window.scrollY;var was=d.open;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');if(!was){sheetMark(d);if(d.classList.contains('sheet'))requestAnimationFrame(sheetFit)}}
+function showDlg(sel){var d=$(sel);if(!d.open)clearErrs(d);if(d.id==='dlg-crop')document.documentElement.classList.add('crop-lock');if(!d.open&&!document.querySelector('dialog[open]'))d._sy=window.scrollY;var was=d.open;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');if(!was){sheetMark(d);if(d.classList.contains('sheet'))requestAnimationFrame(sheetFit)}}
 document.querySelectorAll('dialog').forEach(function(d){d.addEventListener('close',function(){var y=d._sy;d._sy=null;if(y!=null&&!document.querySelector('dialog[open]'))holdScroll(y)})});
 /* bottom sheets: swipe down to close; asks first if anything was changed */
 var sheetMQ=window.matchMedia?matchMedia('(max-width:640px)'):{matches:false};
@@ -1220,6 +1224,39 @@ document.addEventListener('focusin',function(){setTimeout(sheetFit,60)});
 document.querySelectorAll('dialog.sheet').forEach(function(d){d.addEventListener('close',function(){d.style.top=d.style.bottom=d.style.margin=d.style.maxHeight='';sheetFit()})});
 window.addEventListener('resize',sheetFit);
 if(window.ResizeObserver){var sheetRO=new ResizeObserver(function(){sheetFit()});document.querySelectorAll('dialog.sheet').forEach(function(d){[].forEach.call(d.children,function(c){sheetRO.observe(c)})})}
+/* form errors: mark every bad field, put the message under it, jump to the first one, and say it in a toast
+   so it's never hidden behind the pinned buttons */
+var FERR_N=0;
+function errEl(x){return typeof x==='string'?document.querySelector(x):x}
+function isField(el){return /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)}
+function errHost(el){return el.closest('label.f,div.f,fieldset')||el.parentNode}
+function clearErr(el){
+  if(!el||!el.classList.contains('invalid'))return;
+  el.classList.remove('invalid');el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');
+  var h=errHost(el);if(h&&!h.querySelector('.invalid')){var p=h.querySelector(':scope > .ferr');if(p)p.remove()}
+}
+function clearErrs(scope){if(!scope)return;scope.querySelectorAll('.ferr').forEach(function(p){p.remove()});scope.querySelectorAll('.invalid').forEach(function(el){el.classList.remove('invalid');el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')})}
+function showErrs(scope,list){
+  clearErrs(scope);if(!list.length)return false;
+  var hosts=[],first=null;
+  list.forEach(function(e){
+    var el=errEl(e.el);if(!el)return;
+    el.classList.add('invalid');if(isField(el))el.setAttribute('aria-invalid','true');
+    var h=errHost(el);
+    if(hosts.indexOf(h)<0){hosts.push(h);var p=document.createElement('p');p.className='ferr';p.id='ferr'+(++FERR_N);p.textContent=e.m;h.appendChild(p);if(isField(el))el.setAttribute('aria-describedby',p.id)}
+    if(!first)first=el;
+  });
+  if(first){try{first.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){first.scrollIntoView()}if(isField(first)&&first.type!=='date')try{first.focus({preventScroll:true})}catch(x){}}
+  toast(list.length===1?list[0].m:'Fix the '+list.length+' highlighted fields to continue.','err');
+  return true;
+}
+/* a number field with letters in it reports an empty value; badInput catches that */
+function numBad(sel){var el=errEl(sel);return !!(el&&el.validity&&el.validity.badInput)}
+function gradeErrEl(pre,m){return '#'+pre+(/winter/i.test(m)?'-gw':'-gv')}
+document.addEventListener('input',function(e){clearErr(e.target)},true);
+/* change also fires on blur after typing, so only use it for pickers */
+document.addEventListener('change',function(e){var t=e.target;if(t.tagName==='SELECT'||/^(checkbox|radio|date|file)$/.test(t.type))clearErr(t)},true);
+document.addEventListener('click',function(e){var inv=e.target.closest&&e.target.closest('.invalid');if(inv&&!isField(inv))clearErr(inv)},true);
 function closeDlg(sel){var d=$(sel);if(d.close){if(d.open)d.close()}else d.removeAttribute('open')}
 function renderTabs(){
   ['upload','oil','filter'].forEach(function(t){$('#tab-'+t).hidden=loadTab!==t});
@@ -1450,8 +1487,8 @@ function flush(){
 }
 function toast(msg,kind){
   var d=$('#dlg-load');
-  if(d&&d.open){var m=$('#load-msg');m.textContent=msg;m.hidden=false;return}
-  var t=$('#toast'),err=kind==='lock'||/^(Could not|This browser could not|Still saving)/.test(msg);
+  if(kind!=='err'&&d&&d.open){var m=$('#load-msg');m.textContent=msg;m.hidden=false;return}
+  var t=$('#toast'),err=kind==='lock'||kind==='err'||/^(Could not|This browser could not|Still saving)/.test(msg);
   t.classList.toggle('err',err);t.classList.remove('out');
   t.querySelector('.t-ic').innerHTML=kind==='lock'?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>':err?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>';
   t.querySelector('.t-msg').textContent=msg;
@@ -2016,31 +2053,33 @@ function renderFilterSelect(){
   if(document.activeElement===sel)return;
   sel.innerHTML=ch.length?ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===fltStock?' selected':'')+'>'+esc(filterName(f))+(logPast?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join(''):'<option value="" selected disabled>No filters in stock</option>';
 }
+function lineSel(i){return document.querySelectorAll('#f-lines .oline')[i]&&document.querySelectorAll('#f-lines .oline')[i].querySelector('select[data-k="oil"]')}
+function lineOf(oid){for(var i=0;i<formLines.length;i++)if(formLines[i].oilId===oid&&formLines[i].src!=='new')return i;return 0}
 function validateForm(){
   var errs=[],notes=[],agg={},order=[],total=0;
   var ext={};
-  formLines.forEach(function(ln,i){var qt=Number(ln.qt);if(!(qt>0))return;total+=qt;var nw=ln.src==='new';if(!nw&&!ln.oilId){errs.push('Oil '+(i+1)+': pick an oil from your stock, or choose Not from stock.');return}var k=nw?('ext'+i):ln.oilId;if(nw)ext[k]=ln;if(!(k in agg)){agg[k]=0;order.push(k)}agg[k]=r2(agg[k]+qt)});
-  if(total<=0)errs.push('Enter how many quarts you used.');
+  formLines.forEach(function(ln,i){var qt=Number(ln.qt);if(!(qt>0))return;total+=qt;var nw=ln.src==='new';if(!nw&&!ln.oilId){errs.push({m:'Pick an oil from your stock, or choose Not from stock.',el:lineSel(i)});return}var k=nw?('ext'+i):ln.oilId;if(nw)ext[k]=ln;if(!(k in agg)){agg[k]=0;order.push(k)}agg[k]=r2(agg[k]+qt)});
+  if(total<=0)errs.push({m:'Enter how many quarts you used.',el:'#lq0'});
   var rows=order.map(function(k){
     if(ext[k]){
-      var el=ext[k],br=brandDisp((el.brand||'').trim()),pr=(el.product||'').trim(),gg=gradeOf(el.gw,el.gv);
-      if(!br)errs.push('Enter the brand of the new oil.');
-      else if(gg.err)errs.push(gg.err);
-      else if(!gg.g)errs.push('Enter the weight of the new oil, like 30.');
+      var el=ext[k],li=k.slice(3),br=brandDisp((el.brand||'').trim()),pr=(el.product||'').trim(),gg=gradeOf(el.gw,el.gv);
+      if(!br)errs.push({m:'Enter the brand of the new oil.',el:'#lb'+li});
+      if(gg.err)errs.push({m:gg.err,el:gradeErrEl('lg'+li,gg.err)});
+      else if(!gg.g)errs.push({m:'Enter the weight of the new oil, like 30.',el:'#lg'+li+'-gv'});
       var nm=[br,pr,gg.g||''].filter(Boolean).join(' ');
       return {label:(nm?nm+' · ':'')+'new oil',name:nm,brand:br,product:pr,grade:gg.g||'',qt:agg[k],ext:true}}
     var o=findOil(k);if(!o)return {label:'Removed oil',qt:agg[k]};
     if(logPast)return {id:k,label:oilLabel(o),qt:agg[k]};
     var have=oilTotal(o),pp=pourPlans(o,agg[k]),plan=null;
-    if(!pp.ok)errs.push(oilLabel(o)+' has '+q(have)+' qt, you entered '+q(agg[k])+'. Add stock, lower the amount, or pick another oil.');
+    if(!pp.ok)errs.push({m:oilLabel(o)+' has '+q(have)+' qt, you entered '+q(agg[k])+'. Add stock, lower the amount, or pick another oil.',el:'#lq'+lineOf(k)});
     else plan=pp.opts.filter(function(p){return p.sig===pourSel[k]})[0]||pp.opts[0];
     return {id:k,label:oilLabel(o),qt:agg[k],have:have,after:r2(have-agg[k]),plan:plan,opts:pp.opts};
   });
   var fr=null;
-  if(!fltNone&&fltSrc==='stock'&&!fltStock)errs.push('Pick a filter from your stock, or choose Not from stock or No filter.');
-  if(formFilter==='__ext'){var fb=brandDisp(formFilterBrand.trim()),fpn=formFilterPart.trim(),fnm=[fb,fpn].filter(Boolean).join(' ');if(!fb)errs.push('Enter the filter brand.');else if(!fpn)errs.push('Enter the filter part number.');fr={label:(fnm?fnm+' · ':'')+'new oil filter',name:fnm,brand:fb,partNo:fpn,ext:true}}
+  if(!fltNone&&fltSrc==='stock'&&!fltStock)errs.push({m:'Pick a filter from your stock, or choose Not from stock or No filter.',el:'#f-filter'});
+  if(formFilter==='__ext'){var fb=brandDisp(formFilterBrand.trim()),fpn=formFilterPart.trim(),fnm=[fb,fpn].filter(Boolean).join(' ');if(!fb)errs.push({m:'Enter the filter brand.',el:'#f-fbrand'});if(!fpn)errs.push({m:'Enter the filter part number.',el:'#f-fpart'});fr={label:(fnm?fnm+' · ':'')+'new oil filter',name:fnm,brand:fb,partNo:fpn,ext:true}}
   else if(formFilter&&logPast){var pf=findFilter(formFilter);if(pf)fr={label:filterName(pf)}}
-  else if(formFilter){var f=findFilter(formFilter);if(!f||filterLeft(f)<1)errs.push('That filter is out of stock. Add some or choose No filter.');else fr={label:filterName(f),left:filterLeft(f)}}
+  else if(formFilter){var f=findFilter(formFilter);if(!f||filterLeft(f)<1)errs.push({m:'That filter is out of stock. Add some or choose No filter.',el:'#f-filter'});else fr={label:filterName(f),left:filterLeft(f)}}
   var fc=capFor(formVeh);
   if(total>fc+0.001)notes.push('That is more than the '+q(fc)+' qt fill.');
   else if(total>0&&total<fc-0.001&&formLines.length===1)notes.push('That is '+q(fc-total)+' qt under the '+q(fc)+' qt fill. Fine for a top-off.');
@@ -2067,8 +2106,7 @@ function renderPour(v){
 function updateFormPreview(){
   var v=validateForm(),h='',pvEl=$('#f-preview');
   if(logPast){
-    var eh=v.errs.map(function(e){return '<p class="err">'+esc(e)+'</p>'}).join('');
-    pvEl.classList.add('idle');pvEl.style.display=eh?'':'none';pvEl.innerHTML=eh;$('#f-submit').disabled=!v.ok;return;
+    pvEl.classList.add('idle');pvEl.style.display='none';pvEl.innerHTML='';$('#f-submit').disabled=false;return;
   }
   pvEl.style.display='';
   renderPour(v);
@@ -2078,11 +2116,10 @@ function updateFormPreview(){
   });
   if(v.filter)h+='<div class="pv"><span>Filter: '+esc(v.filter.label)+'</span><span class="mono">'+(v.filter.ext?'':q(v.filter.left)+' → '+q(v.filter.left-1)+' on hand')+'</span></div>';
   if(v.rows.length)h+='<div class="pv tot"><span>Total oil used</span><span class="mono">'+q(v.total)+' qt</span></div>';
-  v.errs.forEach(function(e){h+='<p class="err">'+esc(e)+'</p>'});
   v.notes.forEach(function(e){h+='<p class="note">'+esc(e)+'</p>'});
   pvEl.classList.toggle('idle',!h);
   pvEl.innerHTML=h?'<p class="pv-h">This change uses</p>'+h:'<span class="note">Nothing to log yet.</span>';
-  $('#f-submit').disabled=!v.ok;
+  $('#f-submit').disabled=false;
 }
 function resetForm(){formLines=[{oilId:'',qt:defaultQt(),touched:false,picked:false}];filterPicked=false;formFilter='';fltSrc='stock';fltNone=false;fltStock='';formFilterBrand='';formFilterPart='';pourSel={}}
 
@@ -2311,9 +2348,9 @@ document.addEventListener('click',function(e){
   else if(act==='cnt'){var co=$('#'+b.dataset.t),mn=+b.dataset.min,cn=Math.max(mn,(parseInt(co.textContent,10)||0)+(+b.dataset.d));co.textContent=cn;var mb=b.parentNode.querySelector('[data-d="-1"]');mb.disabled=cn<=mn;if(mb.disabled&&b===mb)b.parentNode.querySelector('[data-d="1"]').focus()}
   else if(act==='eb-step'&&editing){var sz=+b.dataset.size;editing.sizes.forEach(function(x){if(Math.abs(x.sizeQt-sz)<1e-6)x.count=Math.max(0,x.count+(+b.dataset.d))});renderEB();var again=$('[data-act="eb-step"][data-size="'+sz+'"][data-d="'+b.dataset.d+'"]');if(again&&!again.disabled)again.focus()}
   else if(act==='eb-addsize'&&editing){
-    var ns=parseFloat($('#e-newsize').value),err=$('#e-err');
-    if(!(ns>0)){err.hidden=false;err.textContent='Enter a bottle size in quarts, like 5 or 0.95.';return}
-    err.hidden=true;ns=r2(ns);
+    var ns=parseFloat($('#e-newsize').value);
+    if(!(ns>0)){showErrs($('#edit-form'),[{el:'#e-newsize',m:'Enter a bottle size in quarts, like 5 or 0.95.'}]);return}
+    clearErr($('#e-newsize'));ns=r2(ns);
     if(!editing.sizes.some(function(x){return Math.abs(x.sizeQt-ns)<1e-6}))editing.sizes.push({sizeQt:ns,count:1});
     editing.sizes.sort(function(a,c){return c.sizeQt-a.sizeQt});renderEB();
   }
@@ -2440,12 +2477,15 @@ document.addEventListener('submit',function(e){
   var f=e.target;
   if(f.id!=='edit-form'||!editing)return;
   e.preventDefault();
-  var err=$('#e-err'),fail=function(m){err.hidden=false;err.textContent=m};
+  var errs=[],fail=function(m,el){errs.push({el:el,m:m})},bad=function(){return showErrs(f,errs)};
   if(editing.kind==='log'){
     var fl=findLog(editing.id);if(!fl){closeDlg('#dlg-edit');return}
     var e=fl.e,d=$('#e-ldate').value;
-    if(!/^\d{4}-\d\d-\d\d$/.test(d)){fail('Pick the date of the change.');return}
-    if(d>isoDay(new Date())){fail('The date can\'t be in the future.');return}
+    if(!/^\d{4}-\d\d-\d\d$/.test(d))fail('Pick the date of the change.','#e-ldate');
+    else if(d>isoDay(new Date()))fail('The date can\'t be in the future.','#e-ldate');
+    var oe0=$('#e-lodo');if(oe0&&oe0.value.trim()!==''&&!(parseFloat(oe0.value.replace(/[^\d.]/g,''))>0))fail('Enter the odometer as a number, like 85,784, or leave it blank.','#e-lodo');
+    if(e.added){var eq0=parseFloat($('#e-lqt').value);if(!(eq0>0))fail('Enter how many quarts.','#e-lqt')}
+    if(bad())return;
     e.date=d;
     var en=$('#e-lnotes');if(en){var ent=en.value.trim().slice(0,1000);if(ent)e.notes=ent;else delete e.notes}
     var oe=$('#e-lodo');if(oe){var n=parseFloat(oe.value.replace(/[^\d.]/g,''));e.odo=n>0?Math.round(n):null}
@@ -2456,7 +2496,7 @@ document.addEventListener('submit',function(e){
       x.name=nm;x.label=(nm||'Oil')+' (not from stash)';
     });
     if(e.added){
-      var eq=parseFloat($('#e-lqt').value);if(!(eq>0)){fail('Enter how many quarts.');return}
+      var eq=parseFloat($('#e-lqt').value);
       var eo=$('#e-loil').value.trim();e.total=r2(eq);e.oils=[{label:eo||'oil',qt:r2(eq)}];
       var ef=$('#e-lflt');if(ef){var efv=ef.value.trim();e.filter=efv?{label:efv}:null}
     }
@@ -2468,9 +2508,12 @@ document.addEventListener('submit',function(e){
   if(editing.kind==='veh'){
     var ev=vehicle(editing.id);if(!ev){closeDlg('#dlg-edit');return}
     var nm=$('#e-vname').value.trim(),cp2=parseFloat($('#e-vcap').value);
-    if(!nm){fail('Give the vehicle a name.');return}
-    if(!(cp2>0)){fail('Enter the oil fill in quarts.');return}
-    var evg=getGrade('ev');if(evg.err){fail(evg.err);return}
+    var evg=getGrade('ev'),eiv=($('#e-vint')||{value:''}).value.trim();
+    if(!nm)fail('Give the vehicle a name.','#e-vname');
+    if(evg.err)fail(evg.err,gradeErrEl('ev',evg.err));
+    if(numBad('#e-vint')||(eiv!==''&&!(parseFloat(eiv)>0)))fail('Enter the interval in miles, like 5000.','#e-vint');
+    if(!(cp2>0))fail($('#e-vcap').value.trim()===''&&!numBad('#e-vcap')?'Enter the oil fill in quarts.':'Enter the oil fill as a number of quarts, like 6.','#e-vcap');
+    if(bad())return;
     ev.name=nm;ev.nick=$('#e-vnick').value.trim();ev.detail=$('#e-vdetail').value.trim();ev.weight=evg.g||'';ev.notes=readNotes('#e-vnotes');ev.interval=Math.round(parseFloat($('#e-vint').value))||5000;ev.capacityQt=cp2;
     if(state.last&&state.last.vehicleId===ev.id)state.last.vehicleName=nm;
     closeDlg('#dlg-edit');resetForm();save();toast(nm+' updated.');return;
@@ -2479,15 +2522,16 @@ document.addEventListener('submit',function(e){
   if(editing.kind==='oil'){
     var o=findOil(editing.id);if(!o){closeDlg('#dlg-edit');return}
     var nb=$('#e-brand').value.trim(),np=$('#e-prod').value.trim();
-    if(!nb){fail('Enter the brand.');return}
-    var eg=getGrade('e');if(eg.err){fail(eg.err);return}
-    if(!eg.g){fail('Enter the weight, like 30.');return}
-    var op=null;
+    var eg=getGrade('e'),op=null;
+    if(!nb)fail('Enter the brand.','#e-brand');
+    if(eg.err)fail(eg.err,gradeErrEl('e',eg.err));
+    else if(!eg.g)fail('Enter the weight, like 30.','#e-gv');
     if(editing.open){
       var ol=parseFloat(editing.open.leftQt);
-      if(!(ol>0)||ol>editing.open.sizeQt+1e-9){fail('Quarts left in the open bottle must be more than 0 and no more than '+q(editing.open.sizeQt)+'.');return}
-      op={sizeQt:editing.open.sizeQt,leftQt:r2(ol)};
+      if(!(ol>0)||ol>editing.open.sizeQt+1e-9)fail('Enter quarts left between 0 and '+q(editing.open.sizeQt)+'.','#e-oleft');
+      else op={sizeQt:editing.open.sizeQt,leftQt:r2(ol)};
     }
+    if(bad())return;
     o.brand=nb;o.product=np;o.grade=eg.g;o.vehicleId=veh;
     o.also=veh?alsoState.e.filter(function(x){return x!==veh&&vehicle(x)}):[];if(!o.also.length)delete o.also;
     o.sizes=editing.sizes.filter(function(x){return x.count>0}).sort(function(a,c){return c.sizeQt-a.sizeQt});
@@ -2497,7 +2541,7 @@ document.addEventListener('submit',function(e){
   }else{
     var fl=findFilter(editing.id);if(!fl){closeDlg('#dlg-edit');return}
     var have=parseInt($('#e-have').textContent,10);
-    if(!(have>=0)){fail('Enter how many filters are on hand.');return}
+    if(!(have>=0)){fail('Enter how many filters are on hand.','#e-have');bad();return}
     fl.qty=r2((fl.used||0)+have);fl.vehicleId=veh;
     state.last=null;closeDlg('#dlg-edit');save();
     toast(filterName(fl)+': '+q(have)+' on hand.');
@@ -2523,7 +2567,7 @@ form.addEventListener('input',function(e){
 });
 form.addEventListener('submit',function(e){
   e.preventDefault();
-  var v=validateForm();if(!v.ok)return;
+  var v=validateForm();if(showErrs($('#log-form'),v.errs))return;
   if(logPast){
     var pv=vehicle(formVeh);if(!pv){setLog(false);return}
     var pd=$('#f-date').value,ptd=isoDay(new Date());if(!/^\d{4}-\d\d-\d\d$/.test(pd)||pd>ptd)pd=ptd;
@@ -2576,10 +2620,13 @@ $('#notes-form').addEventListener('submit',function(e){
 });
 $('#veh-form').addEventListener('submit',function(e){
   e.preventDefault();
-  var name=$('#nv-name').value.trim(),cp=parseFloat($('#nv-cap').value),err=$('#nv-err');
-  var msg=!name?'Give the vehicle a name.':(!(cp>0)?'Enter the oil fill in quarts.':'');
-  err.hidden=!msg;err.textContent=msg;if(msg)return;
-  var ng=getGrade('nv');if(ng.err){err.hidden=false;err.textContent=ng.err;return}
+  var name=$('#nv-name').value.trim(),cp=parseFloat($('#nv-cap').value),ng=getGrade('nv'),ivr=$('#nv-int').value.trim(),errs=[];
+  if(!name)errs.push({el:'#nv-name',m:'Give the vehicle a name.'});
+  if(ng.err)errs.push({el:gradeErrEl('nv',ng.err),m:ng.err});
+  if(numBad('#nv-int')||(ivr!==''&&!(parseFloat(ivr)>0)))errs.push({el:'#nv-int',m:'Enter the interval in miles, like 5000.'});
+  if($('#nv-cap').value.trim()===''&&!numBad('#nv-cap'))errs.push({el:'#nv-cap',m:'Enter the oil fill in quarts.'});
+  else if(!(cp>0))errs.push({el:'#nv-cap',m:'Enter the oil fill as a number of quarts, like 6.'});
+  if(showErrs($('#veh-form'),errs))return;
   var v={id:uid(),name:name,nick:$('#nv-nick').value.trim(),detail:$('#nv-detail').value.trim(),weight:ng.g||'',interval:Math.round(parseFloat($('#nv-int').value))||5000,capacityQt:cp,notes:readNotes('#nv-notes')};
   state.vehicles.push(v);
   ['#nv-name','#nv-detail','#nv-nick'].forEach(function(s){$(s).value=''});
@@ -2598,7 +2645,7 @@ $('#mi-form').addEventListener('submit',function(e){
   e.preventDefault();
   var v=vehicle(miVeh),mm=$('#mi-msg');if(!v){closeDlg('#dlg-mi');return}
   var n=parseFloat($('#mi-val').value.replace(/[^\d.]/g,''));
-  if(!(n>0)){mm.hidden=false;mm.style.color='var(--low)';mm.textContent='Enter the odometer reading.';return}
+  if(!(n>0)){mm.hidden=true;showErrs($('#mi-form'),[{el:'#mi-val',m:$('#mi-val').value.trim()?'Enter the odometer as a number, like 85,784.':'Enter the odometer reading.'}]);return}
   n=Math.round(n);var cm=curMiles(v);
   if(cm&&n<cm.mi&&!miConfirm){miConfirm=true;mm.hidden=false;mm.style.color='var(--warn)';mm.textContent='That\'s lower than '+fmtMi(cm.mi)+'. Save again to use it anyway.';$('#mi-submit').textContent='Use '+fmtMi(n);return}
   v.mileage={mi:n,date:isoDay(new Date())};state.last=null;
@@ -2624,22 +2671,24 @@ drop.addEventListener('drop',function(e){handleFile(e.dataTransfer&&e.dataTransf
 
 $('#add-form').addEventListener('submit',function(e){
   e.preventDefault();
-  var err=$('#a-err'),o=ao.oilId==='new'?null:findOil(ao.oilId),msg='',spec=null;
+  var o=ao.oilId==='new'?null:findOil(ao.oilId),errs=[],spec=null;
   var size=ao.size==='o'?parseVolumeQt($('#a-osize').value+' '+$('#a-ounit').value):ao.size;
   if(!o){
     var brand=$('#a-brand').value.trim(),prod=$('#a-prod').value.trim(),gr=getGrade('a');
-    if(!brand)msg='Enter the brand.';
-    else if(gr.err)msg=gr.err;
-    else if(!gr.g)msg='Enter the weight, like 30.';
-    else spec={vehicleId:addVeh,brand:brand,product:prod,grade:gr.g};
+    if(!brand)errs.push({el:'#a-brand',m:'Enter the brand.'});
+    if(gr.err)errs.push({el:gradeErrEl('a',gr.err),m:gr.err});
+    else if(!gr.g)errs.push({el:'#a-gv',m:'Enter the weight, like 30.'});
+    spec={vehicleId:addVeh,brand:brand,product:prod,grade:gr.g};
   }
-  if(!msg&&!(size>0))msg='Pick a bottle size, or enter one under Other.';
+  if(!(size>0))errs.push(ao.size==='o'?{el:'#a-osize',m:'Enter the bottle size, like 5 or 0.95.'}:{el:'#ao-sizes',m:'Pick a bottle size.'});
   var openRaw=$('#a-open').value.trim(),openLeft=null;
-  if(!msg&&openRaw!==''&&!(o&&o.open)){
+  if((openRaw!==''||numBad('#a-open'))&&!(o&&o.open)){
     var ov=parseFloat(openRaw);
-    if(!(ov>0)||ov>size+1e-9)msg='The open one can hold up to '+q(size)+' qt.';else openLeft=r2(ov);
+    if(!(ov>0))errs.push({el:'#a-open',m:'Enter a number of quarts, like 2.5, or leave it blank.'});
+    else if(size>0&&ov>size+1e-9)errs.push({el:'#a-open',m:'The open one can hold up to '+q(size)+' qt.'});
+    else openLeft=r2(ov);
   }
-  err.hidden=!msg;err.textContent=msg;if(msg)return;
+  if(showErrs($('#add-form'),errs))return;
   if(!o)o=addLeft(state.oils,spec,size,0);
   o.also=vidOf(o)?alsoState.a.filter(function(x){return x!==vidOf(o)&&vehicle(x)}):[];if(!o.also.length)delete o.also;
   var sealed=ao.count-(openLeft!=null?1:0);
@@ -2652,9 +2701,11 @@ $('#add-form').addEventListener('submit',function(e){
 });
 $('#flt-form').addEventListener('submit',function(e){
   e.preventDefault();
-  var err=$('#b-err'),brand=$('#b-brand').value.trim(),part=$('#b-part').value.trim(),qty=parseInt($('#b-qty').textContent,10);
-  var msg=!brand?'Enter the brand.':!part?'Enter the part number.':(!(qty>0)?'Enter how many filters you have.':'');
-  err.hidden=!msg;err.textContent=msg;if(msg)return;
+  var brand=$('#b-brand').value.trim(),part=$('#b-part').value.trim(),qty=parseInt($('#b-qty').textContent,10),errs=[];
+  if(!brand)errs.push({el:'#b-brand',m:'Enter the brand.'});
+  if(!part)errs.push({el:'#b-part',m:'Enter the part number.'});
+  if(!(qty>0))errs.push({el:'#b-qty',m:'Enter how many filters you have.'});
+  if(showErrs($('#flt-form'),errs))return;
   state.last=null;mergeFilter({vehicleId:fltVeh,brand:brand,partNo:part,qty:qty});
   $('#b-qty').textContent='1';$('[data-t="b-qty"][data-d="-1"]').disabled=true;filterPicked=false;formFilter='';fltStock='';closeDlg('#dlg-load');save();toast('Added '+r2(qty)+plural(qty,' filter',' filters')+'.');
 });
@@ -2836,8 +2887,9 @@ function init(){
     sb.from('garage_members').update({role:rl}).eq('owner_id',gid).eq('email',em).then(function(r){sel.disabled=false;if(r.error){shErr('Could not change access: '+r.error.message);shLoad();return}shErr('');toast(em+' now has '+(rl==='read'?'read-only':'full')+' access.')})});
   $('#share-form').addEventListener('submit',function(e){
     e.preventDefault();var em=$('#sh-email').value.trim().toLowerCase();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){shErr('Enter a valid email address.');return}
-    if(em===myEmail||em===ownerEmail||shMembers.some(function(m){return m.email===em})){shErr('That email already has access.');return}
+    if(!em){showErrs($('#share-form'),[{el:'#sh-email',m:'Enter an email address.'}]);return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){showErrs($('#share-form'),[{el:'#sh-email',m:'Enter an email like name@example.com.'}]);return}
+    if(em===myEmail||em===ownerEmail||shMembers.some(function(m){return m.email===em})){showErrs($('#share-form'),[{el:'#sh-email',m:'That email already has access.'}]);return}
     var b=$('#sh-add');b.disabled=true;
     var rl=$('#sh-role').value;sb.from('garage_members').insert(rl==='read'?{owner_id:gid,email:em,owner_email:ownerEmail||myEmail,role:'read'}:{owner_id:gid,email:em,owner_email:ownerEmail||myEmail}).then(function(r){
       b.disabled=false;if(r.error){shErr('Could not add: '+r.error.message);return}
