@@ -586,7 +586,8 @@ html.kb-open dialog.sheet::backdrop{background:var(--card);-webkit-backdrop-filt
 html.kb-open dialog.sheet{box-shadow:none}
 /* crop photo: its own full-screen page with a back arrow, on every screen size */
 dialog.croppage{position:fixed;inset:0;width:auto;max-width:none;height:auto;max-height:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;overscroll-behavior:none}
-html.crop-lock,html.crop-lock body{overflow:hidden;overscroll-behavior:none}
+html.crop-lock,html.crop-lock body,html.dlg-lock,html.dlg-lock body{overflow:hidden;overscroll-behavior:none}
+dialog{overscroll-behavior:contain}
 dialog.croppage[open]{display:flex;flex-direction:column}
 dialog.croppage::backdrop{background:var(--card)}
 #dlg-crop .dlg-head{justify-content:flex-start;gap:14px;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 12px 12px}
@@ -745,7 +746,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
 <dialog id="dlg-log" class="sheet" aria-labelledby="lg-title" tabindex="-1">
   <div class="dlg-head"><div><p class="kicker" id="lg-kick"></p><h3 id="lg-title">Oil change</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="log" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
-    <p class="dlg-sub" id="lg-sub" hidden>For a change you already did. Your stock isn't touched.</p>
+    <p class="dlg-sub" id="lg-sub" hidden>For a change you already did.</p>
     <button type="button" class="link lg-mode" data-act="log-mode" id="lg-mode">Log a top-off instead</button>
     <form id="log-form" class="stack" novalidate>
       <label class="f" for="f-veh">Vehicle<select id="f-veh"></select></label>
@@ -1181,7 +1182,7 @@ function pourPlans(o,Q){
 function planTitle(p){return p.title||(p.newOpen?'Opens a new '+cName(p.newOpen.sizeQt):'Nothing new opened')}
 
 /* ---------- dialogs ---------- */
-function showDlg(sel){var d=$(sel);if(!d.open)clearErrs(d);if(d.id==='dlg-crop')document.documentElement.classList.add('crop-lock');if(!d.open&&!document.querySelector('dialog[open]'))d._sy=window.scrollY;var was=d.open;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');if(!was){sheetMark(d);if(d.classList.contains('sheet'))requestAnimationFrame(sheetFit)}}
+function showDlg(sel){var d=$(sel);document.documentElement.classList.add('dlg-lock');if(!d.open)clearErrs(d);if(d.id==='dlg-crop')document.documentElement.classList.add('crop-lock');if(!d.open&&!document.querySelector('dialog[open]'))d._sy=window.scrollY;var was=d.open;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');if(!was){sheetMark(d);if(d.classList.contains('sheet'))requestAnimationFrame(sheetFit)}}
 document.querySelectorAll('dialog').forEach(function(d){d.addEventListener('close',function(){var y=d._sy;d._sy=null;if(y!=null&&!document.querySelector('dialog[open]'))holdScroll(y)})});
 /* bottom sheets: swipe down to close; asks first if anything was changed */
 var sheetMQ=window.matchMedia?matchMedia('(max-width:640px)'):{matches:false};
@@ -1273,6 +1274,21 @@ document.addEventListener('input',function(e){clearErr(e.target)},true);
 /* change also fires on blur after typing, so only use it for pickers */
 document.addEventListener('change',function(e){var t=e.target;if(t.tagName==='SELECT'||/^(checkbox|radio|date|file)$/.test(t.type))clearErr(t)},true);
 document.addEventListener('click',function(e){var inv=e.target.closest&&e.target.closest('.invalid');if(inv&&!isField(inv))clearErr(inv)},true);
+/* while any dialog is open, the page behind it stays put: no scrolling it by dragging the dialog,
+   which also keeps Safari's address bar from resizing underneath */
+document.addEventListener('close',function(){setTimeout(function(){if(!document.querySelector('dialog[open]'))document.documentElement.classList.remove('dlg-lock')},0)},true);
+document.addEventListener('touchmove',function(e){
+  if(!document.documentElement.classList.contains('dlg-lock'))return;
+  var d=e.target.closest&&e.target.closest('dialog[open]');
+  if(!d){e.preventDefault();return}
+  if(e.target.closest('input[type="range"],.crop-stage'))return;
+  for(var el=e.target;el&&el!==d.parentNode;el=el.parentNode){
+    if(el.nodeType!==1)continue;var cs=getComputedStyle(el);
+    if((/(auto|scroll)/.test(cs.overflowY))&&el.scrollHeight>el.clientHeight+1)return;
+    if(el===d)break;
+  }
+  e.preventDefault();
+},{passive:false});
 function closeDlg(sel){var d=$(sel);if(d.close){if(d.open)d.close()}else d.removeAttribute('open')}
 function renderTabs(){
   ['upload','oil','filter'].forEach(function(t){$('#tab-'+t).hidden=loadTab!==t});
@@ -1565,7 +1581,8 @@ function renderLogSum(){
   }
   el.innerHTML=h;
 }
-var logMode='full',logPast=false;
+/* logPast: History + Add wording. logNoStock: only for entries saved before History + Add took from stock */
+var logMode='full',logPast=false,logNoStock=false;
 function fmtDate(iso){var d=new Date(iso+'T12:00:00');return isNaN(d)?iso:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
 function agoText(iso){var d=new Date(iso+'T12:00:00'),n=Math.round((Date.now()-d)/864e5);if(isNaN(n))return '';if(n<=0)return 'today';if(n===1)return 'yesterday';if(n<45)return n+' days ago';var m=Math.round(n/30.4);if(m<18)return m+plural(m,' month',' months')+' ago';var y=Math.round(n/365*10)/10;return q(y)+' years ago'}
 var fltSaved=null;
@@ -1584,7 +1601,7 @@ function applyLogMode(reset){
   $('#lg-mode').textContent=top?(logPast?'Add a full oil change instead':'Log a full oil change instead'):(logPast?'Add a top-off instead':'Log a top-off instead');
   $('#lg-sub').hidden=!logPast;
   $('#f-meta').hidden=false;$('#f-odo-wrap').hidden=false;
-  $('#f-pour').style.display=logPast?'none':'';
+  $('#f-pour').style.display=logNoStock?'none':'';
   $('#f-submit').textContent=logPast?'Add to history':'Log it';
   if(logEdit){$('#lg-title').textContent=top?'Edit top-off':'Edit oil change';$('#lg-sub').hidden=true;$('#f-submit').textContent='Save';$('#lg-mode').textContent=top?'Change to a full oil change':'Change to a top-off';var fd0=$('#f-del');fd0.hidden=false;fd0.textContent=top?'Delete top-off':'Delete oil change'}else $('#f-del').hidden=true;
   var v=vehicle(formVeh);$('#lg-kick').textContent=vkick(v);
@@ -1606,7 +1623,7 @@ function openLogEdit(id){
   }
   logEdit={id:id,vid:fl.v.id,backup:backup,t:e.t||0,saved:false};dirty=true;
   formVeh=fl.v.id;
-  setLog(true,top?'topoff':'full',!!e.past);
+  setLog(true,top?'topoff':'full',!!e.past);logNoStock=!!e.past;
   formLines=arr(e.oils).map(function(x){
     if(x.ext){var g=splitGrade(x.grade);return {src:'new',srcPicked:true,brand:x.brand||'',product:x.product||'',gw:g.w,gv:g.v,qt:x.qt,touched:true,picked:true}}
     return {src:'stock',srcPicked:true,oilId:findOil(x.oilId)?x.oilId:'',qt:x.qt,touched:true,picked:true};
@@ -1636,7 +1653,7 @@ function deleteLogNow(id){
 function logNotesVal(){var t=($('#f-notes').value||'').trim().slice(0,1000);return t||undefined}
 function setLog(on,mode,past){
   if(on){
-    logOpen=true;logMode=mode||'full';logPast=!!past;fillDatalists();$('#f-odo').value='';$('#f-notes').value='';var fd=$('#f-date');fd.value=isoDay(new Date());fd.max=fd.value;applyLogMode(true);showDlg('#dlg-log');
+    logOpen=true;logMode=mode||'full';logPast=!!past;logNoStock=false;fillDatalists();$('#f-odo').value='';$('#f-notes').value='';var fd=$('#f-date');fd.value=isoDay(new Date());fd.max=fd.value;applyLogMode(true);showDlg('#dlg-log');
     /* no field starts selected: focus the dialog itself so Tab still starts at the top */
     var dl=$('#dlg-log');dl.scrollTop=0;dl.focus();
   }else closeDlg('#dlg-log');
@@ -2071,7 +2088,7 @@ function firstAvail(){
   var pick=function(pred){var l=oilsSorted(state.oils.filter(function(o){return has(o)&&pred(o)}));return l.length?l[0].id:''};
   return pick(function(o){return formVeh&&oilFor(o,formVeh)})||pick(function(o){return vidOf(o)===''})||pick(function(){return true});
 }
-function pickOilFor(){var a=firstAvail();if(!a&&logPast&&state.oils.length)a=oilsSorted(state.oils)[0].id;return a}
+function pickOilFor(){var a=firstAvail();if(!a&&logNoStock&&state.oils.length)a=oilsSorted(state.oils)[0].id;return a}
 function reconcileLines(){
   formLines.forEach(function(ln){
     if(ln.oilId&&!findOil(ln.oilId))ln.oilId=pickOilFor();
@@ -2086,8 +2103,8 @@ function renderLines(){
   var opts=function(sel){
     var mine='',any='',other='';
     oilsSorted(state.oils).forEach(function(o){
-      var l=oilTotal(o);if(!(l>0||o.id===sel||logPast))return;
-      var op='<option value="'+esc(o.id)+'"'+(o.id===sel?' selected':'')+'>'+esc(oilLabel(o))+(logPast?'':' ('+q(l)+' qt)')+'</option>';
+      var l=oilTotal(o);if(!(l>0||o.id===sel||logNoStock))return;
+      var op='<option value="'+esc(o.id)+'"'+(o.id===sel?' selected':'')+'>'+esc(oilLabel(o))+(logNoStock?'':' ('+q(l)+' qt)')+'</option>';
       var v=vidOf(o);
       if(formVeh&&oilFor(o,formVeh))mine+=op;else if(v==='')any+=op;else other+=op;
     });
@@ -2106,13 +2123,13 @@ function renderLines(){
           +'<label class="f" for="lq'+i+'"><span class="lt">Quarts<span class="req" aria-hidden="true">*</span></span><input type="number" id="lq'+i+'" data-k="qt" inputmode="decimal" step="0.25" min="0" value="'+(isFinite(ln.qt)?ln.qt:'')+'"></label>'
           +'<p class="hint">Logged in history only. Your stock isn\'t touched.</p>'
         :'<div class="row-q"><select data-k="oil" aria-label="Oil '+n+'">'+opts(ln.oilId)+'</select><input type="number" data-k="qt" aria-label="Oil '+n+' quarts" inputmode="decimal" step="0.25" min="0" value="'+(isFinite(ln.qt)?ln.qt:'')+'"></div>'
-          +'<p class="hint">'+(logPast?'Picked from your stock list. Your stock isn\'t touched.':'Comes out of your stock.')+'</p>')
+          +'<p class="hint">'+(logNoStock?'Picked from your stock list. Your stock isn\'t touched.':'Comes out of your stock.')+'</p>')
       +'</div>';
   }).join('');
   formLines.forEach(function(ln,i){if(ln.src==='new'){$('#lg'+i+'-gw').value=ln.gw||'';$('#lg'+i+'-gv').value=ln.gv||''}});
   syncCombos();
 }
-function filterChoices(){return state.filters.filter(function(f){var v=vidOf(f);return (logPast||filterLeft(f)>0)&&(v===''||v===formVeh)})}
+function filterChoices(){return state.filters.filter(function(f){var v=vidOf(f);return (logNoStock||filterLeft(f)>0)&&(v===''||v===formVeh)})}
 function renderFilterSelect(){
   var sel=$('#f-filter'),ch=filterChoices(),pref=function(){var m=ch.filter(function(f){return formVeh&&vidOf(f)===formVeh})[0]||ch[0];return m?m.id:''};
   if(fltStock&&!ch.some(function(f){return f.id===fltStock}))fltStock='';
@@ -2122,11 +2139,11 @@ function renderFilterSelect(){
   $('#f-filter-wrap').hidden=false;
   document.querySelectorAll('[data-act="flt-src"]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.id===fltSrc));x.disabled=fltNone});
   $('#f-fstock').hidden=fltSrc!=='stock';$('#f-fext').hidden=fltSrc!=='new';$('#f-none').checked=fltNone;
-  $('#f-fstock-h').textContent=logPast?'Picked from your stock list. Your stock isn\'t touched.':'Comes out of your stock.';
+  $('#f-fstock-h').textContent=logNoStock?'Picked from your stock list. Your stock isn\'t touched.':'Comes out of your stock.';
   if(document.activeElement!==$('#f-fbrand'))$('#f-fbrand').value=formFilterBrand;if(document.activeElement!==$('#f-fpart'))$('#f-fpart').value=formFilterPart;syncCombos();
   ['#f-fstock','#f-fext'].forEach(function(id){var w=$(id);w.classList.toggle('off',fltNone);w.querySelectorAll('select,input').forEach(function(el){el.disabled=fltNone})});
   if(document.activeElement===sel)return;
-  sel.innerHTML=ch.length?ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===fltStock?' selected':'')+'>'+esc(filterName(f))+(logPast?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join(''):'<option value="" selected disabled>No filters in stock</option>';
+  sel.innerHTML=ch.length?ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===fltStock?' selected':'')+'>'+esc(filterName(f))+(logNoStock?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join(''):'<option value="" selected disabled>No filters in stock</option>';
 }
 function lineSel(i){return document.querySelectorAll('#f-lines .oline')[i]&&document.querySelectorAll('#f-lines .oline')[i].querySelector('select[data-k="oil"]')}
 function lineOf(oid){for(var i=0;i<formLines.length;i++)if(formLines[i].oilId===oid&&formLines[i].src!=='new')return i;return 0}
@@ -2144,7 +2161,7 @@ function validateForm(){
       var nm=[br,pr,gg.g||''].filter(Boolean).join(' ');
       return {label:(nm?nm+' · ':'')+'new oil',name:nm,brand:br,product:pr,grade:gg.g||'',qt:agg[k],ext:true}}
     var o=findOil(k);if(!o)return {label:'Removed oil',qt:agg[k]};
-    if(logPast)return {id:k,label:oilLabel(o),qt:agg[k]};
+    if(logNoStock)return {id:k,label:oilLabel(o),qt:agg[k]};
     var have=oilTotal(o),pp=pourPlans(o,agg[k]),plan=null;
     if(!pp.ok)errs.push({m:oilLabel(o)+' has '+q(have)+' qt, you entered '+q(agg[k])+'. Add stock, lower the amount, or pick another oil.',el:'#lq'+lineOf(k)});
     else plan=pp.opts.filter(function(p){return p.sig===pourSel[k]})[0]||pp.opts[0];
@@ -2153,7 +2170,7 @@ function validateForm(){
   var fr=null;
   if(!fltNone&&fltSrc==='stock'&&!fltStock)errs.push({m:'Pick a filter from your stock, or choose Not from stock or No filter.',el:'#f-filter'});
   if(formFilter==='__ext'){var fb=brandDisp(formFilterBrand.trim()),fpn=formFilterPart.trim(),fnm=[fb,fpn].filter(Boolean).join(' ');if(!fb)errs.push({m:'Enter the filter brand.',el:'#f-fbrand'});if(!fpn)errs.push({m:'Enter the filter part number.',el:'#f-fpart'});fr={label:(fnm?fnm+' · ':'')+'new oil filter',name:fnm,brand:fb,partNo:fpn,ext:true}}
-  else if(formFilter&&logPast){var pf=findFilter(formFilter);if(pf)fr={label:filterName(pf)}}
+  else if(formFilter&&logNoStock){var pf=findFilter(formFilter);if(pf)fr={label:filterName(pf)}}
   else if(formFilter){var f=findFilter(formFilter);if(!f||filterLeft(f)<1)errs.push({m:'That filter is out of stock. Add some or choose No filter.',el:'#f-filter'});else fr={label:filterName(f),left:filterLeft(f)}}
   var fc=capFor(formVeh);
   if(total>fc+0.001)notes.push('That is more than the '+q(fc)+' qt fill.');
@@ -2180,7 +2197,7 @@ function renderPour(v){
 }
 function updateFormPreview(){
   var v=validateForm(),h='',pvEl=$('#f-preview');
-  if(logPast){
+  if(logNoStock){
     pvEl.classList.add('idle');pvEl.style.display='none';pvEl.innerHTML='';$('#f-submit').disabled=false;return;
   }
   pvEl.style.display='';
@@ -2642,17 +2659,17 @@ form.addEventListener('input',function(e){
 form.addEventListener('submit',function(e){
   e.preventDefault();
   var v=validateForm();if(showErrs($('#log-form'),v.errs))return;
-  if(logPast){
+  if(logNoStock){
     var pv=vehicle(formVeh);if(!pv){setLog(false);return}
     var pd=$('#f-date').value,ptd=isoDay(new Date());if(!/^\d{4}-\d\d-\d\d$/.test(pd)||pd>ptd)pd=ptd;
     var ptop=logMode==='topoff',po=parseFloat($('#f-odo').value.replace(/[^\d.]/g,''));
     if(!Array.isArray(pv.log))pv.log=[];
-    var pe={id:uid(),t:0,past:true,kind:ptop?'topoff':'full',date:pd,odo:po>0?Math.round(po):null,total:v.total,notes:logNotesVal(),
+    var pe={id:uid(),t:Date.now(),past:true,kind:ptop?'topoff':'full',date:pd,odo:po>0?Math.round(po):null,total:v.total,notes:logNotesVal(),
       oils:v.rows.map(function(r){return r.ext?{label:(r.name||'Oil')+' (not from stash)',qt:r.qt,ext:true,name:r.name||'',brand:r.brand||'',product:r.product||'',grade:r.grade||''}:{oilId:r.id,label:r.label,qt:r.qt}}),
       filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||'',brand:v.filter.brand||'',partNo:v.filter.partNo||''}:{filterId:formFilter,label:v.filter.label}):null};
     pv.log.push(pe);var wasEdit=!!logEdit;if(wasEdit)swapEdited(pv,pe);recomputeLast(pv);state.last=null;
     var pcm=curMiles(pv);if(pe.odo&&(!pcm||pe.odo>pcm.mi))pv.mileage={mi:pe.odo,date:pd};
-    logOpen=false;logPast=false;closeDlg('#dlg-log');resetForm();save();renderLogSum();toast(wasEdit?'Entry updated.':'Added to history.');return;
+    logOpen=false;logPast=false;logNoStock=false;closeDlg('#dlg-log');resetForm();save();renderLogSum();toast(wasEdit?'Entry updated.':'Added to history.');return;
   }
   var snaps=[];
   v.rows.forEach(function(r){
@@ -2684,8 +2701,9 @@ form.addEventListener('submit',function(e){
   }
   state.last={total:v.total,oils:snaps,filters:fsnap,filterLabel:f?filterName(f):(v.filter&&v.filter.ext?(v.filter.name||'a filter')+' (not from stash)':''),vehicleId:formVeh,vehicleName:vname(formVeh),vchg:vchg,kind:logMode,logId:logId};
   var edited=false;if(logEdit&&vv){var ne=arr(vv.log).filter(function(x){return x.id===logId})[0];swapEdited(vv,ne);recomputeLast(vv);state.last=null;edited=true}
-  var veh=formVeh;logOpen=false;closeDlg('#dlg-log');resetForm();save();renderLogSum();
+  var veh=formVeh,wasPast=logPast;logOpen=false;closeDlg('#dlg-log');resetForm();save();renderLogSum();
   if(edited)toast('Entry updated.');
+  else if(wasPast)toast('Added to history.');
   else if(vehicle(veh)){var cv=coverage(veh);toast('Logged '+q(v.total)+' qt. '+cv.covered+plural(cv.covered,' change',' changes')+' covered for '+vname(veh)+'.')}
   else toast('Logged '+q(v.total)+' qt.');
 });
@@ -2710,7 +2728,7 @@ $('#veh-form').addEventListener('submit',function(e){
   toast(name+' added. Use Add oil or filters to load its stock.');
 });
 
-$('#dlg-log').addEventListener('close',function(){if(logEdit){var le=logEdit;logEdit=null;if(!le.saved){state=JSON.parse(le.backup);dirty=false;logOpen=false;logPast=false;resetForm();renderAll();renderLogSum();return}}if(logOpen){logOpen=false;logPast=false;resetForm();renderLines();renderFilterSelect();updateFormPreview();renderLogSum();var sb=$('[data-act="log-start"]');if(sb)sb.focus()}});
+$('#dlg-log').addEventListener('close',function(){logNoStock=false;if(logEdit){var le=logEdit;logEdit=null;if(!le.saved){state=JSON.parse(le.backup);dirty=false;logOpen=false;logPast=false;resetForm();renderAll();renderLogSum();return}}if(logOpen){logOpen=false;logPast=false;resetForm();renderLines();renderFilterSelect();updateFormPreview();renderLogSum();var sb=$('[data-act="log-start"]');if(sb)sb.focus()}});
 var miVeh='',miConfirm=false;
 /* inside a frame (the Claude viewer), pin the bar below the viewer's floating buttons; hosted on its own it pins flush */
 try{if(window.self!==window.top)document.documentElement.classList.add('framed')}catch(e){document.documentElement.classList.add('framed')}
