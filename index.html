@@ -1929,9 +1929,10 @@ function openHistView(id){
   var since='';if(!top&&e.odo>0){var fa=logSorted(fl.v).filter(function(x){return x.kind!=='topoff'&&x.odo>0}).reverse(),i=fa.indexOf(e);if(i>0)since=' <span class="hv-sub">+'+esc(fmtMi(e.odo-fa[i-1].odo))+' since the change before</span>'}
   var h=row('Date',esc(fmtDate(e.date)))+row('Odometer',e.odo?esc(fmtMi(e.odo))+since:'Not entered');
   var oils=arr(e.oils);
-  oils.forEach(function(x,i){var l=clean(x.label);h+=row(oils.length>1?'Oil '+(i+1):'Oil',esc(q(x.qt)+' qt'+(l&&l.toLowerCase()!=='oil'?' '+l:''))+(e.past?'':'<span class="hv-sub">'+(x.ext?'Not from stock':(x.oilId?'From stock':''))+'</span>'))});
+  var src=function(it){return it.ext?' · Not from stock':(it.oilId||it.filterId?' · From stock':'')};
+  oils.forEach(function(x,i){var l=clean(x.label);h+=row((oils.length>1?'Oil '+(i+1):'Oil')+src(x),esc(q(x.qt)+' qt'+(l&&l.toLowerCase()!=='oil'?' '+l:'')))});
   if(oils.length>1)h+=row('Total oil',esc(q(e.total)+' qt'));
-  if(!top)h+=row('Filter',e.filter?esc(clean(e.filter.label))+(e.past?'':'<span class="hv-sub">'+(e.filter.ext?'Not from stock':(e.filter.filterId?'From stock':''))+'</span>'):'No filter');
+  if(!top)h+=row('Filter'+(e.filter?src(e.filter):''),e.filter?esc(clean(e.filter.label)):'No filter');
   if(e.notes)h+=row('Notes','<span class="hv-notes">'+esc(e.notes)+'</span>');
   $('#hv-kick').textContent=vtitle(fl.v);$('#hv-title').textContent=top?'Top-off':'Oil change';
   $('#hv-body').innerHTML=h;
