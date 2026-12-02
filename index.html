@@ -586,7 +586,8 @@ html.kb-open dialog.sheet::backdrop{background:var(--card);-webkit-backdrop-filt
 html.kb-open dialog.sheet{box-shadow:none}
 /* crop photo: its own full-screen page with a back arrow, on every screen size */
 dialog.croppage{position:fixed;inset:0;width:auto;max-width:none;height:auto;max-height:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;overscroll-behavior:none}
-html.crop-lock,html.crop-lock body,html.dlg-lock,html.dlg-lock body{overflow:hidden;overscroll-behavior:none}
+/* lock on html only: putting overflow on body too turns body into the scroller and unsticks the vehicle bar */
+html.crop-lock,html.dlg-lock{overflow:hidden;overscroll-behavior:none}
 dialog{overscroll-behavior:contain}
 dialog.croppage[open]{display:flex;flex-direction:column}
 dialog.croppage::backdrop{background:var(--card)}
