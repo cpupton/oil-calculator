@@ -1097,9 +1097,9 @@ function setGrade(pre,g){var p=parseGrade(g);$('#'+pre+'-gw').value=p.w;$('#'+pr
 function getGrade(pre){return gradeOf($('#'+pre+'-gw').value,$('#'+pre+'-gv').value)}
 function gradeOf(w,v){
   w=String(w||'').trim().replace(/w$/i,'');v=String(v||'').trim();
-  if(w&&!/^\d{1,2}$/.test(w))return {err:'The winter rating is a number like 0, 5 or 10.'};
-  if(v&&!/^\d{2,3}$/.test(v))return {err:'The viscosity is a number like 20, 30 or 40.'};
-  if(w&&!v)return {err:'Add the viscosity after the W, like 30.'};
+  if(w&&!/^\d{1,2}$/.test(w))return {err:'Enter a valid winter rating.'};
+  if(v&&!/^\d{2,3}$/.test(v))return {err:'Enter a valid weight.'};
+  if(w&&!v)return {err:'Enter the weight.'};
   return {g:v?(w?w+'W-'+v:'SAE '+v):''};
 }
 function gradeFields(pre,legend,opt){
@@ -1227,7 +1227,7 @@ if(window.ResizeObserver){var sheetRO=new ResizeObserver(function(){sheetFit()})
 /* form errors: mark every bad field, put the message under it, jump to the first one, and say it in a toast
    so it's never hidden behind the pinned buttons */
 var FERR_N=0;
-function errEl(x){return typeof x==='string'?document.querySelector(x):x}
+function errEl(x){var el=typeof x==='string'?document.querySelector(x):x;if(el&&el.hidden&&el.previousElementSibling&&el.previousElementSibling.classList.contains('combo'))el=el.previousElementSibling;return el}
 function isField(el){return /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)}
 function errHost(el){return el.closest('label.f,div.f,fieldset')||el.parentNode}
 function clearErr(el){
@@ -2059,13 +2059,13 @@ function validateForm(){
   var errs=[],notes=[],agg={},order=[],total=0;
   var ext={};
   formLines.forEach(function(ln,i){var qt=Number(ln.qt);if(!(qt>0))return;total+=qt;var nw=ln.src==='new';if(!nw&&!ln.oilId){errs.push({m:'Pick an oil from your stock, or choose Not from stock.',el:lineSel(i)});return}var k=nw?('ext'+i):ln.oilId;if(nw)ext[k]=ln;if(!(k in agg)){agg[k]=0;order.push(k)}agg[k]=r2(agg[k]+qt)});
-  if(total<=0)errs.push({m:'Enter how many quarts you used.',el:'#lq0'});
+  if(total<=0)errs.push({m:'Enter the quarts.',el:'#lq0'});
   var rows=order.map(function(k){
     if(ext[k]){
       var el=ext[k],li=k.slice(3),br=brandDisp((el.brand||'').trim()),pr=(el.product||'').trim(),gg=gradeOf(el.gw,el.gv);
-      if(!br)errs.push({m:'Enter the brand of the new oil.',el:'#lb'+li});
+      if(!br)errs.push({m:'Enter the brand.',el:'#lb'+li});
       if(gg.err)errs.push({m:gg.err,el:gradeErrEl('lg'+li,gg.err)});
-      else if(!gg.g)errs.push({m:'Enter the weight of the new oil, like 30.',el:'#lg'+li+'-gv'});
+      else if(!gg.g)errs.push({m:'Enter the weight.',el:'#lg'+li+'-gv'});
       var nm=[br,pr,gg.g||''].filter(Boolean).join(' ');
       return {label:(nm?nm+' · ':'')+'new oil',name:nm,brand:br,product:pr,grade:gg.g||'',qt:agg[k],ext:true}}
     var o=findOil(k);if(!o)return {label:'Removed oil',qt:agg[k]};
@@ -2349,7 +2349,7 @@ document.addEventListener('click',function(e){
   else if(act==='eb-step'&&editing){var sz=+b.dataset.size;editing.sizes.forEach(function(x){if(Math.abs(x.sizeQt-sz)<1e-6)x.count=Math.max(0,x.count+(+b.dataset.d))});renderEB();var again=$('[data-act="eb-step"][data-size="'+sz+'"][data-d="'+b.dataset.d+'"]');if(again&&!again.disabled)again.focus()}
   else if(act==='eb-addsize'&&editing){
     var ns=parseFloat($('#e-newsize').value);
-    if(!(ns>0)){showErrs($('#edit-form'),[{el:'#e-newsize',m:'Enter a bottle size in quarts, like 5 or 0.95.'}]);return}
+    if(!(ns>0)){showErrs($('#edit-form'),[{el:'#e-newsize',m:'Enter the bottle size.'}]);return}
     clearErr($('#e-newsize'));ns=r2(ns);
     if(!editing.sizes.some(function(x){return Math.abs(x.sizeQt-ns)<1e-6}))editing.sizes.push({sizeQt:ns,count:1});
     editing.sizes.sort(function(a,c){return c.sizeQt-a.sizeQt});renderEB();
@@ -2483,7 +2483,7 @@ document.addEventListener('submit',function(e){
     var e=fl.e,d=$('#e-ldate').value;
     if(!/^\d{4}-\d\d-\d\d$/.test(d))fail('Pick the date of the change.','#e-ldate');
     else if(d>isoDay(new Date()))fail('The date can\'t be in the future.','#e-ldate');
-    var oe0=$('#e-lodo');if(oe0&&oe0.value.trim()!==''&&!(parseFloat(oe0.value.replace(/[^\d.]/g,''))>0))fail('Enter the odometer as a number, like 85,784, or leave it blank.','#e-lodo');
+    var oe0=$('#e-lodo');if(oe0&&oe0.value.trim()!==''&&!(parseFloat(oe0.value.replace(/[^\d.]/g,''))>0))fail('Enter a valid odometer reading.','#e-lodo');
     if(e.added){var eq0=parseFloat($('#e-lqt').value);if(!(eq0>0))fail('Enter how many quarts.','#e-lqt')}
     if(bad())return;
     e.date=d;
@@ -2509,10 +2509,10 @@ document.addEventListener('submit',function(e){
     var ev=vehicle(editing.id);if(!ev){closeDlg('#dlg-edit');return}
     var nm=$('#e-vname').value.trim(),cp2=parseFloat($('#e-vcap').value);
     var evg=getGrade('ev'),eiv=($('#e-vint')||{value:''}).value.trim();
-    if(!nm)fail('Give the vehicle a name.','#e-vname');
+    if(!nm)fail('Enter the name.','#e-vname');
     if(evg.err)fail(evg.err,gradeErrEl('ev',evg.err));
-    if(numBad('#e-vint')||(eiv!==''&&!(parseFloat(eiv)>0)))fail('Enter the interval in miles, like 5000.','#e-vint');
-    if(!(cp2>0))fail($('#e-vcap').value.trim()===''&&!numBad('#e-vcap')?'Enter the oil fill in quarts.':'Enter the oil fill as a number of quarts, like 6.','#e-vcap');
+    if(numBad('#e-vint')||(eiv!==''&&!(parseFloat(eiv)>0)))fail('Enter a valid oil change interval.','#e-vint');
+    if(!(cp2>0))fail($('#e-vcap').value.trim()===''&&!numBad('#e-vcap')?'Enter the oil fill.':'Enter a valid oil fill.','#e-vcap');
     if(bad())return;
     ev.name=nm;ev.nick=$('#e-vnick').value.trim();ev.detail=$('#e-vdetail').value.trim();ev.weight=evg.g||'';ev.notes=readNotes('#e-vnotes');ev.interval=Math.round(parseFloat($('#e-vint').value))||5000;ev.capacityQt=cp2;
     if(state.last&&state.last.vehicleId===ev.id)state.last.vehicleName=nm;
@@ -2525,10 +2525,10 @@ document.addEventListener('submit',function(e){
     var eg=getGrade('e'),op=null;
     if(!nb)fail('Enter the brand.','#e-brand');
     if(eg.err)fail(eg.err,gradeErrEl('e',eg.err));
-    else if(!eg.g)fail('Enter the weight, like 30.','#e-gv');
+    else if(!eg.g)fail('Enter the weight.','#e-gv');
     if(editing.open){
       var ol=parseFloat(editing.open.leftQt);
-      if(!(ol>0)||ol>editing.open.sizeQt+1e-9)fail('Enter quarts left between 0 and '+q(editing.open.sizeQt)+'.','#e-oleft');
+      if(!(ol>0)||ol>editing.open.sizeQt+1e-9)fail('Enter valid quarts left in the open bottle.','#e-oleft');
       else op={sizeQt:editing.open.sizeQt,leftQt:r2(ol)};
     }
     if(bad())return;
@@ -2621,11 +2621,11 @@ $('#notes-form').addEventListener('submit',function(e){
 $('#veh-form').addEventListener('submit',function(e){
   e.preventDefault();
   var name=$('#nv-name').value.trim(),cp=parseFloat($('#nv-cap').value),ng=getGrade('nv'),ivr=$('#nv-int').value.trim(),errs=[];
-  if(!name)errs.push({el:'#nv-name',m:'Give the vehicle a name.'});
+  if(!name)errs.push({el:'#nv-name',m:'Enter the name.'});
   if(ng.err)errs.push({el:gradeErrEl('nv',ng.err),m:ng.err});
-  if(numBad('#nv-int')||(ivr!==''&&!(parseFloat(ivr)>0)))errs.push({el:'#nv-int',m:'Enter the interval in miles, like 5000.'});
-  if($('#nv-cap').value.trim()===''&&!numBad('#nv-cap'))errs.push({el:'#nv-cap',m:'Enter the oil fill in quarts.'});
-  else if(!(cp>0))errs.push({el:'#nv-cap',m:'Enter the oil fill as a number of quarts, like 6.'});
+  if(numBad('#nv-int')||(ivr!==''&&!(parseFloat(ivr)>0)))errs.push({el:'#nv-int',m:'Enter a valid oil change interval.'});
+  if($('#nv-cap').value.trim()===''&&!numBad('#nv-cap'))errs.push({el:'#nv-cap',m:'Enter the oil fill.'});
+  else if(!(cp>0))errs.push({el:'#nv-cap',m:'Enter a valid oil fill.'});
   if(showErrs($('#veh-form'),errs))return;
   var v={id:uid(),name:name,nick:$('#nv-nick').value.trim(),detail:$('#nv-detail').value.trim(),weight:ng.g||'',interval:Math.round(parseFloat($('#nv-int').value))||5000,capacityQt:cp,notes:readNotes('#nv-notes')};
   state.vehicles.push(v);
@@ -2645,7 +2645,7 @@ $('#mi-form').addEventListener('submit',function(e){
   e.preventDefault();
   var v=vehicle(miVeh),mm=$('#mi-msg');if(!v){closeDlg('#dlg-mi');return}
   var n=parseFloat($('#mi-val').value.replace(/[^\d.]/g,''));
-  if(!(n>0)){mm.hidden=true;showErrs($('#mi-form'),[{el:'#mi-val',m:$('#mi-val').value.trim()?'Enter the odometer as a number, like 85,784.':'Enter the odometer reading.'}]);return}
+  if(!(n>0)){mm.hidden=true;showErrs($('#mi-form'),[{el:'#mi-val',m:$('#mi-val').value.trim()?'Enter a valid odometer reading.':'Enter the odometer reading.'}]);return}
   n=Math.round(n);var cm=curMiles(v);
   if(cm&&n<cm.mi&&!miConfirm){miConfirm=true;mm.hidden=false;mm.style.color='var(--warn)';mm.textContent='That\'s lower than '+fmtMi(cm.mi)+'. Save again to use it anyway.';$('#mi-submit').textContent='Use '+fmtMi(n);return}
   v.mileage={mi:n,date:isoDay(new Date())};state.last=null;
@@ -2677,15 +2677,15 @@ $('#add-form').addEventListener('submit',function(e){
     var brand=$('#a-brand').value.trim(),prod=$('#a-prod').value.trim(),gr=getGrade('a');
     if(!brand)errs.push({el:'#a-brand',m:'Enter the brand.'});
     if(gr.err)errs.push({el:gradeErrEl('a',gr.err),m:gr.err});
-    else if(!gr.g)errs.push({el:'#a-gv',m:'Enter the weight, like 30.'});
+    else if(!gr.g)errs.push({el:'#a-gv',m:'Enter the weight.'});
     spec={vehicleId:addVeh,brand:brand,product:prod,grade:gr.g};
   }
-  if(!(size>0))errs.push(ao.size==='o'?{el:'#a-osize',m:'Enter the bottle size, like 5 or 0.95.'}:{el:'#ao-sizes',m:'Pick a bottle size.'});
+  if(!(size>0))errs.push(ao.size==='o'?{el:'#a-osize',m:'Enter the bottle size.'}:{el:'#ao-sizes',m:'Pick a bottle size.'});
   var openRaw=$('#a-open').value.trim(),openLeft=null;
   if((openRaw!==''||numBad('#a-open'))&&!(o&&o.open)){
     var ov=parseFloat(openRaw);
-    if(!(ov>0))errs.push({el:'#a-open',m:'Enter a number of quarts, like 2.5, or leave it blank.'});
-    else if(size>0&&ov>size+1e-9)errs.push({el:'#a-open',m:'The open one can hold up to '+q(size)+' qt.'});
+    if(!(ov>0))errs.push({el:'#a-open',m:'Enter valid quarts left in the open one.'});
+    else if(size>0&&ov>size+1e-9)errs.push({el:'#a-open',m:'Quarts left can\'t be more than the bottle size.'});
     else openLeft=r2(ov);
   }
   if(showErrs($('#add-form'),errs))return;
@@ -2888,7 +2888,7 @@ function init(){
   $('#share-form').addEventListener('submit',function(e){
     e.preventDefault();var em=$('#sh-email').value.trim().toLowerCase();
     if(!em){showErrs($('#share-form'),[{el:'#sh-email',m:'Enter an email address.'}]);return}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){showErrs($('#share-form'),[{el:'#sh-email',m:'Enter an email like name@example.com.'}]);return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){showErrs($('#share-form'),[{el:'#sh-email',m:'Enter a valid email address.'}]);return}
     if(em===myEmail||em===ownerEmail||shMembers.some(function(m){return m.email===em})){showErrs($('#share-form'),[{el:'#sh-email',m:'That email already has access.'}]);return}
     var b=$('#sh-add');b.disabled=true;
     var rl=$('#sh-role').value;sb.from('garage_members').insert(rl==='read'?{owner_id:gid,email:em,owner_email:ownerEmail||myEmail,role:'read'}:{owner_id:gid,email:em,owner_email:ownerEmail||myEmail}).then(function(r){
