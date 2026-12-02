@@ -927,7 +927,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   <div class="dlg-body" id="edit-body"></div>
 </dialog>
 
-<dialog id="dlg-del" aria-labelledby="dd-title">
+<dialog id="dlg-del" aria-labelledby="dd-title" tabindex="-1">
   <div class="dlg-head"><h3 id="dd-title">Delete</h3><button type="button" class="xbtn" data-act="dlg-close" data-id="del" aria-label="Close">&times;</button></div>
   <div class="dlg-body"><p class="dlg-sub" id="dd-msg"></p>
     <div class="dlg-acts"><button type="button" class="btn danger" data-act="del-go" id="dd-go">Delete</button><button type="button" class="btn" data-act="dlg-close" data-id="del" id="dd-cancel">Cancel</button></div>
@@ -2297,7 +2297,7 @@ function saveFile(name,text){
 }
 function askDelete(title,msg,label,fn){
   delAction=fn;$('#dd-title').textContent=title;$('#dd-msg').textContent=msg;$('#dd-go').textContent=label;
-  showDlg('#dlg-del');$('#dd-cancel').focus();
+  showDlg('#dlg-del');$('#dlg-del').focus();
 }
 
 /* ---------- events ---------- */
