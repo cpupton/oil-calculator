@@ -632,7 +632,8 @@ dialog.croppage::backdrop{background:var(--card)}
 .imp .assignrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;font-size:15px}
 .assign{width:auto;max-width:100%}
 
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(480px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:12px 8px 12px 14px;background:#1F1F1E;color:#F2F2F2;border:1px solid rgba(255,255,255,.1);border-radius:10px;font:500 15px/1.35 var(--f-body);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:toastIn .22s ease-out}.toast[popover]{inset:auto;top:calc(12px + env(safe-area-inset-top,0px));left:50%;margin:0;overflow:visible}.toast[popover]:not(:popover-open){display:none}.toast.out{animation:toastOut .18s ease-in forwards}@keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes toastOut{to{opacity:0;transform:translate(-50%,-14px)}}@media (prefers-reduced-motion:reduce){.toast,.toast.out{animation:none}}.toast .t-ic{flex:none;display:grid;place-items:center;width:22px;height:22px;color:#3DD47A}.toast.err .t-ic{color:#F07563}.toast .t-msg{flex:1;min-width:0;overflow-wrap:break-word}.toast .t-x{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:-6px 0;padding:0;background:none;border:0;border-radius:8px;color:#A8A8A4;cursor:pointer}.toast .t-x:hover{background:rgba(255,255,255,.08);color:#F2F2F2}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(480px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:12px 8px 12px 14px;background:#1F1F1E;color:#F2F2F2;border:1px solid rgba(255,255,255,.1);border-radius:10px;font:500 15px/1.35 var(--f-body);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:toastIn .22s ease-out}.toast[popover]{inset:auto;top:calc(12px + env(safe-area-inset-top,0px));left:50%;margin:0;overflow:visible}.toast[popover]:not(:popover-open){display:none}.toast.out{animation:toastOut .18s ease-in forwards}@keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes toastOut{to{opacity:0;transform:translate(-50%,-14px)}}@media (prefers-reduced-motion:reduce){.toast,.toast.out{animation:none}}.toast .t-ic{flex:none;display:grid;place-items:center;width:22px;height:22px;color:#3DD47A}.toast.err .t-ic{color:#F07563}.toast .t-undo{flex:none;height:36px;margin:-6px 0;padding:0 10px;background:none;border:0;border-radius:8px;color:#F6A35A;font:700 15px var(--f-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.toast .t-undo[hidden]{display:none}
+.toast .t-msg{flex:1;min-width:0;overflow-wrap:break-word}.toast .t-x{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:-6px 0;padding:0;background:none;border:0;border-radius:8px;color:#A8A8A4;cursor:pointer}.toast .t-x:hover{background:rgba(255,255,255,.08);color:#F2F2F2}
 .toast[hidden]{display:none}
 @media (max-width:420px){
   .row2{grid-template-columns:1fr}
@@ -952,7 +953,7 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
   </div>
 </dialog>
 
-<div id="toast" class="toast" role="status" hidden><span class="t-ic" aria-hidden="true"></span><span class="t-msg"></span><button type="button" class="t-x" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="toast" class="toast" role="status" hidden><span class="t-ic" aria-hidden="true"></span><span class="t-msg"></span><button type="button" class="t-undo" hidden>Undo</button><button type="button" class="t-x" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <input type="file" id="photo-file" class="sr" accept="image/*" tabindex="-1" aria-hidden="true">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1523,6 +1524,7 @@ function toast(msg,kind){
   t.classList.toggle('err',err);t.classList.remove('out');
   t.querySelector('.t-ic').innerHTML=kind==='lock'?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>':err?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>';
   t.querySelector('.t-msg').textContent=msg;
+  t.querySelector('.t-undo').hidden=kind!=='undo';if(kind!=='undo')undoSnap=null;
   if(!t.hidden){t.style.animation='none';void t.offsetWidth;t.style.animation=''}
   t.hidden=false;toastTop(t);clearTimeout(toast.t);clearTimeout(toast.h);toast.t=setTimeout(toastHide,6500);
 }
@@ -1536,6 +1538,21 @@ function toastTop(t){
 }
 /* when that dialog closes, bring a still-visible toast back out to the page */
 document.addEventListener('close',function(e){var t=$('#toast');if(t&&!t.hidden&&e.target.tagName==='DIALOG'&&e.target.contains(t))toastTop(t)},true);
+/* Undo for saves: keep the garage as it was right before the save; the toast's Undo puts it back */
+var undoSnap=null;
+function toastU(msg,before){toast(msg,'undo');undoSnap=before||null}
+function undoSave(){if(!undoSnap)return;state=JSON.parse(undoSnap);undoSnap=null;menuId=null;if(scope!=='all'&&scope!=='none'&&!vehicle(scope))scope='all';resetForm();save();toast('Undone.')}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#toast .t-undo'))undoSave()});
+/* what a save did to stock, in words */
+function stockMsg(before){
+  var b;try{b=JSON.parse(before)}catch(x){return ''}
+  var gone=[],back=[];
+  arr(b.oils).forEach(function(ob){var o=findOil(ob.id),d=r2((o?oilTotal(o):0)-oilTotal(ob));if(Math.abs(d)<0.01)return;(d>0?back:gone).push(q(Math.abs(d))+' qt of '+oilLabel(ob))});
+  arr(b.filters).forEach(function(fb){var fl=findFilter(fb.id),d=(fl?filterLeft(fl):0)-filterLeft(fb);if(!d)return;(d>0?back:gone).push(Math.abs(d)+' '+filterName(fb))});
+  var j=function(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]},out=[];
+  if(gone.length)out.push(j(gone)+' taken from stock');if(back.length)out.push(j(back)+' back in stock');
+  var t=out.join('. ');return t?t.charAt(0).toUpperCase()+t.slice(1)+'.':'';
+}
 function toastHide(){var t=$('#toast');if(t.hidden)return;clearTimeout(toast.t);t.classList.add('out');clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true;t.classList.remove('out');if(t.popover)try{t.hidePopover()}catch(x){}},matchMedia('(prefers-reduced-motion: reduce)').matches?0:180)}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#toast .t-x'))toastHide()});
 
@@ -2355,7 +2372,7 @@ function renderImport(){
     +'<div class="acts"><button type="button" class="btn primary" data-act="imp-add">Add to my stock</button><button type="button" class="btn" data-act="imp-cancel">Cancel</button></div></div>';
 }
 function applyImport(){
-  if(!pending||!pending.items)return;
+  if(!pending||!pending.items)return;var before=JSON.stringify(state);
   var pv=arr(pending.vehicles),n=pending.items.length+pending.filters.length+pv.length,sel=$('#imp-assign'),assign=sel?sel.value:(pending.assign||'');
   if(assign&&!vehicle(assign))assign='';
   var created=[],vset=[];
@@ -2374,7 +2391,7 @@ function applyImport(){
   });
   pending.filters.forEach(function(f){mergeFilter({vehicleId:f.vehicleName?resolveVehicle(f.vehicleName,created):assign,brand:f.brand,partNo:f.partNo,qty:f.qty,used:f.used})});
   state.last=null;pending=null;resetForm();closeDlg('#dlg-load');save();
-  toast(n+plural(n,' row',' rows')+' loaded.'+(created.length?' Added '+created.join(', ')+'. Set its oil fill under the vehicle.':''));
+  toastU(n+plural(n,' row',' rows')+' loaded.'+(created.length?' Added '+created.join(', ')+'. Set its oil fill under the vehicle.':''),before);
 }
 
 /* ---------- exports ---------- */
@@ -2569,7 +2586,7 @@ document.addEventListener('input',function(e){
 document.addEventListener('submit',function(e){
   var f=e.target;
   if(f.id!=='edit-form'||!editing)return;
-  e.preventDefault();
+  e.preventDefault();var before=JSON.stringify(state);
   var errs=[],fail=function(m,el){errs.push({el:el,m:m})},bad=function(){return showErrs(f,errs)};
   if(editing.kind==='log'){
     var fl=findLog(editing.id);if(!fl){closeDlg('#dlg-edit');return}
@@ -2596,10 +2613,10 @@ document.addEventListener('submit',function(e){
     var fb=$('#e-lfb');if(fb&&e.filter){var b2=brandDisp(fb.value.trim()),p2=$('#e-lfp').value.trim(),n2=[b2,p2].filter(Boolean).join(' ');e.filter.brand=b2;e.filter.partNo=p2;e.filter.name=n2;e.filter.label=(n2||'Filter')+' (not from stash)'}
     recomputeLast(fl.v);state.last=null;
     var cm=curMiles(fl.v);if(e.odo&&(!cm||e.odo>cm.mi))fl.v.mileage={mi:e.odo,date:e.date};
-    closeDlg('#dlg-edit');save();toast('Entry updated.');return;
+    closeDlg('#dlg-edit');save();toastU(('Entry updated. '+stockMsg(before)).trim(),before);return;
   }
   if(editing.kind==='veh'){
-    var ev=vehicle(editing.id);if(!ev){closeDlg('#dlg-edit');return}
+    var ev=vehicle(editing.id);if(!ev){closeDlg('#dlg-edit');return}var evWas=JSON.parse(JSON.stringify(ev));
     var nm=$('#e-vname').value.trim(),cp2=parseFloat($('#e-vcap').value);
     var evg=getGrade('ev'),eiv=($('#e-vint')||{value:''}).value.trim();
     if(!nm)fail('Enter the name.','#e-vname');
@@ -2609,11 +2626,12 @@ document.addEventListener('submit',function(e){
     if(bad())return;
     ev.name=nm;ev.nick=$('#e-vnick').value.trim();ev.detail=$('#e-vdetail').value.trim();ev.weight=evg.g||'';ev.notes=readNotes('#e-vnotes');ev.interval=Math.round(parseFloat($('#e-vint').value))||5000;ev.capacityQt=cp2;
     if(state.last&&state.last.vehicleId===ev.id)state.last.vehicleName=nm;
-    closeDlg('#dlg-edit');resetForm();save();toast(nm+' updated.');return;
+    var chg=[['name','name'],['nick','nickname'],['detail','engine or trim'],['weight','oil weight'],['interval','oil change interval'],['capacityQt','oil fill'],['notes','notes']].filter(function(k){return String(evWas[k[0]]||'')!==String(ev[k[0]]||'')}).map(function(k){return k[1]});
+    closeDlg('#dlg-edit');resetForm();save();toastU(chg.length?vtitle(ev)+' updated: '+(chg.length>1?chg.slice(0,-1).join(', ')+' and '+chg[chg.length-1]:chg[0])+'.':'No changes to '+vtitle(ev)+'.',before);return;
   }
   var veh=$('#e-veh').value;if(veh&&!vehicle(veh))veh='';
   if(editing.kind==='oil'){
-    var o=findOil(editing.id);if(!o){closeDlg('#dlg-edit');return}
+    var o=findOil(editing.id);if(!o){closeDlg('#dlg-edit');return}var wasQt=oilTotal(o);
     var nb=$('#e-brand').value.trim(),np=$('#e-prod').value.trim();
     var eg=getGrade('e'),op=null;
     if(!nb)fail('Enter the brand.','#e-brand');
@@ -2630,14 +2648,14 @@ document.addEventListener('submit',function(e){
     o.sizes=editing.sizes.filter(function(x){return x.count>0}).sort(function(a,c){return c.sizeQt-a.sizeQt});
     o.open=op;
     state.last=null;closeDlg('#dlg-edit');save();
-    toast(oilLabel(o)+': '+q(oilTotal(o))+' qt on hand.');
+    toastU(oilLabel(o)+' updated. '+q(oilTotal(o))+' qt on hand'+(Math.abs(oilTotal(o)-wasQt)>0.001?' (was '+q(wasQt)+')':'')+'.',before);
   }else{
-    var fl=findFilter(editing.id);if(!fl){closeDlg('#dlg-edit');return}
+    var fl=findFilter(editing.id);if(!fl){closeDlg('#dlg-edit');return}var wasHave=filterLeft(fl);
     var have=parseInt($('#e-have').textContent,10);
     if(!(have>=0)){fail('Enter how many filters are on hand.','#e-have');bad();return}
     fl.qty=r2((fl.used||0)+have);fl.vehicleId=veh;
     state.last=null;closeDlg('#dlg-edit');save();
-    toast(filterName(fl)+': '+q(have)+' on hand.');
+    toastU(filterName(fl)+' updated. '+q(have)+' on hand'+(have!==wasHave?' (was '+q(wasHave)+')':'')+'.',before);
   }
 });
 
@@ -2661,6 +2679,7 @@ form.addEventListener('input',function(e){
 form.addEventListener('submit',function(e){
   e.preventDefault();
   var v=validateForm();if(showErrs($('#log-form'),v.errs))return;
+  var before=logEdit?logEdit.backup:JSON.stringify(state);
   if(logNoStock){
     var pv=vehicle(formVeh);if(!pv){setLog(false);return}
     var pd=$('#f-date').value,ptd=isoDay(new Date());if(!/^\d{4}-\d\d-\d\d$/.test(pd)||pd>ptd)pd=ptd;
@@ -2671,7 +2690,7 @@ form.addEventListener('submit',function(e){
       filter:v.filter?(v.filter.ext?{label:(v.filter.name||'Filter')+' (not from stash)',ext:true,name:v.filter.name||'',brand:v.filter.brand||'',partNo:v.filter.partNo||''}:{filterId:formFilter,label:v.filter.label}):null};
     pv.log.push(pe);var wasEdit=!!logEdit;if(wasEdit)swapEdited(pv,pe);recomputeLast(pv);state.last=null;
     var pcm=curMiles(pv);if(pe.odo&&(!pcm||pe.odo>pcm.mi))pv.mileage={mi:pe.odo,date:pd};
-    logOpen=false;logPast=false;logNoStock=false;closeDlg('#dlg-log');resetForm();save();renderLogSum();toast(wasEdit?'Entry updated.':'Added to history.');return;
+    logOpen=false;logPast=false;logNoStock=false;closeDlg('#dlg-log');resetForm();save();renderLogSum();toastU(((wasEdit?'Entry updated. ':'Added to history. ')+stockMsg(before)).trim(),before);return;
   }
   var snaps=[];
   v.rows.forEach(function(r){
@@ -2704,18 +2723,18 @@ form.addEventListener('submit',function(e){
   state.last={total:v.total,oils:snaps,filters:fsnap,filterLabel:f?filterName(f):(v.filter&&v.filter.ext?(v.filter.name||'a filter')+' (not from stash)':''),vehicleId:formVeh,vehicleName:vname(formVeh),vchg:vchg,kind:logMode,logId:logId};
   var edited=false;if(logEdit&&vv){var ne=arr(vv.log).filter(function(x){return x.id===logId})[0];swapEdited(vv,ne);recomputeLast(vv);state.last=null;edited=true}
   var veh=formVeh,wasPast=logPast;logOpen=false;closeDlg('#dlg-log');resetForm();save();renderLogSum();
-  if(edited)toast('Entry updated.');
-  else if(wasPast)toast('Added to history.');
-  else if(vehicle(veh)){var cv=coverage(veh);toast('Logged '+q(v.total)+' qt. '+cv.covered+plural(cv.covered,' change',' changes')+' covered for '+vname(veh)+'.')}
-  else toast('Logged '+q(v.total)+' qt.');
+  if(edited)toastU(('Entry updated. '+stockMsg(before)).trim(),before);
+  else if(wasPast)toastU(('Added to history. '+stockMsg(before)).trim(),before);
+  else if(vehicle(veh)){var cv=coverage(veh);toastU('Logged '+q(v.total)+' qt. '+cv.covered+plural(cv.covered,' change',' changes')+' covered for '+vname(veh)+'.',before)}
+  else toastU('Logged '+q(v.total)+' qt.',before);
 });
 
 $('#notes-form').addEventListener('submit',function(e){
-  e.preventDefault();var v=vehicle(notesVeh);closeDlg('#dlg-notes');if(!v)return;
-  v.notes=readNotes('#nt-ed');save();toast('Notes saved.');
+  e.preventDefault();var v=vehicle(notesVeh);closeDlg('#dlg-notes');if(!v)return;var before=JSON.stringify(state);
+  v.notes=readNotes('#nt-ed');save();toastU('Notes saved for '+vtitle(v)+'.',before);
 });
 $('#veh-form').addEventListener('submit',function(e){
-  e.preventDefault();
+  e.preventDefault();var before=JSON.stringify(state);
   var name=$('#nv-name').value.trim(),cp=parseFloat($('#nv-cap').value),ng=getGrade('nv'),ivr=$('#nv-int').value.trim(),errs=[];
   if(!name)errs.push({el:'#nv-name',m:'Enter the name.'});
   if(ng.err)errs.push({el:gradeErrEl('nv',ng.err),m:ng.err});
@@ -2727,7 +2746,7 @@ $('#veh-form').addEventListener('submit',function(e){
   state.vehicles.push(v);
   ['#nv-name','#nv-detail','#nv-nick'].forEach(function(s){$(s).value=''});
   closeDlg('#dlg-veh');setScope(v.id);resetForm();save();
-  toast(name+' added. Use Add oil or filters to load its stock.');
+  toastU(name+' added. Use Add oil or filters to load its stock.',before);
 });
 
 $('#dlg-log').addEventListener('close',function(){logNoStock=false;if(logEdit){var le=logEdit;logEdit=null;if(!le.saved){state=JSON.parse(le.backup);dirty=false;logOpen=false;logPast=false;resetForm();renderAll();renderLogSum();return}}if(logOpen){logOpen=false;logPast=false;resetForm();renderLines();renderFilterSelect();updateFormPreview();renderLogSum();var sb=$('[data-act="log-start"]');if(sb)sb.focus()}});
@@ -2738,7 +2757,7 @@ function stickTop(){return parseFloat(getComputedStyle($('#vbar-wrap')).top)||0}
 (function(){var vb=$('#vbar-wrap'),t=false;function chk(){t=false;vb.classList.toggle('stuck',window.scrollY>0&&vb.getBoundingClientRect().top<=stickTop()+0.5)}window.addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(chk)}},{passive:true});chk()})();
 $('#mi-val').addEventListener('input',function(){if(miConfirm){miConfirm=false;$('#mi-msg').hidden=true;$('#mi-submit').textContent='Save'}});
 $('#mi-form').addEventListener('submit',function(e){
-  e.preventDefault();
+  e.preventDefault();var before=JSON.stringify(state);
   var v=vehicle(miVeh),mm=$('#mi-msg');if(!v){closeDlg('#dlg-mi');return}
   var n=parseFloat($('#mi-val').value.replace(/[^\d.]/g,''));
   if(!(n>0)){mm.hidden=true;showErrs($('#mi-form'),[{el:'#mi-val',m:$('#mi-val').value.trim()?'Enter a valid odometer reading.':'Enter the odometer reading.'}]);return}
@@ -2751,7 +2770,7 @@ $('#mi-form').addEventListener('submit',function(e){
   if(remind)v.remindedFor=key;
   closeDlg('#dlg-mi');save();
   if(remind){$('#rem-kick').textContent=vkick(v);$('#rem-msg').innerHTML='Friendly reminder, it\'s <b>'+esc(Math.round(since).toLocaleString('en-US'))+' miles</b> since your last oil change.';showDlg('#dlg-rem');var dr=$('#dlg-rem');dr.scrollTop=0;dr.focus()}
-  else toast(v.name+' is at '+fmtMi(n)+'.');
+  else toastU(vtitle(v)+' is at '+fmtMi(n)+'.',before);
 });
 ['#dlg-load','#dlg-edit','#dlg-del','#dlg-log','#dlg-veh','#dlg-mi','#dlg-photo','#dlg-rem'].forEach(function(sel){var d=$(sel);d.addEventListener('click',function(e){if(e.target===d)closeDlg(sel)})});
 $('#dlg-edit').addEventListener('close',function(){editing=null});
@@ -2766,7 +2785,7 @@ var drop=$('#drop');
 drop.addEventListener('drop',function(e){handleFile(e.dataTransfer&&e.dataTransfer.files[0])});
 
 $('#add-form').addEventListener('submit',function(e){
-  e.preventDefault();
+  e.preventDefault();var before=JSON.stringify(state);
   var o=ao.oilId==='new'?null:findOil(ao.oilId),errs=[],spec=null;
   var size=ao.size==='o'?parseVolumeQt($('#a-osize').value+' '+$('#a-ounit').value):ao.size;
   if(!o){
@@ -2792,18 +2811,18 @@ $('#add-form').addEventListener('submit',function(e){
   if(openLeft!=null)o.open={sizeQt:r2(size),leftQt:openLeft};
   state.last=null;$('#a-open').value='';var added=Math.max(0,sealed)+(openLeft!=null?1:0);ao.count=1;ao.oilId='new';
   closeDlg('#dlg-load');resetForm();save();
-  if(!added)toast('Saved. '+oilLabel(o)+' is now used by '+[vidOf(o)].concat(alsoOf(o)).map(vname).filter(Boolean).join(', ')+'. Still '+q(oilTotal(o))+' qt on hand.');
-  else toast('Added '+added+' × '+cName(size)+' to '+oilLabel(o)+'. '+q(oilTotal(o))+' qt on hand.');
+  if(!added)toastU('Saved. '+oilLabel(o)+' is now used by '+[vidOf(o)].concat(alsoOf(o)).map(vname).filter(Boolean).join(', ')+'. Still '+q(oilTotal(o))+' qt on hand.');
+  else toastU('Added '+added+' × '+cName(size)+' to '+oilLabel(o)+'. '+q(oilTotal(o))+' qt on hand.',before);
 });
 $('#flt-form').addEventListener('submit',function(e){
-  e.preventDefault();
+  e.preventDefault();var before=JSON.stringify(state);
   var brand=$('#b-brand').value.trim(),part=$('#b-part').value.trim(),qty=parseInt($('#b-qty').textContent,10),errs=[];
   if(!brand)errs.push({el:'#b-brand',m:'Enter the brand.'});
   if(!part)errs.push({el:'#b-part',m:'Enter the part number.'});
   if(!(qty>0))errs.push({el:'#b-qty',m:'Enter how many filters you have.'});
   if(showErrs($('#flt-form'),errs))return;
-  state.last=null;mergeFilter({vehicleId:fltVeh,brand:brand,partNo:part,qty:qty});
-  $('#b-qty').textContent='1';$('[data-t="b-qty"][data-d="-1"]').disabled=true;filterPicked=false;formFilter='';fltStock='';closeDlg('#dlg-load');save();toast('Added '+r2(qty)+plural(qty,' filter',' filters')+'.');
+  state.last=null;mergeFilter({vehicleId:fltVeh,brand:brand,partNo:part,qty:qty});var mf=state.filters.filter(function(x){return (x.vehicleId||'')===(fltVeh||'')&&keyOf(x.brand)===keyOf(brand)&&keyOf(x.partNo)===keyOf(part)})[0];
+  $('#b-qty').textContent='1';$('[data-t="b-qty"][data-d="-1"]').disabled=true;filterPicked=false;formFilter='';fltStock='';closeDlg('#dlg-load');save();toastU('Added '+r2(qty)+' '+(mf?filterName(mf):plural(qty,'filter','filters'))+'.'+(mf?' '+q(filterLeft(mf))+' on hand.':''),before);
 });
 
 /* ---------- boot ---------- */
