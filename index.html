@@ -284,8 +284,13 @@ textarea:hover{border-color:var(--rule)}
 textarea:focus{border-color:var(--accent);outline:none}
 textarea::placeholder{color:#A8A8A3}
 .hlist{display:grid;gap:10px}
-.hrow{position:relative;display:flex;align-items:flex-start;padding:12px 40px 12px 16px;background:var(--surface);border-radius:12px}
+.hrow{position:relative;display:flex;align-items:flex-start;padding:12px 16px;background:var(--surface);border-radius:12px}
 .hrow.open{z-index:4}
+.hrow .h-main{cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.hrow:has(.h-main:active){background:color-mix(in srgb,var(--surface) 88%,var(--ink) 12%)}
+.hv{display:grid;margin:0}.hv>div{display:grid;gap:3px;padding:12px 0;border-bottom:1px solid var(--line)}.hv>div:first-child{padding-top:0}
+.hv dt{font:500 13px var(--f-body);color:var(--muted)}.hv dd{margin:0;font:500 16px/1.4 var(--f-body);color:var(--ink);overflow-wrap:anywhere}
+.hv .hv-sub{display:block;font:400 14px var(--f-body);color:var(--muted)}.hv .hv-notes{white-space:pre-wrap}
 .hrow .dots{position:absolute;top:2px;right:2px}
 .hrow .menu{top:46px;right:6px}
 .h-main{flex:1;min-width:0;display:grid;gap:3px}
@@ -332,7 +337,7 @@ input:focus,select:focus{border-color:var(--accent);outline:none}
 .sh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .sh-row:first-child{border-top:1px solid var(--line)}
 .sh-row small{color:var(--muted)}
-.vdel{justify-self:center;align-self:center;justify-content:center;margin:8px auto 0;text-align:center}@media (min-width:641px){#dlg-edit .vdel,#dlg-notes .vdel{order:2}}.vdel[hidden]{display:none}
+.vdel{justify-self:center;align-self:center;justify-content:center;margin:8px auto 0;text-align:center}@media (min-width:641px){#dlg-edit .vdel,#dlg-notes .vdel,#dlg-hv .vdel{order:2}}.vdel[hidden]{display:none}
 /* field errors */
 input.invalid,select.invalid,textarea.invalid{border-color:var(--low)!important}
 .invalid:not(input):not(select):not(textarea){outline:1.5px solid var(--low);outline-offset:4px;border-radius:12px}
@@ -669,7 +674,7 @@ dialog.croppage::backdrop{background:var(--card)}
 .auth-err{color:var(--low)!important;font-size:14px!important}
 .m-gh{display:block;padding:10px 14px 4px;font:600 12px var(--f-body);color:var(--muted)}
 .app-menu .gcards{display:grid;gap:8px;padding:0 4px 4px}.menu button.gpick{display:flex;align-items:center;gap:12px;min-height:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}.menu button.gpick[aria-checked=true]{padding:11px;border:2px solid var(--accent);background:var(--accent-soft)}.gpick .gic{flex:none;color:var(--muted)}.gpick[aria-checked=true] .gic{color:var(--accent-ink)}.gpick .gtx{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}.gpick .gnm{display:block;font:600 16px/1.2 var(--f-body);color:var(--ink);overflow-wrap:break-word}.gpick .gow{display:block;grid-column:1/-1;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.app-menu .gpick .gnm{grid-column:1}.app-menu .gpick .gchk{grid-column:2}.app-menu .gpick .gow{grid-column:1/-1}.gpick .gchk{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#000}.m-gsep{display:block;height:1px;margin:6px 8px;background:var(--line)}
-body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-start"],body.ro [data-act="open-load"],body.ro [data-act="hist-add"],body.ro [data-act="mi-open"],body.ro [data-act="notes-edit"],body.ro [data-act="notes-del"],body.ro [data-act="rm-filter"],body.ro [data-act="rm-log"],body.ro [data-act="rm-oil"],body.ro [data-act="undo"],body.ro [data-act="open-import"],body.ro [data-act="veh-photo"],body.ro [data-act="veh-photo-rm"],body.ro [data-act="photo-crop"],body.ro [data-act="del-veh"]{opacity:.45!important;cursor:not-allowed}
+body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-start"],body.ro [data-act="open-load"],body.ro [data-act="hist-add"],body.ro [data-act="hv-edit"],body.ro [data-act="mi-open"],body.ro [data-act="notes-edit"],body.ro [data-act="notes-del"],body.ro [data-act="rm-filter"],body.ro [data-act="rm-log"],body.ro [data-act="rm-oil"],body.ro [data-act="undo"],body.ro [data-act="open-import"],body.ro [data-act="veh-photo"],body.ro [data-act="veh-photo-rm"],body.ro [data-act="photo-crop"],body.ro [data-act="del-veh"]{opacity:.45!important;cursor:not-allowed}
 .sh-row:has(.sh-r){flex-wrap:wrap;row-gap:4px;padding:10px 0}.sh-row>span:first-child{flex:1 1 190px;min-width:0}.sh-row .sh-r{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}.sh-row select{height:40px;width:auto;padding:0 34px 0 12px;background-position:right 10px center;font-size:15px;border-radius:10px}
 .app-menu .who{display:block;padding:10px 14px 6px;font:500 13px var(--f-body);color:var(--muted);overflow-wrap:anywhere}
 .cur-note{padding:12px 14px;border-radius:12px;background:var(--surface);font-size:14px;color:var(--muted)}
@@ -925,6 +930,16 @@ body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-st
 <dialog id="dlg-edit" class="sheet" aria-labelledby="de-title">
   <div class="dlg-head"><h3 id="de-title">Edit</h3><button type="button" class="xbtn" data-act="dlg-close" data-id="edit" aria-label="Close">&times;</button></div>
   <div class="dlg-body" id="edit-body"></div>
+</dialog>
+
+<dialog id="dlg-hv" class="sheet" aria-labelledby="hv-title" tabindex="-1">
+  <div class="dlg-head"><div><p class="kicker" id="hv-kick"></p><h3 id="hv-title">Oil change</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="hv" aria-label="Close">&times;</button></div>
+  <div class="dlg-body">
+    <div class="stack">
+      <dl class="hv" id="hv-body"></dl>
+      <div class="dlg-acts"><button type="button" class="btn primary" data-act="hv-edit" id="hv-edit">Edit</button><button type="button" class="btn" data-act="dlg-close" data-id="hv">Close</button></div>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="dlg-del" aria-labelledby="dd-title" tabindex="-1">
@@ -1843,6 +1858,24 @@ function returnOil(o,qt){
   while(left>=size-1e-9){addCount(o,size,1);left=r2(left-size)}
   if(left>0)o.open={sizeQt:size,leftQt:left};
 }
+/* read-only view of one history entry; Edit and Delete from there */
+var hvId=null;
+document.addEventListener('close',function(){requestAnimationFrame(function(){var a=document.activeElement;if(a&&a.classList&&a.classList.contains('h-main'))a.blur()})},true);
+function openHistView(id){
+  var fl=findLog(id);if(!fl)return;var e=fl.e,top=e.kind==='topoff';hvId=id;
+  var clean=function(t){return String(t||'').replace(/\s*\(not from stash\)$/,'')};
+  var row=function(k,v){return '<div><dt>'+k+'</dt><dd>'+v+'</dd></div>'};
+  var since='';if(!top&&e.odo>0){var fa=logSorted(fl.v).filter(function(x){return x.kind!=='topoff'&&x.odo>0}).reverse(),i=fa.indexOf(e);if(i>0)since=' <span class="hv-sub">+'+esc(fmtMi(e.odo-fa[i-1].odo))+' since the change before</span>'}
+  var h=row('Date',esc(fmtDate(e.date)))+row('Odometer',e.odo?esc(fmtMi(e.odo))+since:'Not entered');
+  var oils=arr(e.oils);
+  oils.forEach(function(x,i){var l=clean(x.label);h+=row(oils.length>1?'Oil '+(i+1):'Oil',esc(q(x.qt)+' qt'+(l&&l.toLowerCase()!=='oil'?' '+l:''))+(e.past?'':'<span class="hv-sub">'+(x.ext?'Not from stock':(x.oilId?'From stock':''))+'</span>'))});
+  if(oils.length>1)h+=row('Total oil',esc(q(e.total)+' qt'));
+  if(!top)h+=row('Filter',e.filter?esc(clean(e.filter.label))+(e.past?'':'<span class="hv-sub">'+(e.filter.ext?'Not from stock':(e.filter.filterId?'From stock':''))+'</span>'):'No filter');
+  if(e.notes)h+=row('Notes','<span class="hv-notes">'+esc(e.notes)+'</span>');
+  $('#hv-kick').textContent=vtitle(fl.v);$('#hv-title').textContent=top?'Top-off':'Oil change';
+  $('#hv-body').innerHTML=h;
+  showDlg('#dlg-hv');var d=$('#dlg-hv');d.scrollTop=0;d.focus();
+}
 function logLine(e){
   var clean=function(t){return String(t||'').replace(/\s*\(not from stash\)$/,'')};
   var oils=arr(e.oils).map(function(x){var l=clean(x.label);return q(x.qt)+' qt'+(l&&l!=='oil'&&l!=='Oil'?' '+l:'')}).join(' + ');
@@ -1860,8 +1893,8 @@ function renderHistory(){
   $('#hist').innerHTML=shown.map(function(e){
     var open=menuId===e.id,top=e.kind==='topoff',since='';
     if(!top&&e.odo>0){var i=fullsAsc.indexOf(e);if(i>0)since=' · +'+fmtMi(e.odo-fullsAsc[i-1].odo)}
-    return '<article class="hrow'+(top?' tpo':'')+(open?' open':'')+'"><div class="h-main"><p class="h-t"><b>'+(top?'Top-off · ':'')+esc(fmtDate(e.date))+'</b></p>'+(e.odo?'<p class="h-d">'+fmtMi(e.odo)+esc(since)+'</p>':'')
-      +'<p class="h-d">'+esc(logLine(e))+'</p>'+(e.notes?'<p class="h-n">'+esc(String(e.notes).split(/\n/)[0])+'</p>':'')+'</div>'+dotsBtn(e.id,'this entry',open)+(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="edit" data-kind="log" data-id="'+esc(e.id)+'">Edit</button><button type="button" role="menuitem" class="del" data-act="rm-log" data-id="'+esc(e.id)+'">Delete</button></div>':'')+'</article>';
+    return '<article class="hrow'+(top?' tpo':'')+(open?' open':'')+'"><div class="h-main" role="button" tabindex="0" data-act="hist-view" data-id="'+esc(e.id)+'" aria-label="View '+(top?'top-off':'oil change')+' on '+esc(fmtDate(e.date))+'"><p class="h-t"><b>'+(top?'Top-off · ':'')+esc(fmtDate(e.date))+'</b></p>'+(e.odo?'<p class="h-d">'+fmtMi(e.odo)+esc(since)+'</p>':'')
+      +'<p class="h-d">'+esc(logLine(e))+'</p>'+(e.notes?'<p class="h-n">'+esc(String(e.notes).split(/\n/)[0])+'</p>':'')+'</div>'+'</article>';
   }).join('')+(rest>0?'<button type="button" class="link" data-act="hist-more">Show '+Math.min(5,rest)+' more</button>':(L.length>3?'<button type="button" class="link" data-act="hist-less">Show fewer</button>':''));
 }
 function renderStock(){
@@ -2380,6 +2413,8 @@ document.addEventListener('click',function(e){
   else if(act==='photo-crop'){menuId=null;renderStock();renderHero();openCropExisting(id)}
   else if(act==='hist-more'){histN+=5;renderHistory()}
   else if(act==='hist-less'){histN=3;renderHistory();var hs=$('#hist-sec');if(hs&&hs.getBoundingClientRect().top<0)hs.scrollIntoView({block:'start'})}
+  else if(act==='hist-view'){openHistView(id)}
+  else if(act==='hv-edit'){var hid=hvId;closeDlg('#dlg-hv');if(hid)openEdit('log',hid)}
   else if(act==='rm-log'){
     menuId=null;renderStock();
     var fl=findLog(id);if(!fl)return;
@@ -2388,7 +2423,7 @@ document.addEventListener('click',function(e){
     if(!e.past&&e.filter&&e.filter.filterId&&findFilter(e.filter.filterId))back.push('1 '+filterName(findFilter(e.filter.filterId)));
     var exact=state.last&&state.last.logId===e.id;
     askDelete('Delete entry',(e.kind==='topoff'?'Delete the top-off on ':'Delete the oil change on ')+fmtDate(e.date)+'?'+(back.length?' This puts '+back.join(' and ')+' back in your stock.':''),'Delete',function(){
-      closeDlg('#dlg-edit');
+      closeDlg('#dlg-edit');closeDlg('#dlg-hv');
       if(exact){undoLast();save();toast('Entry deleted.'+(back.length?' Stock put back.':''));return}
       if(!e.past)arr(e.oils).forEach(function(x){var o=x.oilId?findOil(x.oilId):null;if(o)returnOil(o,x.qt)});
       if(!e.past&&e.filter&&e.filter.filterId){var ff=findFilter(e.filter.filterId);if(ff)ff.used=Math.max(0,(ff.used||0)-1)}
@@ -2449,7 +2484,7 @@ document.addEventListener('click',function(e){
 var appMenuOpen=false;
 function setIE(on){$('#m-ie').setAttribute('aria-expanded',String(on));$('#m-ienest').hidden=!on}
 function setAppMenu(on){appMenuOpen=on;if(on)setIE(false);$('#app-menu').hidden=!on;$('#app-menu-btn').setAttribute('aria-expanded',String(on));if(on){var f=$('#app-menu button:not([hidden])');if(f)try{f.focus({preventScroll:true})}catch(x){}}}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeMenu();if(appMenuOpen){setAppMenu(false);$('#app-menu-btn').focus()}}});
+document.addEventListener('keydown',function(e){var rb=e.target.closest&&e.target.closest('[role="button"][data-act]');if(rb&&(e.key==='Enter'||e.key===' ')&&rb===e.target){e.preventDefault();rb.click();return}if(e.key==='Escape'){closeMenu();if(appMenuOpen){setAppMenu(false);$('#app-menu-btn').focus()}}});
 document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='f-veh'){
@@ -2777,7 +2812,7 @@ function startSession(user){
   });
 }
 var garages=[],GKEY='oc-garage-',CKEY='oc-cache-',readOnly=false;
-var RO_ACTS=["veh-new", "edit", "log-start", "open-load", "hist-add", "mi-open", "notes-edit", "notes-del", "rm-filter", "rm-log", "rm-oil", "undo", "open-import", "veh-photo", "veh-photo-rm", "photo-crop", "del-veh"],RO_MSG='You aren\u2019t a certified mechanic yet. Ask the garage owner if you know enough yet to modify and play with the tools.';
+var RO_ACTS=["veh-new", "edit", "log-start", "open-load", "hist-add", "hv-edit", "mi-open", "notes-edit", "notes-del", "rm-filter", "rm-log", "rm-oil", "undo", "open-import", "veh-photo", "veh-photo-rm", "photo-crop", "del-veh"],RO_MSG='You aren\u2019t a certified mechanic yet. Ask the garage owner if you know enough yet to modify and play with the tools.';
 function applyRole(){var g=garages.filter(function(x){return x.id===gid})[0];readOnly=!!(g&&!g.own&&g.role==='read');document.body.classList.toggle('ro',readOnly);$('#m-share').hidden=!(g&&g.own)}
 function cacheRead(id){try{var s=localStorage.getItem(CKEY+authUid+'-'+id);if(!s)return null;var c={s:JSON.parse(s)};var g=localStorage.getItem(CKEY+authUid+'-garages');if(g)c.g=JSON.parse(g);var p=localStorage.getItem(CKEY+authUid+'-'+id+'-photos');if(p)c.p=JSON.parse(p);return c}catch(e){return null}}
 function cacheState(){if(!authUid||!gid||!scopeLoaded)return;try{localStorage.setItem(CKEY+authUid+'-'+gid,JSON.stringify(state))}catch(e){}}
