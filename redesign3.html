@@ -709,6 +709,8 @@ body{font:400 16px/1.45 var(--f-body)}
 .top h1{font:700 clamp(40px,7vw,56px)/.95 var(--f-display);letter-spacing:.01em;text-transform:uppercase}
 .kicker{font:500 15px var(--f-body)}
 
+.brandh{display:flex;align-items:center;gap:.22em}
+.brandh .logo-drop{flex:none;width:.8em;height:.8em;margin-top:-.06em}
 /* vehicle bar */
 .homebtn{background:var(--card);border:1px solid var(--rule);border-radius:10px;color:var(--ink)}
 .homebtn .hb-ic::after{display:none}
@@ -769,7 +771,7 @@ body{font:400 16px/1.45 var(--f-body)}
 .vc-name{margin:0;font:700 22px/1.05 var(--f-display);letter-spacing:.02em}
 .vsub{margin:0;font-size:13px}
 .vc-stats{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.8fr);gap:8px;padding-top:10px;border-top:1px solid var(--line)}
-.vc-st{margin-top:4px;font-size:14px}
+.vc-stats small.status{display:flex;gap:5px;font:600 12px var(--f-body);white-space:nowrap}.vc-stats small.status::before{width:7px;height:7px}.vc-stats small.status.mute{color:var(--muted)}
 .vc-stats small{display:block;font:500 12px var(--f-body);color:var(--muted)}
 .vc-stats b{font:700 24px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
 .vc-stats .low,.vc-stats .warn{color:var(--accent-ink)}
@@ -838,14 +840,14 @@ dialog{border-radius:16px}
 
 /* sign-in */
 .auth-card{border-radius:0;box-shadow:none}
-.auth-card h1{font:700 44px/.95 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.auth-card h1{font:700 clamp(30px,9.5vw,44px)/.95 var(--f-display);white-space:nowrap;text-transform:uppercase;letter-spacing:.01em}
 .panel-head .btn{gap:4px}
 body.ro [data-act="log-topoff"]{opacity:.45!important;cursor:not-allowed}
 </style>
 
 <section class="auth" id="auth" hidden>
   <div class="auth-card">
-    <div><p class="kicker" style="margin-bottom:6px">Oil and filter tracker</p><h1>Oil Calculator</h1></div>
+    <div><p class="kicker" style="margin-bottom:6px">Oil and filter tracker</p><h1 class="brandh"><svg class="logo-drop" viewBox="0 0 24 24" fill="#E8740C" aria-hidden="true"><path d="M12 2c3.5 4.6 7 8.6 7 12.6a7 7 0 0 1-14 0C5 10.6 8.5 6.6 12 2z"/></svg>Oil Calculator</h1></div>
     <form id="auth-form" class="stack" novalidate>
       <p id="auth-msg">Sign in with your email. We'll send you a code, no password needed.</p>
       <label class="f" for="auth-email" id="auth-email-wrap">Email<input type="email" id="auth-email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
@@ -862,7 +864,7 @@ body.ro [data-act="log-topoff"]{opacity:.45!important;cursor:not-allowed}
 <main class="wrap" id="app" hidden>
   <header class="top">
     <div>
-      <h1>Oil Calculator</h1>
+      <h1 class="brandh"><svg class="logo-drop" viewBox="0 0 24 24" fill="#E8740C" aria-hidden="true"><path d="M12 2c3.5 4.6 7 8.6 7 12.6a7 7 0 0 1-14 0C5 10.6 8.5 6.6 12 2z"/></svg>Oil Calculator</h1>
     </div>
 <div class="top-acts">
     <button type="button" id="sync" class="sync" data-s="boot" data-act="retry-sync">Connecting</button>
@@ -1900,7 +1902,7 @@ function heroActs(v){
   if(v){var open=menuId===v.id;return '<div class="acts-row">'+abtn('log-start','Log change','log',true)+abtn('log-topoff','Top-off','top')+abtn('mi-open','Mileage','mi')+abtn('open-load','+ Add oil','oil')
     +'<div class="ab-wrap">'+abtn('menu','More','more',false,v.id,' aria-haspopup="menu" aria-expanded="'+open+'"')+(open?menuHTML('veh',v.id):'')+'</div></div>'}
   var vn=state.vehicles.length;
-  return '<div class="acts-row">'+(vn?abtn('log-start','Log change','log',true):'')+abtn('open-load','+ Add oil','oil')+abtn('veh-new','+ Add vehicle','veh',!vn)+abtn('open-import','Import','imp')+'</div>';
+  return '<div class="acts-row">'+(vn?abtn('log-start','Log change','log',true):'')+abtn('open-load','+ Add oil','oil')+abtn('veh-new','+ Add vehicle','veh',!vn)+'</div>';
 }
 function renderHero(){
   var v=vehicle(scope),h='';
@@ -2118,6 +2120,7 @@ function renderNvPick(){var el=$('#nv-img');if(el)el.innerHTML=ipickHTML('nv',nv
 function nvSetFile(f){if(nvImg.url)URL.revokeObjectURL(nvImg.url);nvImg.file=f;nvImg.url=URL.createObjectURL(f);nvImg.useArt=false;renderNvPick()}
 document.addEventListener('input',function(e){var t=e.target;if(!t||!/^nv-(name|detail|nick)$/.test(t.id)||nvImg.picked)return;var g=VART.guess({name:$('#nv-name').value,detail:$('#nv-detail').value,nick:$('#nv-nick').value});if(g!==nvImg.body){nvImg.body=g;renderNvPick()}});
 function menuHTML(kind,id){
+  if(kind==='veh')return '<div class="menu" role="menu"><button type="button" role="menuitem" data-act="edit" data-kind="veh" data-id="'+esc(id)+'">Edit</button></div>';
   return '<div class="menu" role="menu"><button type="button" role="menuitem" data-act="edit" data-kind="'+kind+'" data-id="'+esc(id)+'">Edit</button>'
     +(kind==='veh'?(photos[id]?'<button type="button" role="menuitem" data-act="photo-crop" data-id="'+esc(id)+'">Edit photo</button>':'')+'<button type="button" role="menuitem" data-act="veh-photo" data-id="'+esc(id)+'">'+(photos[id]?'Change photo':'+ Add photo')+'</button>'+(photos[id]?'<button type="button" role="menuitem" data-act="veh-photo-rm" data-id="'+esc(id)+'">Remove photo</button>':''):'')
     +'<button type="button" role="menuitem" class="del" data-act="'+(kind==='oil'?'rm-oil':(kind==='veh'?'del-veh':'rm-filter'))+'" data-id="'+esc(id)+'">Delete</button></div>';
@@ -2128,8 +2131,8 @@ function vehTable(){
     var cv=coverage(v.id),open=menuId===v.id,st=statusOf(cv);
     var bad=st.c==='low'||st.c==='warn';
     h+='<article class="vcard'+(open?' open':'')+'">'
-      +'<button type="button" class="vc-main" data-act="scope" data-id="'+esc(v.id)+'"><span class="vc-art vthumb'+(hasPh(v.id)?' has':'')+'">'+artHTML(v.id)+'</span><span class="vc-body"><span class="vc-name">'+esc(vtitle(v))+'</span>'+'<span class="vsub">'+[v.nick?v.name:'',v.detail,v.weight,q(cv.c)+' qt fill'].filter(Boolean).map(function(x){return '<span class="nw">'+esc(x)+'</span>'}).join(' · ')+'</span><span class="status vc-st '+st.c+'">'+esc(st.t)+'</span></span>'
-      +'<span class="vc-stats"><span><small'+(bad?' class="'+st.c+'"':'')+'>Covered</small><b'+(bad?' class="'+st.c+'"':'')+'>'+cv.covered+' '+plural(cv.covered,'change','changes')+'</b></span><span><small>Oil</small><b>'+q(cv.oil)+' qt</b></span><span><small>Filters</small><b>'+q(cv.fl)+'</b></span></span></button>'
+      +'<button type="button" class="vc-main" data-act="scope" data-id="'+esc(v.id)+'"><span class="vc-art vthumb'+(hasPh(v.id)?' has':'')+'">'+artHTML(v.id)+'</span><span class="vc-body"><span class="vc-name">'+esc(vtitle(v))+'</span>'+'<span class="vsub">'+[v.nick?v.name:'',v.detail,v.weight,q(cv.c)+' qt fill'].filter(Boolean).map(function(x){return '<span class="nw">'+esc(x)+'</span>'}).join(' · ')+'</span></span>'
+      +'<span class="vc-stats"><span><small class="status '+st.c+'" title="Changes covered">'+esc(st.t)+'</small><b'+(bad?' class="'+st.c+'"':'')+'>'+cv.covered+' '+plural(cv.covered,'change','changes')+'</b></span><span><small>Oil</small><b>'+q(cv.oil)+' qt</b></span><span><small>Filters</small><b>'+q(cv.fl)+'</b></span></span></button>'
       +dotsBtn(v.id,v.name,open)+(open?menuHTML('veh',v.id):'')+'</article>';
   });
   return '<div class="vcards">'+h+'</div>';
