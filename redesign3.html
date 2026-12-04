@@ -677,7 +677,7 @@ dialog.croppage::backdrop{background:var(--card)}
 .auth-err{color:var(--low)!important;font-size:14px!important}
 .m-gh{display:block;padding:10px 14px 4px;font:600 12px var(--f-body);color:var(--muted)}
 .app-menu .gcards{display:grid;gap:8px;padding:0 4px 4px}.menu button.gpick{display:flex;align-items:center;gap:12px;min-height:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}.menu button.gpick[aria-checked=true]{padding:11px;border:2px solid var(--accent);background:var(--accent-soft)}.gpick .gic{flex:none;color:var(--muted)}.gpick[aria-checked=true] .gic{color:var(--accent-ink)}.gpick .gtx{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}.gpick .gnm{display:block;font:600 16px/1.2 var(--f-body);color:var(--ink);overflow-wrap:break-word}.gpick .gow{display:block;grid-column:1/-1;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.app-menu .gpick .gnm{grid-column:1}.app-menu .gpick .gchk{grid-column:2}.app-menu .gpick .gow{grid-column:1/-1}.gpick .gchk{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#000}.m-gsep{display:block;height:1px;margin:6px 8px;background:var(--line)}
-body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-start"],body.ro [data-act="open-load"],body.ro [data-act="hist-add"],body.ro [data-act="hv-edit"],body.ro [data-act="mi-open"],body.ro [data-act="notes-edit"],body.ro [data-act="notes-del"],body.ro [data-act="rm-filter"],body.ro [data-act="rm-log"],body.ro [data-act="rm-oil"],body.ro [data-act="undo"],body.ro [data-act="open-import"],body.ro [data-act="veh-photo"],body.ro [data-act="veh-photo-rm"],body.ro [data-act="photo-crop"],body.ro [data-act="del-veh"]{opacity:.45!important;cursor:not-allowed}
+body.ro [data-act="veh-new"],body.ro [data-act="edit"],body.ro [data-act="log-start"],body.ro [data-act="open-load"],body.ro [data-act="hist-add"],body.ro [data-act="hv-edit"],body.ro [data-act="sv-edit"],body.ro [data-act="mi-open"],body.ro [data-act="notes-edit"],body.ro [data-act="notes-del"],body.ro [data-act="rm-filter"],body.ro [data-act="rm-log"],body.ro [data-act="rm-oil"],body.ro [data-act="undo"],body.ro [data-act="open-import"],body.ro [data-act="veh-photo"],body.ro [data-act="veh-photo-rm"],body.ro [data-act="photo-crop"],body.ro [data-act="del-veh"]{opacity:.45!important;cursor:not-allowed}
 .sh-row:has(.sh-r){flex-wrap:wrap;row-gap:4px;padding:10px 0}.sh-row>span:first-child{flex:1 1 190px;min-width:0}.sh-row .sh-r{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}.sh-row select{height:40px;width:auto;padding:0 34px 0 12px;background-position:right 10px center;font-size:15px;border-radius:10px}
 .app-menu .who{display:block;padding:10px 14px 6px;font:500 13px var(--f-body);color:var(--muted);overflow-wrap:anywhere}
 .cur-note{padding:12px 14px;border-radius:12px;background:var(--surface);font-size:14px;color:var(--muted)}
@@ -792,7 +792,8 @@ body{font:400 16px/1.45 var(--f-body)}
 
 /* stock, history, notes */
 .grp-h h3,.ngrp-h h3{font:700 24px/1.05 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
-.ssec .sub{font:600 13px var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.ssec .sub{margin:0;font:600 17px/1.2 var(--f-body);letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+.grp-h h3{font-size:30px}
 .wchip{font:700 14px/1 var(--f-display);letter-spacing:.04em;padding:5px 8px;border-radius:4px;background:var(--ink);color:var(--card)}
 .wchip.none{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .prod,.hrow,.card,.empty,.preview,.imp,.cur-note{border-radius:0}
@@ -804,24 +805,22 @@ body{font:400 16px/1.45 var(--f-body)}
 .notes-body{font:400 16px/1.55 var(--f-body)}
 .notes-body h3{font:700 17px/1.3 var(--f-body)}
 
-/* stock list rows */
+/* stock list rows: name and amount; tap a row for the details */
 .grp+.grp{margin-top:36px}
-.ssec{margin-top:18px}
+.ssec{margin-top:22px}
 .grp>.ssec:first-child{margin-top:0}
-.wsec{margin-top:14px}
+.wsec{margin-top:12px}
 .wsec-h{margin-bottom:2px}
 .plist{gap:0}
-.prod.sl{display:flex;align-items:center;gap:10px;padding:12px 0;background:none;border-radius:0;border-bottom:1px solid var(--line)}
+.prod.sl{display:flex;align-items:baseline;gap:16px;margin:0 -10px;padding:13px 10px;background:none;border-radius:0;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.prod.sl.fl{padding-block:9px}
 .plist .prod.sl:last-child{border-bottom:0}
-.prod.sl .p-main{flex:1;min-width:0}
-.prod.sl .p-name{font:600 16px/1.25 var(--f-body)}
-.p-sub{margin:2px 0 0;font:400 14px/1.35 var(--f-body);color:var(--muted)}
-.p-sub .op{color:var(--accent-ink)}
-.prod.sl .p-qty{font:700 22px/1 var(--f-display)}
+.prod.sl:hover,.prod.sl:active{background:var(--surface)}
+.prod.sl .p-name{flex:1;min-width:0;margin:0;font:600 16px/1.3 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod.sl .p-qty{flex:none;min-width:56px;margin:0;text-align:right;font:700 22px/1 var(--f-display)}
 .prod.sl .p-qty small{font:600 15px var(--f-display)}
-.prod.sl.zero .p-main,.prod.sl.zero .p-qty{opacity:.5}
-.prod.sl .dots{position:static;flex:none;margin-right:-10px}
-.prod.sl .menu{top:52px;right:0}
+.prod.sl.zero .p-name,.prod.sl.zero .p-qty{opacity:.5}
+.hv dd .hv-sub{display:inline;margin-left:6px}
 /* buttons, fields */
 .btn{font:600 16px var(--f-body);border-radius:999px}
 .btn.primary:hover{opacity:.85}
@@ -1125,6 +1124,15 @@ body.ro [data-act="log-topoff"]{opacity:.45!important;cursor:not-allowed}
   </div>
 </dialog>
 
+<dialog id="dlg-sv" class="sheet" aria-labelledby="sv-title" tabindex="-1">
+  <div class="dlg-head"><div><p class="kicker" id="sv-kick"></p><h3 id="sv-title">Oil</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="sv" aria-label="Close">&times;</button></div>
+  <div class="dlg-body">
+    <div class="stack">
+      <dl class="hv" id="sv-body"></dl>
+      <div class="dlg-acts"><button type="button" class="btn primary" data-act="sv-edit" id="sv-edit">Edit</button><button type="button" class="btn" data-act="dlg-close" data-id="sv">Close</button></div>
+    </div>
+  </div>
+</dialog>
 <dialog id="dlg-del" aria-labelledby="dd-title" tabindex="-1">
   <div class="dlg-head"><h3 id="dd-title">Delete</h3><button type="button" class="xbtn" data-act="dlg-close" data-id="del" aria-label="Close">&times;</button></div>
   <div class="dlg-body"><p class="dlg-sub" id="dd-msg"></p>
@@ -1916,7 +1924,7 @@ function vkick(v){return v?[v.nick||v.name,v.nick?v.name:''].filter(Boolean).joi
 function svgI(p){return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
 var IC={log:'<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>',top:'<path d="M12 5v14M5 12h14"/>',mi:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',oil:'<path d="M12 2.5c3.6 4.6 7 8.6 7 12.5a7 7 0 0 1-14 0c0-3.9 3.4-7.9 7-12.5z"/><path d="M12 11.5v7M8.5 15h7"/>',more:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',veh:'<path d="M2 17v-3.5l2.5-1 3-4.5h7.5l3.5 4.5 3 1V17h-1.5"/><path d="M9.5 17h5"/><circle cx="7" cy="17" r="2.2"/><circle cx="17" cy="17" r="2.2"/><path d="M19.5 1.5v5M17 4h5"/>',imp:'<path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/>'};
 function abtn(act,label,ic,pri,id,attrs){return '<button type="button" class="abtn'+(pri?' pri':'')+'" data-act="'+act+'"'+(id?' data-id="'+esc(id)+'"':'')+(attrs||'')+'><span class="ab-ic">'+svgI(IC[ic])+'</span><span class="ab-l">'+label+'</span></button>'}
-function heroActs(v){
+function heroActs(v){return '';
   if(v){var open=menuId===v.id;return '<div class="acts-row">'+abtn('log-start','Log change','log',true)+abtn('log-topoff','Top-off','top')+abtn('mi-open','Mileage','mi')+abtn('open-load','+ Add oil','oil')
     +'<div class="ab-wrap">'+abtn('menu','More','more',false,v.id,' aria-haspopup="menu" aria-expanded="'+open+'"')+(open?menuHTML('veh',v.id):'')+'</div></div>'}
   var vn=state.vehicles.length;
@@ -2158,10 +2166,7 @@ function vehTable(){
 }
 function oilRow(o,usual,gk){
   var key=o.id+'@'+(gk||''),tot=oilTotal(o),open=menuId===key;
-  var parts=arr(o.sizes).filter(function(x){return x.count>0}).map(function(x){return esc(x.count+' × '+q(x.sizeQt)+' qt')});
-  if(o.open)parts.push('<span class="op">open '+esc(cName(o.open.sizeQt))+', '+q(o.open.leftQt)+' qt left</span>');
-  var sub=parts.length?parts.join(' · '):'Empty';
-  return '<article class="prod sl'+(tot<=0?' zero':'')+(open?' open':'')+'"><div class="p-main"><p class="p-name">'+esc(oilName(o))+'</p><p class="p-sub">'+sub+'</p></div><p class="p-qty">'+q(tot)+'<small>qt</small></p>'+dotsBtn(key,oilLabel(o),open)+(open?menuHTML('oil',o.id):'')+'</article>';
+  return '<article class="prod sl'+(tot<=0?' zero':'')+'" role="button" tabindex="0" data-act="sv-view" data-kind="oil" data-id="'+esc(o.id)+'" aria-label="View '+esc(oilLabel(o))+', '+q(tot)+' quarts"><p class="p-name">'+esc(oilName(o))+'</p><p class="p-qty">'+q(tot)+'<small>qt</small></p></article>';
 }
 function oilGroupsHTML(oils,c,usualId,gk){
   var grades={};
@@ -2179,7 +2184,7 @@ function oilGroupsHTML(oils,c,usualId,gk){
 function filtersHTML(fl){
   fl=fl.slice().sort(function(a,b){return filterLeft(b)-filterLeft(a)||filterName(a).localeCompare(filterName(b))});
   return '<div class="plist">'+fl.map(function(f){var left=filterLeft(f),open=menuId===f.id,nm=filterName(f);
-    return '<article class="prod sl'+(left<=0?' zero':'')+(open?' open':'')+'"><div class="p-main"><p class="p-name">'+esc(nm)+'</p>'+(left<=0?'<p class="p-sub">None left</p>':'')+'</div><p class="p-qty">'+q(left)+'</p>'+dotsBtn(f.id,nm,open)+(open?menuHTML('filter',f.id):'')+'</article>';
+    return '<article class="prod sl fl'+(left<=0?' zero':'')+'" role="button" tabindex="0" data-act="sv-view" data-kind="filter" data-id="'+esc(f.id)+'" aria-label="View '+esc(nm)+', '+q(left)+' on hand"><p class="p-name">'+esc(nm)+'</p><p class="p-qty">'+q(left)+'</p></article>';
   }).join('')+'</div>';
 }
 /* ---------- oil change history ---------- */
@@ -2202,7 +2207,25 @@ function returnOil(o,qt){
 }
 /* read-only view of one history entry; Edit and Delete from there */
 var hvId=null;
-document.addEventListener('close',function(){requestAnimationFrame(function(){var a=document.activeElement;if(a&&a.classList&&a.classList.contains('h-main'))a.blur()})},true);
+document.addEventListener('close',function(){requestAnimationFrame(function(){var a=document.activeElement;if(a&&a.classList&&(a.classList.contains('h-main')||a.classList.contains('sl')))a.blur()})},true);
+var svOpen=null;
+function openStockView(kind,id){
+  var row=function(k,v){return '<div><dt>'+k+'</dt><dd>'+v+'</dd></div>'},h='',vn=function(x){var n=[vname(vidOf(x))].concat(kind==='oil'?alsoOf(x).map(vname):[]).filter(Boolean);return n.length?esc(n.join(', ')):'Any vehicle'};
+  if(kind==='oil'){
+    var o=findOil(id);if(!o)return;
+    var lines=arr(o.sizes).filter(function(x){return x.count>0}).map(function(x){return esc(x.count+' × '+cName(x.sizeQt))+' <span class="hv-sub">Sealed</span>'});
+    if(o.open)lines.push(esc('1 × '+cName(o.open.sizeQt))+' <span class="hv-sub">Open, '+esc(q(o.open.leftQt))+' qt left</span>');
+    h=row('Brand',esc(brandDisp(o.brand)||'Not set'))+(o.product?row('Product',esc(o.product)):'')+row('Weight',o.grade?esc(normGrade(o.grade).toUpperCase()):'Not set')+row('On hand',esc(q(oilTotal(o))+' qt'))
+      +row('Bottles',lines.length?lines.join('<br>'):'Empty')+row('Vehicle',vn(o));
+    $('#sv-kick').textContent='Oil';$('#sv-title').textContent=oilName(o);
+  }else{
+    var f=findFilter(id);if(!f)return;
+    h=row('Brand',esc(brandDisp(f.brand)||'Not set'))+row('Part number',esc(f.partNo||'Not set'))+row('On hand',esc(q(filterLeft(f))))+row('Vehicle',vn(f));
+    $('#sv-kick').textContent='Oil filter';$('#sv-title').textContent=filterName(f);
+  }
+  svOpen={kind:kind,id:id};$('#sv-body').innerHTML=h;
+  showDlg('#dlg-sv');var d=$('#dlg-sv');d.scrollTop=0;d.focus();
+}
 function openHistView(id){
   var fl=findLog(id);if(!fl)return;var e=fl.e,top=e.kind==='topoff';hvId=id;
   var clean=function(t){return String(t||'').replace(/\s*\(not from stash\)$/,'')};
@@ -2697,6 +2720,8 @@ document.addEventListener('click',function(e){
   else if(act==='veh-photo'){menuId=null;renderStock();renderHero();photoFor=id;var pf=$('#photo-file'),host=document.querySelector('dialog[open]')||document.body;if(pf.parentNode!==host)host.appendChild(pf);pf.value='';pf.click()}
   else if(act==='veh-photo-rm'){menuId=null;var rv=vehicle(id);if(rv&&rv.photoCrop){delete rv.photoCrop;save()}if(photos[id+'#src'])setPhoto(id+'#src',null);setPhoto(id,null);toast('Photo removed.')}
   else if(act==='log-start')setLog(true);
+  else if(act==='sv-view'){openStockView(b.dataset.kind,id)}
+  else if(act==='sv-edit'){var so=svOpen;closeDlg('#dlg-sv');if(so)openEdit(so.kind,so.id)}
   else if(act==='log-topoff'){if(vehicle(scope))formVeh=scope;setLog(true,'topoff')}
   else if(act==='nv-photo'){photoFor='__new';var pf2=$('#photo-file'),host2=$('#dlg-veh');if(pf2.parentNode!==host2)host2.appendChild(pf2);pf2.value='';pf2.click()}
   else if(act==='ipick'){
@@ -3165,7 +3190,7 @@ function startSession(user){
   });
 }
 var garages=[],GKEY='oc-garage-',CKEY='oc-cache-',readOnly=false;
-var RO_ACTS=["veh-new", "edit", "log-start", "log-topoff", "open-load", "hist-add", "hv-edit", "mi-open", "notes-edit", "notes-del", "rm-filter", "rm-log", "rm-oil", "undo", "open-import", "veh-photo", "veh-photo-rm", "photo-crop", "del-veh"],RO_MSG='You aren\u2019t a certified mechanic yet. Ask the garage owner if you know enough yet to modify and play with the tools.';
+var RO_ACTS=["veh-new", "edit", "log-start", "log-topoff", "sv-edit", "open-load", "hist-add", "hv-edit", "mi-open", "notes-edit", "notes-del", "rm-filter", "rm-log", "rm-oil", "undo", "open-import", "veh-photo", "veh-photo-rm", "photo-crop", "del-veh"],RO_MSG='You aren\u2019t a certified mechanic yet. Ask the garage owner if you know enough yet to modify and play with the tools.';
 function applyRole(){var g=garages.filter(function(x){return x.id===gid})[0];readOnly=!!(g&&!g.own&&g.role==='read');document.body.classList.toggle('ro',readOnly);$('#m-share').hidden=!(g&&g.own)}
 function cacheRead(id){try{var s=localStorage.getItem(CKEY+authUid+'-'+id);if(!s)return null;var c={s:JSON.parse(s)};var g=localStorage.getItem(CKEY+authUid+'-garages');if(g)c.g=JSON.parse(g);var p=localStorage.getItem(CKEY+authUid+'-'+id+'-photos');if(p)c.p=JSON.parse(p);return c}catch(e){return null}}
 function cacheState(){if(!authUid||!gid||!scopeLoaded)return;try{localStorage.setItem(CKEY+authUid+'-'+gid,JSON.stringify(state))}catch(e){}}
