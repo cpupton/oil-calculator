@@ -905,6 +905,7 @@ header.top::before{content:"";position:absolute;top:-200px;bottom:0;left:50%;wid
 .hero:not(:has(.vcards))+.cols{margin-top:32px;padding-top:32px;border-top:3px solid var(--divider)}
 .hero:has(.vcards)+.cols{margin-top:28px}
 @media (max-width:639px){.dash-cta{row-gap:20px}}
+@media (min-width:900px){.dash:has(>.dash-top>.status){position:relative}.dash:has(>.dash-top>.status)>.dash-top{position:static}.dash>.dash-top>.status{top:32px;right:36px}}
 /* theme: light by default, dark only when switched on in the menu */
 :root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{color-scheme:dark}
