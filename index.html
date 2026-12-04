@@ -1308,11 +1308,11 @@ function pastNew(){
     arr(e.oils).forEach(function(o){
       if(!o.ext&&(o.oilId||!o.label||/^oil$/i.test(o.label)))return;if(!o.ext)o={name:String(o.label).replace(/\s*\(not from stash\)$/,'')};var br=o.brand||'',gr=o.grade||'',pr=o.product||'';if(!br&&!o.name)return;
       var k=keyOf([br||o.name,pr,gr].join('|'));if(ko[k])return;ko[k]=1;
-      oils.push({brand:br||o.name||'',product:pr,grade:gr,name:[br||o.name,pr,gr].filter(Boolean).join(' '),vid:x.v});
+      oils.push({brand:br||o.name||'',nb:!br,product:pr,grade:gr,name:[br||o.name,pr,gr].filter(Boolean).join(' '),vid:x.v});
     });
     var f=e.filter;
     if(f&&!f.ext&&!f.filterId&&f.label&&!/^filter$/i.test(f.label))f={ext:true,name:String(f.label).replace(/\s*\(not from stash\)$/,'')};
-    if(f&&f.ext){var fb=f.brand!=null?f.brand:(f.name||''),fp=f.partNo||'';if(!fb&&!fp)return;var k2=keyOf(fb+'|'+fp);if(kf[k2])return;kf[k2]=1;fl.push({brand:fb,partNo:fp,vid:x.v})}
+    if(f&&f.ext){var fb=f.brand!=null?f.brand:(f.name||''),fp=f.partNo||'';if(!fb&&!fp)return;var k2=keyOf(fb+'|'+fp);if(kf[k2])return;kf[k2]=1;fl.push({brand:fb,nb:f.brand==null,partNo:fp,vid:x.v})}
   });
   return {oils:oils,filters:fl};
 }
@@ -1320,8 +1320,8 @@ function fillDatalists(){
   var b={},fb={},p={},pt={},pn=pastNew();
   state.oils.forEach(function(o){if(o.brand)b[brandDisp(o.brand)]=1;if(o.product)p[o.product]=1});
   state.filters.forEach(function(f){if(f.brand)fb[brandDisp(f.brand)]=1;if(f.partNo)pt[f.partNo]=1});
-  pn.oils.forEach(function(o){if(o.brand)b[brandDisp(o.brand)]=1;if(o.product)p[o.product]=1});
-  pn.filters.forEach(function(f){if(f.brand)fb[brandDisp(f.brand)]=1;if(f.partNo)pt[f.partNo]=1});
+  pn.oils.forEach(function(o){if(o.brand&&!o.nb)b[brandDisp(o.brand)]=1;if(o.product)p[o.product]=1});
+  pn.filters.forEach(function(f){if(f.brand&&!f.nb)fb[brandDisp(f.brand)]=1;if(f.partNo)pt[f.partNo]=1});
   $('#dl-fbrand').innerHTML=Object.keys(fb).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
   $('#dl-brand').innerHTML=Object.keys(b).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
   $('#dl-prod').innerHTML=Object.keys(p).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join('');
