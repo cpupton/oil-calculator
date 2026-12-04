@@ -835,6 +835,7 @@ dialog.vpdlg::backdrop{background:transparent;backdrop-filter:none}
 
 /* vehicle home */
 .vhero{display:grid;gap:20px}
+.vh-l{display:grid;gap:20px}
 .vh-art{position:relative;display:grid;place-items:end center;height:200px;overflow:hidden}
 .vh-art img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
 .vh-art svg.vart{width:min(520px,92%);height:auto}
@@ -1104,7 +1105,7 @@ body.ro [data-act="log-topoff"]{opacity:.45!important;cursor:not-allowed}
       <label class="f" for="sh-email"><span class="lt">Email<span class="req" aria-hidden="true">*</span></span><input type="email" id="sh-email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@example.com"></label>
       <label class="f" for="sh-role"><span class="lt">Access</span><select id="sh-role"><option value="full">Full access</option><option value="read">Read only</option></select></label>
       <p id="sh-err" class="hint" style="color:var(--low);margin:0" hidden></p>
-      <div class="dlg-acts"><button type="submit" class="btn primary" id="sh-add">Add</button><button type="button" class="btn" data-act="dlg-close" data-id="share">Cancel</button></div>
+      <div class="dlg-acts"><button type="submit" class="btn primary" id="sh-add">+ Add</button><button type="button" class="btn" data-act="dlg-close" data-id="share">Cancel</button></div>
     </form>
   </div>
 </dialog>
@@ -1154,7 +1155,7 @@ body.ro [data-act="log-topoff"]{opacity:.45!important;cursor:not-allowed}
       </div>
       <div class="f"><span class="lt" id="nv-notes-l">Notes</span><div id="nv-notes-wrap"></div></div>
       <p id="nv-err" class="hint" style="color:var(--low)" hidden></p>
-      <div class="dlg-acts"><button type="submit" class="btn primary">Add vehicle</button><button type="button" class="btn" data-act="dlg-close" data-id="veh">Cancel</button></div>
+      <div class="dlg-acts"><button type="submit" class="btn primary">+ Add vehicle</button><button type="button" class="btn" data-act="dlg-close" data-id="veh">Cancel</button></div>
     </div>
   </form>
   </div>
@@ -1188,7 +1189,7 @@ body.ro [data-act="log-topoff"]{opacity:.45!important;cursor:not-allowed}
         <div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">How many</span><div class="stepper"><button type="button" data-act="ao-count" data-d="-1" aria-label="Fewer bottles">&minus;</button><output id="ao-count" aria-live="polite">1</output><button type="button" data-act="ao-count" data-d="1" aria-label="More bottles">+</button></div></div>
         <label class="f" for="a-open" id="ao-openwrap">Quarts left in an open one<input type="number" id="a-open" inputmode="decimal" min="0" step="0.25" placeholder="Leave blank if all sealed"></label>
         <p id="a-err" class="hint" style="color:var(--low)" hidden></p>
-        <div class="dlg-acts"><button type="submit" class="btn primary" id="ao-submit">Add oil</button><button type="button" class="btn" data-act="dlg-close" data-id="load">Cancel</button></div>
+        <div class="dlg-acts"><button type="submit" class="btn primary" id="ao-submit">+ Add oil</button><button type="button" class="btn" data-act="dlg-close" data-id="load">Cancel</button></div>
       </form>
     </div>
 
@@ -1201,7 +1202,7 @@ body.ro [data-act="log-topoff"]{opacity:.45!important;cursor:not-allowed}
         </div>
         <div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">How many</span><div class="stepper"><button type="button" data-act="cnt" data-t="b-qty" data-d="-1" data-min="1" aria-label="Fewer filters" disabled>&minus;</button><output id="b-qty" aria-live="polite">1</output><button type="button" data-act="cnt" data-t="b-qty" data-d="1" data-min="1" aria-label="More filters">+</button></div></div>
         <p id="b-err" class="hint" style="color:var(--low)" hidden></p>
-        <div class="dlg-acts"><button type="submit" class="btn primary">Add filters</button><button type="button" class="btn" data-act="dlg-close" data-id="load">Cancel</button></div>
+        <div class="dlg-acts"><button type="submit" class="btn primary">+ Add filters</button><button type="button" class="btn" data-act="dlg-close" data-id="load">Cancel</button></div>
       </form>
     </div>
 
@@ -1663,7 +1664,7 @@ function renderAddOil(){
   $('#ao-count').textContent=ao.count;
   $('[data-act="ao-count"][data-d="-1"]').disabled=ao.count<=1;
   $('#ao-openwrap').hidden=!!(o&&o.open);
-  $('#ao-submit').textContent='Add oil';
+  $('#ao-submit').textContent='+ Add oil';
 }
 var alsoState={a:[],e:[]};
 function alsoPrimary(p){return p==='a'?addVeh:(($('#e-veh')||{}).value||'')}
@@ -1705,7 +1706,7 @@ function renderEB(){
     var opts={};e.sizes.forEach(function(x){opts[x.sizeQt]=1});opts[e.open.sizeQt]=1;[1,5].forEach(function(s){opts[s]=1});
     h+='<div class="brow brow-open"><span class="b-lbl">Open bottle</span><span class="ofields"><select id="e-osize" aria-label="Open bottle size">'+Object.keys(opts).map(Number).sort(function(a,b){return b-a}).map(function(s){return '<option value="'+s+'"'+(s===e.open.sizeQt?' selected':'')+'>'+esc(cName(s))+'</option>'}).join('')+'</select><input type="number" id="e-oleft" inputmode="decimal" min="0" step="0.25" aria-label="Quarts left in the open bottle" value="'+esc(e.open.leftQt)+'">qt left<button type="button" class="link" data-act="eb-unopen">Remove</button></span></div>';
   }
-  h+='</div><div class="addsize"><input type="number" id="e-newsize" inputmode="decimal" min="0" step="any" placeholder="Size in qt" aria-label="New bottle size in quarts"><button type="button" class="btn" data-act="eb-addsize">Add a size</button>'+(e.open?'':'<button type="button" class="link" data-act="eb-open">+ One bottle is open</button>')+'</div>';
+  h+='</div><div class="addsize"><input type="number" id="e-newsize" inputmode="decimal" min="0" step="any" placeholder="Size in qt" aria-label="New bottle size in quarts"><button type="button" class="btn" data-act="eb-addsize">+ Add a size</button>'+(e.open?'':'<button type="button" class="link" data-act="eb-open">+ One bottle is open</button>')+'</div>';
   $('#e-bottles').innerHTML=h;
   var tot=0;e.sizes.forEach(function(x){tot+=x.sizeQt*x.count});if(e.open)tot+=+e.open.leftQt||0;
   $('#e-total').textContent=q(r2(tot))+' qt on hand';
@@ -1908,7 +1909,7 @@ function applyLogMode(reset){
   $('#lg-sub').hidden=!logPast;
   $('#f-meta').hidden=false;$('#f-odo-wrap').hidden=false;
   $('#f-pour').style.display=logNoStock?'none':'';
-  $('#f-submit').textContent=logPast?'Add to history':'Log it';
+  $('#f-submit').textContent=logPast?'+ Add to history':'Log it';
   if(logEdit){$('#lg-title').textContent=top?'Edit top-off':'Edit oil change';$('#lg-sub').hidden=true;$('#f-submit').textContent='Save';$('#lg-mode').textContent=top?'Change to a full oil change':'Change to a top-off';var fd0=$('#f-del');fd0.hidden=false;fd0.textContent=top?'Delete top-off':'Delete oil change'}else $('#f-del').hidden=true;
   var v=vehicle(formVeh);$('#lg-kick').textContent=vkick(v);
   var cm=curMiles(v);$('#f-odo').placeholder=cm?'Last known '+fmtMi(cm.mi):'Mileage';
@@ -1993,7 +1994,7 @@ function ctaHTML(v){
   if(v){
     var lc=v.lastChange,cm=curMiles(v);
     var l1=cm?'<p>Odometer <b>'+fmtMi(cm.mi)+'</b> · <span class="nw">'+esc(agoShort(cm.date))+'</span> <button type="button" class="link" data-act="mi-open">Update</button></p>'
-      :'<p><button type="button" class="link" data-act="mi-open">Add current mileage</button></p>';
+      :'<p><button type="button" class="link" data-act="mi-open">+ Add current mileage</button></p>';
     var since=cm&&lc&&lc.odo>0&&cm.mi>lc.odo?' · '+fmtMi(cm.mi-lc.odo)+' since':'';
     var l2=lc?'<p>Last change <b>'+(lc.odo?fmtMi(lc.odo):esc(fmtDate(lc.date)))+'</b> · '+esc(agoShort(lc.date))+since+'</p>':'<p>No oil changes logged yet</p>';
     t='<div class="cta-lines">'+l1+l2+'</div>';
@@ -2039,13 +2040,13 @@ function renderHero(){
   var emptyAll=!state.oils.length&&!state.filters.length;
   if(v){
     var cv=coverage(v.id),st=statusOf(cv),lc=v.lastChange,cm=cm0,iv=v.interval||5000;
-    var art='<div class="vh-art'+(hasPh(v.id)?'':' noph')+'">'+(hasPh(v.id)?'<img src="'+esc(photos[v.id])+'" alt="Photo of '+esc(v.name)+'" data-act="photo-view" data-id="'+esc(v.id)+'">':VART.forV(v)+''+(photos[v.id]?'':'<button type="button" class="link" data-act="veh-photo" data-id="'+esc(v.id)+'">Add photo</button>'))+'</div>';
+    var art='<div class="vh-art'+(hasPh(v.id)?'':' noph')+'">'+(hasPh(v.id)?'<img src="'+esc(photos[v.id])+'" alt="Photo of '+esc(v.name)+'" data-act="photo-view" data-id="'+esc(v.id)+'">':VART.forV(v)+''+(photos[v.id]?'':'<button type="button" class="link" data-act="veh-photo" data-id="'+esc(v.id)+'">+ Add photo</button>'))+'</div>';
     var open=menuId===v.id;
-    var acts='<div class="acts-row">'+abtn('log-start','Log change','log',true)+abtn('log-topoff','Top-off','top')+abtn('mi-open','Mileage','mi')+abtn('open-load','Add oil','oil')
+    var acts='<div class="acts-row">'+abtn('log-start','Log change','log',true)+abtn('log-topoff','Top-off','top')+abtn('mi-open','Mileage','mi')+abtn('open-load','+ Add oil','oil')
       +'<div class="ab-wrap">'+abtn('menu','More','more',false,v.id,' aria-haspopup="menu" aria-expanded="'+open+'"')+(open?menuHTML('veh',v.id):'')+'</div></div>';
     var tiles='';
     if(!cv.hasAny){
-      tiles+='<div class="t wide t-empty"><p class="t-l">Oil changes covered</p><p>Nothing in stock for the '+esc(v.name)+' yet. You can still log an oil change. Add stock to see how many changes you\'re covered for.</p><button type="button" class="btn" data-act="open-load">Add oil or filters</button></div>';
+      tiles+='<div class="t wide t-empty"><p class="t-l">Oil changes covered</p><p>Nothing in stock for the '+esc(v.name)+' yet. You can still log an oil change. Add stock to see how many changes you\'re covered for.</p><button type="button" class="btn" data-act="open-load">+ Add oil or filters</button></div>';
     }else{
       var segs=Math.max(3,Math.min(12,Math.max(Math.ceil(cv.oil/cv.c-1e-9),Math.ceil(cv.fl))));
       tiles+='<div class="t wide"><div><p class="t-l">Oil changes covered</p><p class="t-s">'+esc(limitText(cv))+'</p></div><span class="status '+st.c+'">'+st.t+'</span><p class="t-v">'+cv.covered+'<small>'+plural(cv.covered,'change','changes')+'</small></p></div>';
@@ -2059,17 +2060,17 @@ function renderHero(){
     else nx=tile('Next change','Every '+Math.round(iv).toLocaleString('en-US')+' mi','<p class="t-v">&ndash;</p>','<p class="t-s">'+(lc?'Add the mileage at the last change to see this.':'Log an oil change to see this.')+'</p>');
     tiles+=nx;
     tiles+=tile('Last change',lc?(lc.odo?'At '+esc(fmtMi(lc.odo))+' · ':'')+esc(agoShort(lc.date)):'None logged yet','<p class="t-v">'+(lc?esc(shortDate(lc.date)):'&ndash;')+'</p>');
-    tiles+='<div class="t wide" style="min-height:0"><div class="t-row"><div><p class="t-l">Odometer</p><p class="t-s">'+(cm?esc(agoShort(cm.date))+(lc&&lc.odo>0&&cm.mi>lc.odo?' · '+esc(fmtMi(cm.mi-lc.odo))+' since the last change':''):'Not entered yet')+'</p></div><p class="t-v" style="font-size:32px">'+(cm?esc(fmtMi(cm.mi)):'&ndash;')+'</p></div><button type="button" class="link" data-act="mi-open">'+(cm?'Update mileage':'Add current mileage')+'</button></div>';
+    tiles+='<div class="t wide" style="min-height:0"><div class="t-row"><div><p class="t-l">Odometer</p><p class="t-s">'+(cm?esc(agoShort(cm.date))+(lc&&lc.odo>0&&cm.mi>lc.odo?' · '+esc(fmtMi(cm.mi-lc.odo))+' since the last change':''):'Not entered yet')+'</p></div><p class="t-v" style="font-size:32px">'+(cm?esc(fmtMi(cm.mi)):'&ndash;')+'</p></div><button type="button" class="link" data-act="mi-open">'+(cm?'Update mileage':'+ Add current mileage')+'</button></div>';
     h='<div class="vhero"><div class="vh-l">'+art+acts+'</div><div class="vh-r"><div class="tgrid">'+tiles+'</div></div></div>';
     var un=statsFor('none').left;
     $('#hero-hint').textContent=un>0?q(un)+' qt marked Any vehicle isn\'t counted here. Assign it to a vehicle from the oil\'s menu.':'';
   }else{
-    var acts2='<div class="acts-row">'+(vn?abtn('log-start','Log change','log',true):'')+abtn('open-load','Add oil','oil',!vn&&false)+abtn('veh-new','Add vehicle','veh',!vn)+abtn('open-import','Import','imp')+'</div>';
+    var acts2='<div class="acts-row">'+(vn?abtn('log-start','Log change','log',true):'')+abtn('open-load','+ Add oil','oil',!vn&&false)+abtn('veh-new','+ Add vehicle','veh',!vn)+abtn('open-import','Import','imp')+'</div>';
     var body='';
     if(!vn&&emptyAll){
-      body='<div class="gtiles"><div class="t big t-empty"><p class="t-l">Welcome</p><p>Start by adding a vehicle. Then add the oil and filters on your shelf, and this shows how many oil changes you\'re covered for.</p><button type="button" class="btn primary" data-act="veh-new">Add a vehicle</button></div></div>';
+      body='<div class="gtiles"><div class="t big t-empty"><p class="t-l">Welcome</p><p>Start by adding a vehicle. Then add the oil and filters on your shelf, and this shows how many oil changes you\'re covered for.</p><button type="button" class="btn primary" data-act="veh-new">+ Add a vehicle</button></div></div>';
     }else if(emptyAll){
-      body='<div class="gtiles"><div class="t big t-empty"><p class="t-l">Oil on hand</p><p>Add the oil and filters on your shelf, or upload a list, and this shows what you have across every vehicle.</p><button type="button" class="btn primary" data-act="open-load">Add oil or filters</button></div></div>';
+      body='<div class="gtiles"><div class="t big t-empty"><p class="t-l">Oil on hand</p><p>Add the oil and filters on your shelf, or upload a list, and this shows what you have across every vehicle.</p><button type="button" class="btn primary" data-act="open-load">+ Add oil or filters</button></div></div>';
     }else{
       var s=statsFor(scope),fl=filtersLeftFor(scope),wm=weightMix(scope);
       body='<div class="gtiles"><div class="t big"><div><p class="t-l">'+(scope==='none'?'Any vehicle oil':'Oil on hand')+'</p><p class="t-s">'+q(r2(s.left/4))+' gal'+(scope==='all'?' across every vehicle':'')+'</p></div><div><p class="gbig">'+(s.left>=100?Math.round(s.left):q(s.left))+'<small>qt</small></p>'+wm+'</div></div>'
@@ -2286,7 +2287,7 @@ function nvSetFile(f){if(nvImg.url)URL.revokeObjectURL(nvImg.url);nvImg.file=f;n
 document.addEventListener('input',function(e){var t=e.target;if(!t||!/^nv-(name|detail|nick)$/.test(t.id)||nvImg.picked)return;var g=VART.guess({name:$('#nv-name').value,detail:$('#nv-detail').value,nick:$('#nv-nick').value});if(g!==nvImg.body){nvImg.body=g;renderNvPick()}});
 function menuHTML(kind,id){
   return '<div class="menu" role="menu"><button type="button" role="menuitem" data-act="edit" data-kind="'+kind+'" data-id="'+esc(id)+'">Edit</button>'
-    +(kind==='veh'?(photos[id]?'<button type="button" role="menuitem" data-act="photo-crop" data-id="'+esc(id)+'">Edit photo</button>':'')+'<button type="button" role="menuitem" data-act="veh-photo" data-id="'+esc(id)+'">'+(photos[id]?'Change photo':'Add photo')+'</button>'+(photos[id]?'<button type="button" role="menuitem" data-act="veh-photo-rm" data-id="'+esc(id)+'">Remove photo</button>':''):'')
+    +(kind==='veh'?(photos[id]?'<button type="button" role="menuitem" data-act="photo-crop" data-id="'+esc(id)+'">Edit photo</button>':'')+'<button type="button" role="menuitem" data-act="veh-photo" data-id="'+esc(id)+'">'+(photos[id]?'Change photo':'+ Add photo')+'</button>'+(photos[id]?'<button type="button" role="menuitem" data-act="veh-photo-rm" data-id="'+esc(id)+'">Remove photo</button>':''):'')
     +'<button type="button" role="menuitem" class="del" data-act="'+(kind==='oil'?'rm-oil':(kind==='veh'?'del-veh':'rm-filter'))+'" data-id="'+esc(id)+'">Delete</button></div>';
 }
 function vehTable(){
@@ -2477,7 +2478,7 @@ function renderNotes(){
     var mid='n_'+x.id,open=menuId===mid,body=noteHTML(x.notes),d=vdetail(x);
     return '<section class="ngrp'+(open?' open':'')+'"><div class="grp-h ngrp-h"><h3>'+esc(vtitle(x))+'</h3>'+(d?'<span>'+esc(d)+'</span>':'')+(body?dotsBtn(mid,'notes for '+x.name,open)
       +(open?'<div class="menu" role="menu"><button type="button" role="menuitem" data-act="notes-edit" data-id="'+esc(x.id)+'">Edit</button><button type="button" role="menuitem" class="del" data-act="notes-del" data-id="'+esc(x.id)+'">Delete</button></div>':''):'')+'</div>'
-      +(body?'<div class="notes-body'+(v?'':' clamp')+'">'+body+'</div>'+(v?'':'<button type="button" class="link nmore" data-act="nview" data-id="'+esc(x.id)+'" aria-expanded="'+!!notesOpen[x.id]+'" hidden>'+(notesOpen[x.id]?'Hide full notes':'Show full notes')+'</button>'):'<p class="none">No notes yet.</p>'+(v?'<button type="button" class="link" data-act="notes-edit" data-id="'+esc(x.id)+'">Add notes</button>':''))
+      +(body?'<div class="notes-body'+(v?'':' clamp')+'">'+body+'</div>'+(v?'':'<button type="button" class="link nmore" data-act="nview" data-id="'+esc(x.id)+'" aria-expanded="'+!!notesOpen[x.id]+'" hidden>'+(notesOpen[x.id]?'Hide full notes':'Show full notes')+'</button>'):'<p class="none">No notes yet.</p>'+(v?'<button type="button" class="link" data-act="notes-edit" data-id="'+esc(x.id)+'">+ Add notes</button>':''))
       +(v?lnotesHTML(x):'')+'</section>';
   }).join('');
   notesClamp();
@@ -2784,7 +2785,7 @@ function renderImport(){
     +'<p class="hint" style="margin:0 0 10px">Bottle sizes of the same oil merge into one oil. Vehicle rows update a vehicle with the same name, or add it. Other vehicle names that do not exist yet are added.</p>'
     +(unl?'<div class="assignrow"><label for="imp-assign">Rows with no vehicle go to</label><select id="imp-assign" class="assign">'+vehOptions(pending.assign,'Any vehicle')+'</select></div>':'')
     +(pending.skipped.length?'<ul class="skipped">'+pending.skipped.map(function(s){return '<li>Skipped '+esc(s)+'</li>'}).join('')+'</ul>':'')
-    +'<div class="acts"><button type="button" class="btn primary" data-act="imp-add">Add to my stock</button><button type="button" class="btn" data-act="imp-cancel">Cancel</button></div></div>';
+    +'<div class="acts"><button type="button" class="btn primary" data-act="imp-add">+ Add to my stock</button><button type="button" class="btn" data-act="imp-cancel">Cancel</button></div></div>';
 }
 function applyImport(){
   if(!pending||!pending.items)return;var before=JSON.stringify(state);
