@@ -873,7 +873,8 @@ body.ro [data-act="log-topoff"]{opacity:.45!important;cursor:not-allowed}
   --strip:linear-gradient(135deg,#2C2B29 0%,#242322 50%,#201F1E 100%);
   --strip-glass:linear-gradient(135deg,rgba(44,43,41,.72) 0%,rgba(36,35,34,.72) 50%,rgba(32,31,30,.72) 100%);
   --strip-line:rgba(255,255,255,.08);--divider:#F08A2E}
-header.top{position:relative;isolation:isolate;margin-bottom:0;padding-bottom:24px;align-items:center}
+header.top{position:relative;z-index:20;margin-top:-16px;margin-bottom:0;padding-top:0;padding-bottom:24px;align-items:center}
+.top h1{line-height:44px}
 header.top::before{content:"";position:absolute;top:-200px;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:var(--hdr);z-index:-1}
 .top h1,.top h1 *{color:var(--hdr-ink)}
 .top h1,.top .hmenu{align-self:center}
@@ -882,7 +883,7 @@ header.top::before{content:"";position:absolute;top:-200px;bottom:0;left:50%;wid
 .top .hbtn{background:transparent;border-color:var(--hdr-rule);color:var(--hdr-ink)}
 .top .hbtn:hover,.top .hbtn[aria-expanded="true"]{background:rgba(255,255,255,.12);border-color:var(--hdr-ink)}
 .vbar-wrap{margin-bottom:0}
-.vbar{padding-top:20px;padding-bottom:20px}
+.vbar{padding-top:10px;padding-bottom:10px}
 .vbar-wrap::before{background:var(--strip);box-shadow:0 1px 0 var(--strip-line)}
 .vbar .vdiv{background:var(--strip-line)}
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
