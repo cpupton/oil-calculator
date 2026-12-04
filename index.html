@@ -915,6 +915,11 @@ header.top::before{content:"";position:absolute;top:-200px;bottom:0;left:50%;wid
 .app-menu #m-theme[aria-checked="true"] .sw{background:var(--accent)}
 .app-menu #m-theme[aria-checked="true"] .sw::after{left:21px}
 @media (prefers-reduced-motion:reduce){.app-menu #m-theme .sw,.app-menu #m-theme .sw::after{transition:none}}
+/* date field: center the date vertically in Safari (field is 50px tall with a 1px border) */
+input[type="date"]{line-height:48px}
+input[type="date"]::-webkit-datetime-edit{padding:0;line-height:48px}
+input[type="date"]::-webkit-datetime-edit-fields-wrapper{padding:0}
+input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 </style>
 
 <section class="auth" id="auth" hidden>
