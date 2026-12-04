@@ -757,12 +757,30 @@ body{font:400 16px/1.45 var(--f-body)}
 .ab-wrap .menu{top:66px;right:auto;left:0}
 @media (max-width:640px){.acts-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 6px}.abtn{width:auto;font-size:12px}.ab-wrap .menu{left:auto;right:0}}
 
-/* vehicle cards */
+/* vehicle cards: image, name and details, then covered, oil and filters in a row */
+.vcards{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.vcard{background:var(--card);border-radius:0;container-type:normal}
 .vcard:hover{box-shadow:none;outline:1px solid var(--rule)}
-.vc-main{border-radius:0}
-.vc-name{font:700 22px/1.05 var(--f-display);letter-spacing:.02em}
-.vc-cov b{font:700 48px/1 var(--f-display);letter-spacing:0}
-.vc-cov span{font:600 20px var(--f-display)}
+.vc-main{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:14px;border-radius:0;align-items:center}
+.vc-art{width:96px;height:60px;display:grid;place-items:center;overflow:hidden;background:var(--art);border-radius:0}
+.vc-art img{width:100%;height:100%;object-fit:cover}
+.vc-art svg.vart{width:94%;height:auto}
+.vc-body{display:grid;gap:2px;min-width:0;padding-right:36px}
+.vc-name{margin:0;font:700 22px/1.05 var(--f-display);letter-spacing:.02em}
+.vsub{margin:0;font-size:13px}
+.vc-stats{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.8fr);gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.vc-stats small{display:block;font:500 12px var(--f-body);color:var(--muted)}
+.vc-stats b{font:700 24px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.vc-stats .low,.vc-stats .warn{color:var(--accent-ink)}
+.vcard .dots{top:8px;right:8px;color:var(--ink)}
+@media (min-width:900px){
+  .vc-main{grid-template-columns:minmax(0,1fr);padding:0 0 16px;gap:14px}
+  .vc-art{width:100%;height:170px}
+  .vc-art svg.vart{width:80%}
+  .vc-body{padding:0 18px}
+  .vc-stats{margin:0 18px}
+  .vcard .dots{background:var(--card);border-radius:50%;top:12px;right:12px}
+}
 
 /* vehicle art */
 .vthumb{border-radius:0;background:var(--art)}
@@ -820,7 +838,7 @@ dialog{border-radius:16px}
 /* sign-in */
 .auth-card{border-radius:0;box-shadow:none}
 .auth-card h1{font:700 44px/.95 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
-.panel-head .btn .lg{margin-left:-6px}
+.panel-head .btn{gap:4px}
 body.ro [data-act="log-topoff"]{opacity:.45!important;cursor:not-allowed}
 </style>
 
@@ -2107,10 +2125,11 @@ function vehTable(){
   var h='';
   state.vehicles.forEach(function(v){
     var cv=coverage(v.id),open=menuId===v.id,st=statusOf(cv);
-    h+='<article class="vcard'+(open?' open':'')+'">'+dotsBtn(v.id,v.name,open)+(open?menuHTML('veh',v.id):'')
-      +'<button type="button" class="vc-main" data-act="scope" data-id="'+esc(v.id)+'"><span class="vc-head">'+thumbHTML(v.id)+'<span class="vc-titles"><span class="vc-name">'+esc(vtitle(v))+'</span>'+'<span class="vsub">'+[v.nick?v.name:'',v.detail,v.weight,q(cv.c)+' qt fill'].filter(Boolean).map(function(x){return '<span class="nw">'+esc(x)+'</span>'}).join(' · ')+'</span></span></span>'
-      +'<span class="vc-stat"><span class="vc-cov"><b>'+cv.covered+'</b><span>'+plural(cv.covered,'change','changes')+' covered</span></span><span class="status '+st.c+'">'+st.t+'</span></span>'
-      +'<span class="vrow"><span>Oil</span><b>'+q(cv.oil)+' qt</b></span><span class="vrow"><span>Filters</span><b>'+q(cv.fl)+'</b></span></button></article>';
+    var bad=st.c==='low'||st.c==='warn';
+    h+='<article class="vcard'+(open?' open':'')+'">'
+      +'<button type="button" class="vc-main" data-act="scope" data-id="'+esc(v.id)+'"><span class="vc-art vthumb'+(hasPh(v.id)?' has':'')+'">'+artHTML(v.id)+'</span><span class="vc-body"><span class="vc-name">'+esc(vtitle(v))+'</span>'+'<span class="vsub">'+[v.nick?v.name:'',v.detail,v.weight,q(cv.c)+' qt fill'].filter(Boolean).map(function(x){return '<span class="nw">'+esc(x)+'</span>'}).join(' · ')+'</span></span>'
+      +'<span class="vc-stats"><span><small'+(bad?' class="'+st.c+'"':'')+'>Covered'+(cv.hasAny?' · '+esc(st.t):'')+'</small><b'+(bad?' class="'+st.c+'"':'')+'>'+cv.covered+' '+plural(cv.covered,'change','changes')+'</b></span><span><small>Oil</small><b>'+q(cv.oil)+' qt</b></span><span><small>Filters</small><b>'+q(cv.fl)+'</b></span></span></button>'
+      +dotsBtn(v.id,v.name,open)+(open?menuHTML('veh',v.id):'')+'</article>';
   });
   return '<div class="vcards">'+h+'</div>';
 }
