@@ -2012,6 +2012,8 @@ var VART=(function(){
   function wheel(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+DK+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*.64)+'" fill="#F4E9D6"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*.3)+'" fill="#DDB27A"/>'}
   function shade(l,r,b){return '<path d="M'+l+' 86H'+r+'V'+(b-6)+'Q'+r+' '+b+' '+(r-6)+' '+b+'H'+(l+6)+'Q'+l+' '+b+' '+l+' '+(b-6)+'Z" fill="#000" opacity=".16"/>'}
   function puffs(x,y){return '<g fill="#FFFFFF" opacity=".9"><circle cx="'+(x-6)+'" cy="'+(y-2)+'" r="6"/><circle cx="'+(x-17)+'" cy="'+(y-5)+'" r="4.5"/><circle cx="'+(x-26)+'" cy="'+(y-3)+'" r="3"/></g>'}
+  function tire(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+DK+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r-.5)+'" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="3.5 3"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*.56)+'" fill="#F4E9D6"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*.42)+'" fill="#B9B2A6"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*.2)+'" fill="#DDB27A"/>'}
+  function flare(x,y,r){var R=r+6;return '<path d="M'+(x-R)+' '+(y-2)+' A'+R+' '+R+' 0 0 1 '+(x+R)+' '+(y-2)+' L'+(x+r)+' '+(y-2)+' A'+r+' '+r+' 0 0 0 '+(x-r)+' '+(y-2)+' Z" fill="'+DK+'"/>'}
   function glint(x,y,w){return '<path d="M'+x+' '+y+'l'+w+' -10" stroke="'+GL2+'" stroke-width="3" stroke-linecap="round" opacity=".9"/>'}
   var A={
     car:{c:'#E2483D',svg:function(c){return puffs(30,92)
@@ -2021,13 +2023,16 @@ var VART=(function(){
       +'<rect x="58" y="76" width="210" height="2.5" rx="1" fill="#FFF" opacity=".75"/><path d="M164 66V93" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/>'
       +'<rect x="289" y="70" width="7" height="6" rx="2" fill="#FFE7A3"/><rect x="30" y="70" width="5" height="6" rx="1.5" fill="#8E1F1A"/>'
       +wheel(80,97,17)+wheel(246,97,17)}},
-    truck:{c:'#2F5D8F',svg:function(c){return puffs(24,96)
+    truck:{c:'#2F5D8F',svg:function(c){return puffs(24,90)
+      +'<g transform="translate(0,-9)">'
       +'<path d="M140 72 L148 40 Q150 34 158 34 L208 34 Q216 34 220 40 L240 72 Z" fill="'+DK+'"/>'
       +'<path d="M152 68 L158 42 L184 42 L184 68 Z" fill="'+GL+'"/><path d="M190 42 L208 42 Q213 42 215 46 L230 68 L190 68 Z" fill="'+GL+'"/>'+glint(160,64,7)
       +'<path d="M24 62 H142 V70 H240 L286 70 Q298 71 298 82 L298 92 Q298 98 292 98 L30 98 Q24 98 24 92 Z" fill="'+c+'"/>'+shade(24,298,98)
       +'<rect x="24" y="60" width="118" height="6" rx="1.5" fill="#000" opacity=".22"/><path d="M142 64V94" stroke="#000" stroke-opacity=".2" stroke-width="1.5"/><path d="M188 72V94" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/>'
       +'<rect x="291" y="74" width="7" height="7" rx="2" fill="#FFE7A3"/><rect x="24" y="68" width="5" height="8" rx="1.5" fill="#8E1F1A"/>'
-      +wheel(78,95,19)+wheel(250,95,19)}},
+      +'</g>'
+      +'<rect x="286" y="80" width="16" height="10" rx="2" fill="'+DK+'"/><rect x="18" y="80" width="12" height="9" rx="2" fill="'+DK+'"/>'
+      +flare(80,91,24)+flare(246,91,24)+tire(80,91,23)+tire(246,91,23)}},
     hatch:{c:'#F2B33D',svg:function(c){return puffs(58,92)
       +'<path d="M60 68 L76 38 Q78 34 84 34 L172 34 Q180 34 186 40 L216 68 Z" fill="'+DK+'"/>'
       +'<path d="M79 64 L88 42 L124 42 L124 64 Z" fill="'+GL+'"/><path d="M130 42 L170 42 Q176 42 180 46 L198 64 L130 64 Z" fill="'+GL+'"/>'+glint(96,61,8)
@@ -2035,14 +2040,15 @@ var VART=(function(){
       +'<path d="M127 68V93" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/>'
       +'<rect x="271" y="70" width="7" height="6" rx="2" fill="#FFF3C9"/><rect x="56" y="70" width="5" height="7" rx="1.5" fill="#8E1F1A"/>'
       +wheel(98,97,17)+wheel(232,97,17)}},
-    suv:{c:'#3E8E6B',svg:function(c){return puffs(28,96)
-      +'<rect x="52" y="22" width="150" height="4" rx="2" fill="'+DK+'"/>'
-      +'<path d="M34 64 L40 32 Q42 26 48 26 L208 26 Q216 26 222 32 L250 64 Z" fill="'+DK+'"/>'
-      +'<path d="M48 60 L52 34 L92 34 L92 60 Z" fill="'+GL+'"/><path d="M98 34 L150 34 L150 60 L98 60 Z" fill="'+GL+'"/><path d="M156 34 L206 34 Q212 34 216 38 L236 60 L156 60 Z" fill="'+GL+'"/>'+glint(104,57,8)
-      +'<path d="M28 76 Q30 63 42 63 L282 63 Q296 65 296 78 L296 92 Q296 98 290 98 L34 98 Q28 98 28 92 Z" fill="'+c+'"/>'+shade(28,296,98)
-      +'<path d="M152 64V94" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/><path d="M96 64V94" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/>'
-      +'<rect x="289" y="68" width="7" height="7" rx="2" fill="#FFE7A3"/><rect x="28" y="68" width="5" height="8" rx="1.5" fill="#8E1F1A"/>'
-      +wheel(80,95,19)+wheel(246,95,19)}},
+    suv:{c:'#3E8E6B',svg:function(c){return puffs(60,88)
+      +'<rect x="86" y="17" width="132" height="4" rx="2" fill="'+DK+'"/><rect x="96" y="21" width="4" height="6" fill="'+DK+'"/><rect x="204" y="21" width="4" height="6" fill="'+DK+'"/>'
+      +'<path d="M70 58 L76 30 Q77 26 82 26 L226 26 Q232 26 236 31 L258 58 Z" fill="'+DK+'"/>'
+      +'<path d="M82 54 L86 34 L122 34 L122 54 Z" fill="'+GL+'"/><path d="M128 34 L174 34 L174 54 L128 54 Z" fill="'+GL+'"/><path d="M180 34 L224 34 Q229 34 232 38 L246 54 L180 54 Z" fill="'+GL+'"/>'+glint(134,51,8)
+      +'<path d="M62 68 Q63 56 76 56 L268 56 Q282 57 284 70 L284 84 Q284 90 278 90 L68 90 Q62 90 62 84 Z" fill="'+c+'"/>'+shade(62,284,90)
+      +'<path d="M126 58V86" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/><path d="M177 58V86" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/>'
+      +'<rect x="277" y="61" width="7" height="7" rx="2" fill="#FFE7A3"/><rect x="62" y="61" width="5" height="8" rx="1.5" fill="#8E1F1A"/>'
+      +'<rect x="280" y="80" width="14" height="9" rx="2" fill="'+DK+'"/>'
+      +flare(104,92,23)+flare(242,92,23)+tire(104,92,22)+tire(242,92,22)}},
     wagon:{c:'#2A9D9F',svg:function(c){return puffs(24,92)
       +'<rect x="44" y="34" width="150" height="3" rx="1.5" fill="'+DK+'"/>'
       +'<path d="M30 70 L36 43 Q38 38 44 38 L200 38 Q208 38 214 44 L240 70 Z" fill="'+DK+'"/>'
