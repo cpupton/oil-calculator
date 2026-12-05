@@ -942,10 +942,12 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 .wcols>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
 .wcols b{font:700 15px var(--f-body);color:var(--dash-ink);font-variant-numeric:tabular-nums}
 .wcols b small{font-weight:500;color:var(--dash-muted)}
-.wcols i{display:block;width:100%;min-height:3px}
+.wc-a{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.wc-a b{margin-bottom:6px}
+.wcols i{display:block;width:100%;min-height:3px;flex:none}
 .wcol-l{display:flex;gap:14px;padding:8px 6px 0}
 .wcol-l span{flex:1;min-width:0;text-align:center;font:600 13px var(--f-body);color:var(--dash-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:900px){.wdonut .wlist{display:grid}.wcols,.wcol-l{max-width:560px}}
+
 @media (max-width:420px){.csw button{width:34px}}
 /* mobile: larger chart labels and values */
 @media (max-width:639px){
@@ -961,6 +963,37 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
   .wcol-l span{font-size:15px}
 }
 @media (max-width:400px){.wdonut{grid-template-columns:120px minmax(0,1fr);gap:16px}.wdonut svg{width:120px;height:120px}.wdonut .wlist li{gap:8px}}
+/* vehicle dashboard chart */
+.vchart{min-width:0}
+.vchart .wmix-h{padding-top:16px;border-top:1px solid var(--dash-line);margin-bottom:4px}
+.vchart .dash-metrics{border-top:0}
+.vr-trk{stroke:var(--bar-track)}
+.vrings{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:8px}
+.vr{display:grid;justify-items:center;text-align:center;gap:4px}
+.vr svg{width:132px;height:132px;display:block;margin-bottom:4px}
+.vr .dn-t{font:800 30px var(--f-display);fill:var(--dash-ink)}
+.vr .dn-u{font:500 13px var(--f-body);fill:var(--dash-muted)}
+.vr-l{margin:0;font:600 16px var(--f-body);color:var(--dash-ink)}
+.vr-s{margin:0;font:500 14px var(--f-body);color:var(--dash-muted)}
+.vcols{margin-top:28px;gap:20px}
+.vc-st{gap:2px}.vc-st i{min-height:0}.vc-st i.pt{opacity:.45}
+.vcols b{font:800 26px/1 var(--f-display)}.vcols b small{font:600 14px var(--f-body);color:var(--dash-muted);margin-left:4px}
+.vcol-l{gap:20px}.vcol-l span{font:600 15px var(--f-body);display:grid;gap:2px}.vcol-l small{font:500 13px var(--f-body);color:var(--dash-muted)}
+@media (max-width:639px){.vr .dn-t{font-size:32px}.vr-l{font-size:17px}.vr-s{font-size:15px}.vcol-l span{font-size:17px}.vcol-l small{font-size:15px}}
+/* desktop: charts grow with the window */
+@media (min-width:900px){
+  .wdonut{grid-template-columns:clamp(160px,17vw,260px) minmax(0,1fr);gap:clamp(24px,3vw,48px)}
+  .wdonut svg{width:100%;height:auto}
+  .wdonut .wlist{display:grid}
+  .wdonut .wlist li{font-size:clamp(15px,1.25vw,20px)}
+  .wdonut .wlist b{font-size:clamp(15px,1.3vw,21px)}
+  .wmix .wcols{height:clamp(160px,17vw,280px)}
+  .dash:not(.has-mix)>.vchart{grid-column:2;grid-row:1/span 2;border-left:1px solid var(--dash-line);padding-left:36px;padding-top:44px}
+  .vchart .wmix-h{padding-top:0;border-top:0;margin-bottom:12px}
+  .vchart .dash-metrics{border-left:0;padding-left:0}
+  .vr svg{width:clamp(132px,13vw,220px);height:auto}
+  .vchart .vcols{height:clamp(160px,15vw,260px)}
+}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -2012,6 +2045,32 @@ var CHART_ICO={bar:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="tr
   cols:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5" width="5" height="16"/><rect x="10" y="11" width="5" height="10" opacity=".6"/><rect x="17" y="16" width="4" height="5" opacity=".35"/></svg>'};
 var CHART_NAMES={bar:'Bar',donut:'Donut',cols:'Columns'};
 function chartStyle(){var c='bar';try{c=localStorage.getItem('oc-chart')||'bar'}catch(e){}return CHART_ICO[c]?c:'bar'}
+function chartSw(label,cs){return '<div class="wmix-h"><span>'+label+'</span><div class="csw" role="group" aria-label="Chart style">'+['bar','donut','cols'].map(function(k){var nm=label==='Stock'?{bar:'Bars',donut:'Rings',cols:'Changes covered'}[k]:CHART_NAMES[k];return '<button type="button" data-act="chart-style" data-id="'+k+'" aria-pressed="'+(k===cs)+'" aria-label="'+nm+' chart" title="'+nm+'">'+CHART_ICO[k]+'</button>'}).join('')+'</div></div>'}
+var LVL_C={ok:'var(--bar-ok)',warn:'var(--bar-warn)',low:'var(--bar-low)',mute:'var(--rule)'};
+function vRing(n,segs,lvl,big,unit,sub,aria){
+  var R0=52,C=2*Math.PI*R0,g=segs>1?4:0,sg=C/segs,s='';
+  for(var i=0;i<segs;i++){var f=Math.max(0,Math.min(1,n-i)),st=i*sg;
+    s+='<circle cx="66" cy="66" r="'+R0+'" fill="none" class="vr-trk" stroke-width="14" stroke-dasharray="'+(sg-g)+' '+(C-sg+g)+'" stroke-dashoffset="'+(-st)+'" transform="rotate(-90 66 66)"/>';
+    if(f>0)s+='<circle cx="66" cy="66" r="'+R0+'" fill="none" stroke="'+LVL_C[lvl]+'" stroke-width="14" stroke-dasharray="'+((sg-g)*f)+' '+C+'" stroke-dashoffset="'+(-st)+'" transform="rotate(-90 66 66)"/>'}
+  return '<div class="vr"><svg viewBox="0 0 132 132" role="img" aria-label="'+esc(aria)+'">'+s+'<text class="dn-t" x="66" y="70" text-anchor="middle">'+big+'</text><text class="dn-u" x="66" y="88" text-anchor="middle">'+unit+'</text></svg><p class="vr-l">'+sub[0]+'</p><p class="vr-s">'+sub[1]+'</p></div>';
+}
+function vehChart(cv,segs){
+  var cs=chartStyle(),lo=resLevel(cv.oc,true),lf=resLevel(cv.fc,true),body,occ=r2(cv.oil/cv.c);
+  var aO=q(cv.oil)+' quarts, enough for '+cv.oc+' changes at '+q(cv.c)+' quarts each',aF=q(cv.fl)+' filters, enough for '+cv.fc+' changes';
+  if(cs==='donut'){
+    body='<div class="vrings">'+vRing(cv.oil/cv.c,segs,lo,q(cv.oil),'qt',['Oil','Enough for '+cv.oc+plural(cv.oc,' change',' changes')],aO)+vRing(cv.fl,segs,lf,q(cv.fl),cv.fl===1?'filter':'filters',['Filters','Enough for '+cv.fc+plural(cv.fc,' change',' changes')],aF)+'</div>';
+  }else if(cs==='cols'){
+    var top=Math.max(segs,Math.ceil(occ),Math.ceil(cv.fl)),stack=function(n,lvl){var h='',full=Math.floor(n+1e-9),pt=n-full;if(pt>0.001)h+='<i class="pt" style="height:'+(pt*88/top)+'%;background:'+LVL_C[lvl]+'"></i>';for(var i=0;i<full;i++)h+='<i style="height:'+(88/top)+'%;background:'+LVL_C[lvl]+'"></i>';return h};
+    var col=function(n,lvl,aria){return '<div><span class="wc-a vc-st" role="img" aria-label="'+esc(aria)+'"><b>'+q(n)+'<small>'+plural(n===1?1:2,' change',' changes')+'</small></b>'+stack(n,lvl)+'</span></div>'};
+    body='<div class="wcols vcols">'+col(occ,lo,aO)+col(cv.fl,lf,aF)+'</div><div class="wcol-l vcol-l"><span>Oil<small>'+q(cv.oil)+' qt</small></span><span>Filters<small>'+q(cv.fl)+' on hand</small></span></div>';
+  }else{
+    body='<div class="dash-metrics">'
+      +metric('Oil',ICO_DROP,'<p class="val">'+q(cv.oil)+'<small>qt</small></p>'+sbar(cv.oil/(segs*cv.c),segs,lo,aO))
+      +metric('Filters',ICO_FILTER,'<p class="val">'+q(cv.fl)+'<small>on hand</small></p>'+sbar(cv.fl/segs,segs,lf,aF))
+      +'</div>';
+  }
+  return '<div class="vchart">'+chartSw('Stock',cs)+body+'</div>';
+}
 function weightMix(sc){
   var g={};
   state.oils.forEach(function(o){if(!oilIn(sc,o))return;var t=oilTotal(o);if(t<=0)return;var k=o.grade?normGrade(o.grade).toUpperCase():'';g[k]=r2((g[k]||0)+t)});
@@ -2021,7 +2080,7 @@ function weightMix(sc){
   ks.forEach(function(x,i){x.c=x.g?WCOL[i%WCOL.length]:'#D4D4D0'});if(document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))ks.forEach(function(x){if(x.c==='#111111')x.c='#F2F2F0'});
   var cs=chartStyle(),aria=esc(ks.map(function(x){return (x.g||'No weight')+' '+q(x.qt)+' quarts'}).join(', '));
   var list='<ul class="wlist">'+ks.map(function(x){return '<li><span><i style="background:'+x.c+'"></i>'+esc(x.g||'No weight')+'</span><b>'+q(x.qt)+'<small> qt</small></b></li>'}).join('')+'</ul>';
-  var head='<div class="wmix-h"><span>By weight</span><div class="csw" role="group" aria-label="Chart style">'+['bar','donut','cols'].map(function(k){return '<button type="button" data-act="chart-style" data-id="'+k+'" aria-pressed="'+(k===cs)+'" aria-label="'+CHART_NAMES[k]+' chart" title="'+CHART_NAMES[k]+'">'+CHART_ICO[k]+'</button>'}).join('')+'</div></div>';
+  var head=chartSw('By weight',cs);
   var body;
   if(cs==='donut'){
     var R0=60,C=2*Math.PI*R0,off=0,gap=ks.length>1?2:0,arcs='';
@@ -2029,7 +2088,7 @@ function weightMix(sc){
     body='<div class="wdonut"><svg viewBox="0 0 150 150" role="img" aria-label="'+aria+'">'+arcs+'<text class="dn-t" x="75" y="80" text-anchor="middle">'+q(tot)+'</text><text class="dn-u" x="75" y="98" text-anchor="middle">qt</text></svg>'+list+'</div>';
   }else if(cs==='cols'){
     var mx=Math.max.apply(null,ks.map(function(x){return x.qt}));
-    body='<div class="wcols" role="img" aria-label="'+aria+'">'+ks.map(function(x){return '<div><b>'+q(x.qt)+'<small> qt</small></b><i style="height:'+Math.max(2,x.qt/mx*100)+'px;background:'+x.c+'"></i></div>'}).join('')+'</div>'
+    body='<div class="wcols" role="img" aria-label="'+aria+'">'+ks.map(function(x){return '<div><span class="wc-a"><b>'+q(x.qt)+'<small> qt</small></b><i style="height:'+Math.max(2,x.qt/mx*86)+'%;background:'+x.c+'"></i></span></div>'}).join('')+'</div>'
       +'<div class="wcol-l" aria-hidden="true">'+ks.map(function(x){return '<span>'+esc(x.g||'No weight')+'</span>'}).join('')+'</div>';
   }else{
     body='<div class="wbar" role="img" aria-label="'+aria+'">'+ks.map(function(x){return '<i style="flex-grow:'+x.qt+';background:'+x.c+'"></i>'}).join('')+'</div>'+list;
@@ -2064,10 +2123,7 @@ function renderHero(){
     }
     var segs=Math.max(3,Math.min(12,Math.max(Math.ceil(cv.oil/cv.c-1e-9),Math.ceil(cv.fl))));
     h='<div class="dash"><div class="dash-top"><div><h2 class="ttl">Oil changes</h2><p class="huge">'+cv.covered+'<small>covered</small></p><p class="hc-note">'+esc(limitText(cv))+'<br>Each bar segment is one '+q(cv.c)+' qt oil change.</p></div><span class="status '+st.c+'">'+st.t+'</span></div>'
-      +'<div class="dash-metrics">'
-      +metric('Oil',ICO_DROP,'<p class="val">'+q(cv.oil)+'<small>qt</small></p>'+sbar(cv.oil/(segs*cv.c),segs,resLevel(cv.oc,true),q(cv.oil)+' quarts, enough for '+cv.oc+' changes at '+q(cv.c)+' quarts each'))
-      +metric('Filters',ICO_FILTER,'<p class="val">'+q(cv.fl)+'<small>on hand</small></p>'+sbar(cv.fl/segs,segs,resLevel(cv.fc,true),q(cv.fl)+' filters, enough for '+cv.fc+' changes'))
-      +'</div>'+ctaHTML(v)+'</div>';
+      +vehChart(cv,segs)+ctaHTML(v)+'</div>';
     var un=statsFor('none').left;
     $('#hero-hint').textContent=un>0?q(un)+' qt marked Any vehicle isn\'t counted here. Assign it to a vehicle from the oil\'s menu.':'';
   }else if(emptyAll){
