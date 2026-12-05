@@ -947,6 +947,20 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 .wcol-l span{flex:1;min-width:0;text-align:center;font:600 13px var(--f-body);color:var(--dash-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:900px){.wdonut .wlist{display:grid}.wcols,.wcol-l{max-width:560px}}
 @media (max-width:420px){.csw button{width:34px}}
+/* mobile: larger chart labels and values */
+@media (max-width:639px){
+  .wmix-h>span{font-size:17px}
+  .wmix .wlist li{font-size:17px;padding:5px 0}
+  .wmix .wlist li span i{width:12px;height:12px}
+  .wmix .wlist b{font-size:18px}
+  .wmix .wlist b small{font-size:15px}
+  .wdonut .dn-t{font-size:36px}
+  .wdonut .dn-u{font-size:14px}
+  .wcols b{font-size:18px}
+  .wcols b small{font-size:15px}
+  .wcol-l span{font-size:15px}
+}
+@media (max-width:400px){.wdonut{grid-template-columns:120px minmax(0,1fr);gap:16px}.wdonut svg{width:120px;height:120px}.wdonut .wlist li{gap:8px}}
 </style>
 
 <section class="auth" id="auth" hidden>
