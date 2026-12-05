@@ -920,6 +920,10 @@ input[type="date"]{line-height:48px}
 input[type="date"]::-webkit-datetime-edit{padding:0;line-height:48px}
 input[type="date"]::-webkit-datetime-edit-fields-wrapper{padding:0}
 input[type="date"]::-webkit-date-and-time-value{line-height:48px}
+/* coverage bars: hard edges like the garage weight bar */
+.sbar,.sbar i{border-radius:0}
+.dash .sbar{height:10px}
+.sbar .mk{width:2px}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -1935,7 +1939,7 @@ function undoLast(){
 function renderLast(){var el=$('#last');el.hidden=true;el.innerHTML=''}
 function resLevel(n,hasAny){return !hasAny?'mute':(n>=2?'ok':(n===1?'warn':'low'))}
 function sbar(frac,segs,level,aria){
-  var marks='';for(var k=1;k<segs;k++)marks+='<i class="mk" style="left:calc('+(k/segs*100)+'% - 1.5px)"></i>';
+  var marks='';for(var k=1;k<segs;k++)marks+='<i class="mk" style="left:calc('+(k/segs*100)+'% - 1px)"></i>';
   return '<div class="sbar" role="img" aria-label="'+esc(aria)+'"><i class="'+level+'" style="width:'+Math.max(0,Math.min(100,frac*100))+'%"></i>'+marks+'</div>';
 }
 function isoDay(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
