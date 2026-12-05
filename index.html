@@ -924,6 +924,27 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 .sbar,.sbar i{border-radius:0}
 .dash .sbar{height:10px}
 .sbar .mk{width:2px}
+/* chart switcher (garage weight breakdown): bar, donut, columns. Remove this block and p3/charts.py to roll back */
+.wmix-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.wmix-h>span{font:600 15px var(--f-body);color:var(--dash-ink)}
+.csw{display:flex;gap:4px;padding:3px;background:var(--seg);border-radius:10px}
+.csw button{width:38px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.csw button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.csw button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.csw svg{width:18px;height:18px;display:block}
+.wdonut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;align-items:center}
+.wdonut svg{width:150px;height:150px;display:block}
+.wdonut .wlist{margin:0}
+.wdonut .dn-t{font:800 30px var(--f-display);fill:var(--dash-ink)}
+.wdonut .dn-u{font:500 12px var(--f-body);fill:var(--dash-muted)}
+.wcols{display:flex;align-items:flex-end;gap:14px;height:150px;padding:0 6px;border-bottom:1px solid var(--rule)}
+.wcols>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.wcols b{font:700 15px var(--f-body);color:var(--dash-ink);font-variant-numeric:tabular-nums}
+.wcols b small{font-weight:500;color:var(--dash-muted)}
+.wcols i{display:block;width:100%;min-height:3px}
+.wcol-l{display:flex;gap:14px;padding:8px 6px 0}
+.wcol-l span{flex:1;min-width:0;text-align:center;font:600 13px var(--f-body);color:var(--dash-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:900px){.wdonut .wlist{display:grid}.wcols,.wcol-l{max-width:560px}}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -1970,6 +1991,11 @@ function ico(paths,cls){return '<svg class="d-ico '+cls+'" viewBox="0 0 24 24" f
 function metric(title,icon,inner){return '<div class="metric"><div class="m-in">'+ico(icon,'m-ico')+'<h3 class="ttl sm">'+title+'</h3>'+inner+'</div></div>'}
 /* quarts by weight, for the All and Unassigned dashboards: one stacked bar plus a legend with the numbers */
 var WCOL=['#111111','#E8740C','#A9A9A4','#1F7A44','#3D6FB6','#8E5BB0'];
+var CHART_ICO={bar:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="9.5" width="10" height="5"/><rect x="13" y="9.5" width="5.5" height="5" opacity=".6"/><rect x="19.5" y="9.5" width="2.5" height="5" opacity=".35"/></svg>',
+  donut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="31 20"/><circle cx="12" cy="12" r="8" stroke-dasharray="0 32 18 1" opacity=".45"/></svg>',
+  cols:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5" width="5" height="16"/><rect x="10" y="11" width="5" height="10" opacity=".6"/><rect x="17" y="16" width="4" height="5" opacity=".35"/></svg>'};
+var CHART_NAMES={bar:'Bar',donut:'Donut',cols:'Columns'};
+function chartStyle(){var c='bar';try{c=localStorage.getItem('oc-chart')||'bar'}catch(e){}return CHART_ICO[c]?c:'bar'}
 function weightMix(sc){
   var g={};
   state.oils.forEach(function(o){if(!oilIn(sc,o))return;var t=oilTotal(o);if(t<=0)return;var k=o.grade?normGrade(o.grade).toUpperCase():'';g[k]=r2((g[k]||0)+t)});
@@ -1977,9 +2003,22 @@ function weightMix(sc){
   if(ks.length<2)return '';
   var tot=ks.reduce(function(a,x){return a+x.qt},0);
   ks.forEach(function(x,i){x.c=x.g?WCOL[i%WCOL.length]:'#D4D4D0'});if(document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))ks.forEach(function(x){if(x.c==='#111111')x.c='#F2F2F0'});
-  return '<div class="wmix"><div class="wbar" role="img" aria-label="'+esc(ks.map(function(x){return (x.g||'No weight')+' '+q(x.qt)+' quarts'}).join(', '))+'">'
-    +ks.map(function(x){return '<i style="flex-grow:'+x.qt+';background:'+x.c+'"></i>'}).join('')+'</div>'
-    +'<ul class="wlist">'+ks.map(function(x){return '<li><span><i style="background:'+x.c+'"></i>'+esc(x.g||'No weight')+'</span><b>'+q(x.qt)+'<small> qt</small></b></li>'}).join('')+'</ul></div>';
+  var cs=chartStyle(),aria=esc(ks.map(function(x){return (x.g||'No weight')+' '+q(x.qt)+' quarts'}).join(', '));
+  var list='<ul class="wlist">'+ks.map(function(x){return '<li><span><i style="background:'+x.c+'"></i>'+esc(x.g||'No weight')+'</span><b>'+q(x.qt)+'<small> qt</small></b></li>'}).join('')+'</ul>';
+  var head='<div class="wmix-h"><span>By weight</span><div class="csw" role="group" aria-label="Chart style">'+['bar','donut','cols'].map(function(k){return '<button type="button" data-act="chart-style" data-id="'+k+'" aria-pressed="'+(k===cs)+'" aria-label="'+CHART_NAMES[k]+' chart" title="'+CHART_NAMES[k]+'">'+CHART_ICO[k]+'</button>'}).join('')+'</div></div>';
+  var body;
+  if(cs==='donut'){
+    var R0=60,C=2*Math.PI*R0,off=0,gap=ks.length>1?2:0,arcs='';
+    ks.forEach(function(x){var l=x.qt/tot*C;arcs+='<circle cx="75" cy="75" r="'+R0+'" fill="none" stroke="'+x.c+'" stroke-width="22" stroke-dasharray="'+Math.max(0,l-gap)+' '+(C-l+gap)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 75 75)"/>';off+=l});
+    body='<div class="wdonut"><svg viewBox="0 0 150 150" role="img" aria-label="'+aria+'">'+arcs+'<text class="dn-t" x="75" y="80" text-anchor="middle">'+q(tot)+'</text><text class="dn-u" x="75" y="98" text-anchor="middle">qt</text></svg>'+list+'</div>';
+  }else if(cs==='cols'){
+    var mx=Math.max.apply(null,ks.map(function(x){return x.qt}));
+    body='<div class="wcols" role="img" aria-label="'+aria+'">'+ks.map(function(x){return '<div><b>'+q(x.qt)+'<small> qt</small></b><i style="height:'+Math.max(2,x.qt/mx*100)+'px;background:'+x.c+'"></i></div>'}).join('')+'</div>'
+      +'<div class="wcol-l" aria-hidden="true">'+ks.map(function(x){return '<span>'+esc(x.g||'No weight')+'</span>'}).join('')+'</div>';
+  }else{
+    body='<div class="wbar" role="img" aria-label="'+aria+'">'+ks.map(function(x){return '<i style="flex-grow:'+x.qt+';background:'+x.c+'"></i>'}).join('')+'</div>'+list;
+  }
+  return '<div class="wmix">'+head+body+'</div>';
 }
 /* with a nickname, it becomes the title and the vehicle name moves to the line below */
 function vtitle(v){return v?(v.nick||v.name):''}
@@ -2744,6 +2783,7 @@ document.addEventListener('click',function(e){
   else if(act==='veh-photo'){menuId=null;renderStock();renderHero();photoFor=id;var pf=$('#photo-file'),host=document.querySelector('dialog[open]')||document.body;if(pf.parentNode!==host)host.appendChild(pf);pf.value='';pf.click()}
   else if(act==='veh-photo-rm'){menuId=null;var rv=vehicle(id);if(rv&&rv.photoCrop){delete rv.photoCrop;save()}if(photos[id+'#src'])setPhoto(id+'#src',null);setPhoto(id,null);toast('Photo removed.')}
   else if(act==='log-start')setLog(true);
+  else if(act==='chart-style'){try{localStorage.setItem('oc-chart',id)}catch(e){}renderAll();var cb=document.querySelector('[data-act="chart-style"][data-id="'+id+'"]');if(cb)cb.focus()}
   else if(act==='sv-view'){openStockView(b.dataset.kind,id)}
   else if(act==='sv-edit'){var so=svOpen;closeDlg('#dlg-sv');if(so)openEdit(so.kind,so.id)}
   else if(act==='log-topoff'){if(vehicle(scope))formVeh=scope;setLog(true,'topoff')}
