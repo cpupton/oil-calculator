@@ -3,7 +3,7 @@
   "short_name": "Oil Redesign",
   "start_url": "./redesign.html",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#F2F2F0",
   "theme_color": "#F2F2F0",
   "icons": [
