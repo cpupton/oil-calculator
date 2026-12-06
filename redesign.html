@@ -1243,6 +1243,8 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 
 /* Home screen app: start the page below the status bar so nothing sits under it */
 .wrap{padding-top:calc(36px + env(safe-area-inset-top,0px))!important}
+/* Home screen app: a solid bar behind the status bar so iOS tints it with the header color, not the page background */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--hdr,#111);z-index:1000;pointer-events:none}
 </style>
 
 <section class="auth" id="auth" hidden>
