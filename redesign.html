@@ -1240,6 +1240,9 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
   .dash .wdonut svg circle{stroke-width:15}
   .dash .wdonut .wlist{align-self:end!important}
 }
+
+/* Home screen app: start the page below the status bar so nothing sits under it */
+.wrap{padding-top:calc(36px + env(safe-area-inset-top,0px))!important}
 </style>
 
 <section class="auth" id="auth" hidden>
