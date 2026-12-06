@@ -13,7 +13,33 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Oil Calculator">
-<style>[hidden]{display:none!important}body{margin:0}</style>
+<style>[hidden]{display:none!important}body{margin:0}.nm-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.nm-row b{display:block;font:600 17px var(--f-body)}.nm-row small{display:block;margin-top:2px;font:400 14px var(--f-body);color:var(--muted)}
+.nm-fl{flex:1;min-width:0}.nm-chev{margin-left:auto;color:var(--muted);flex:none;font-size:20px}
+.nm-flag{display:inline-block;margin:2px 0 0 8px;padding:1px 7px;border-radius:999px;background:var(--accent-soft,#FDEBDC);color:#A04E00;font:600 12px var(--f-body);vertical-align:2px}
+.nm-flag.dup{background:#FCE3E1;color:#A3261C}
+[data-theme="dark"] .nm-flag{color:#F5B37A}[data-theme="dark"] .nm-flag.dup{background:#4A2420;color:#F4A79F}
+.nm-note{margin:0;padding:12px 14px;border-radius:10px;background:var(--surface,#F2F2F0);font:400 15px/1.45 var(--f-body)}.nm-note b{font-weight:600}
+.nm-grp{margin:14px 0 2px;font:600 13px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.nm-q{padding:14px;border-radius:10px;border:1.5px solid var(--accent,#E8740C);background:var(--accent-soft,#FFF6EE)}
+.nm-q h4{margin:0 0 6px;font:700 17px var(--f-body)}.nm-small{margin:8px 0 0;font:400 14px var(--f-body);color:var(--muted)}
+.nm-imp{margin:0;padding-left:18px;font:400 15px/1.6 var(--f-body)}.nm-imp b{font-weight:600}
+.nm-fs{border:0;padding:0;margin:0}.nm-fs legend{margin-bottom:8px;font:500 15px var(--f-body)}
+.nm-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nm-opt{padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card,#fff);color:inherit;font:600 16px var(--f-body);text-align:left;cursor:pointer}
+.nm-opt[aria-pressed="true"]{border-color:var(--accent,#E8740C);background:var(--accent-soft,#FFF6EE)}
+.nm-opt small{display:block;font:400 13px var(--f-body);color:var(--muted);margin-top:2px;min-height:1.2em}
+.nm-hint{margin:-4px 0 0;font:400 14px var(--f-body);color:var(--muted)}.nm-hint b{color:var(--ink,inherit);font-weight:600}
+.nm-sug{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--accent-soft,#FFF6EE);font:400 15px/1.4 var(--f-body)}
+.nm-sug b{font-weight:600}.nm-sug.ok{background:var(--surface,#F2F2F0)}
+.nm-sic{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.8px solid #C45D06;color:#C45D06;font:700 11px/1 var(--f-body)}
+.nm-sic.ok{border-color:#1F7A44;color:#1F7A44}
+.nm-use{margin-left:auto;padding:0;border:0;background:none;color:#A04E00;font:600 15px var(--f-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.nm-hint .nm-use{margin-left:6px;font-size:14px}
+[data-theme="dark"] .nm-use{color:#F5B37A}
+body.ro [data-act="nm-open"]{opacity:.45!important;cursor:not-allowed}
+.nm-pick.one{grid-template-columns:1fr}
+</style>
 </head>
 <body>
 <style>
@@ -925,6 +951,16 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 .sbar,.sbar i{border-radius:0}
 .dash .sbar{height:10px}
 .sbar .mk{width:2px}
+/* add a size: the size field takes the room the button leaves, so its hint fits */
+.addsize input{flex:1 1 190px;width:auto;min-width:0}
+.addsize .btn{flex:none}
+/* inside the Claude viewer the bar pins flush under its top bar (the old 56px offset left a gap) */
+.framed .vbar-wrap{top:0}
+.framed .vbar-wrap.stuck::before{top:0}
+/* retro icons keep their own colors */
+.d-ico.retro{opacity:1;color:inherit}
+.m-ico.retro{width:44px;height:44px}
+.homebtn .hb-ic svg.retro{height:40px;width:40px}
 /* chart switcher (garage weight breakdown): bar, donut, columns. Remove this block and p3/charts.py to roll back */
 .wmix-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .wmix-h>span{font:600 15px var(--f-body);color:var(--dash-ink)}
@@ -996,6 +1032,37 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
   .vr svg{width:clamp(132px,13vw,220px);height:auto}
   .vchart .vcols{height:clamp(160px,15vw,260px)}
 }
+/* EXPERIMENT: donut as the garage hero */
+.dash:has(.wdonut) .dash-top .huge{display:none}
+/* garage: no "By weight" label; the chart buttons take the jug icon's spot at the top right */
+.wmix>.wmix-h>span{display:none}
+.wmix>.wmix-h{justify-content:flex-end}
+@media (max-width:899px){
+  .dash.has-mix{position:relative}
+  .dash.has-mix .dash-top .top-ico{display:none}
+  .dash.has-mix .wmix>.wmix-h{position:absolute;top:28px;right:28px;margin:0}
+}
+@media (max-width:480px){.dash.has-mix .wmix>.wmix-h{top:22px;right:20px}}
+.dash-top .hc-sub{margin:6px 0 0;font:500 15px var(--f-body);color:var(--dash-muted)}
+.wdonut svg .dn-t{font-size:50px}.wdonut svg .dn-u{font-size:16px}
+.wmix-f{margin:14px 0 0;font:500 13px var(--f-body);color:var(--dash-muted)}
+@media (min-width:900px){.wmix-f{margin-top:18px}}
+/* page titles above the dashboard: half the space */
+.vinfo{margin-top:20px}
+.hero{margin-top:20px}
+.dash:has(.wdonut) .wmix{padding-top:0;border-top:0;margin-top:4px}
+@media (max-width:899px){
+  .dash:has(.wdonut) .wdonut{grid-template-columns:minmax(0,1fr) auto;gap:18px}
+  .dash:has(.wdonut) .wdonut svg{width:100%;max-width:240px;height:auto}
+  .dash:has(.wdonut) .wdonut .wlist li{gap:14px}
+}
+@media (min-width:900px){
+  .dash.has-mix:has(.wdonut) .wmix{border-top:1px solid var(--dash-line);padding-top:24px}
+  .dash:has(.wdonut) .wdonut{grid-template-columns:clamp(240px,24vw,380px) minmax(0,1fr);gap:clamp(32px,4vw,64px)}
+  .dash:has(.wdonut) .wdonut .wlist li{font-size:clamp(17px,1.5vw,24px)}
+  .dash:has(.wdonut) .wdonut .wlist b{font-size:clamp(17px,1.6vw,26px)}
+  .dash:has(.wdonut) .wdonut .wlist{max-width:420px}
+}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -1022,7 +1089,7 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 <div class="top-acts">
     <button type="button" id="sync" class="sync" data-s="boot" data-act="retry-sync">Connecting</button>
     <div class="hmenu"><button type="button" class="hbtn" id="app-menu-btn" data-act="app-menu" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" fill="currentColor"><circle cx="3" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="13" cy="8" r="1.6"/></svg></button>
-    <div class="menu app-menu" id="app-menu" role="menu" hidden><div id="m-garages" hidden></div><button type="button" role="menuitem" data-act="edit" data-kind="veh" id="m-editveh" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit vehicle</span><small>Name, oil, photo and notes</small></button><button type="button" role="menuitem" data-act="share-open" id="m-share" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Share garage</span><small>Add family by email</small></button><button type="button" role="menuitem" id="m-ie" aria-expanded="false" aria-controls="m-ienest"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13"/><path d="m3 13 4 4 4-4"/><path d="M17 20V7"/><path d="m13 11 4-4 4 4"/></svg><span>Import and export</span><small>Spreadsheets and backups</small><svg class="m-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="m-nest" id="m-ienest" hidden><button type="button" role="menuitem" data-act="open-import"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/></svg><span>Import a file</span><small>Add stock or restore a backup</small></button><button type="button" role="menuitem" data-act="dl-stash" id="m-export" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg><span>Export to spreadsheet</span><small>A CSV you can view or edit</small></button><button type="button" role="menuitem" data-act="dl-backup" id="m-backup" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Export backup</span><small>Exact copy for a full restore</small></button></div><button type="button" role="menuitemcheckbox" id="m-theme" aria-checked="false"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg><span>Dark mode</span><small>Off</small><i class="sw" aria-hidden="true"></i></button><span class="who" id="who"></span><button type="button" role="menuitem" data-act="sign-out"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></button></div></div>
+    <div class="menu app-menu" id="app-menu" role="menu" hidden><div id="m-garages" hidden></div><button type="button" role="menuitem" data-act="edit" data-kind="veh" id="m-editveh" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit vehicle</span><small>Name, oil, photo and notes</small></button><button type="button" role="menuitem" data-act="share-open" id="m-share" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Share garage</span><small>Add family by email</small></button><button type="button" role="menuitem" id="m-ie" aria-expanded="false" aria-controls="m-ienest"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13"/><path d="m3 13 4 4 4-4"/><path d="M17 20V7"/><path d="m13 11 4-4 4 4"/></svg><span>Import and export</span><small>Spreadsheets and backups</small><svg class="m-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="m-nest" id="m-ienest" hidden><button type="button" role="menuitem" data-act="open-import"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/></svg><span>Import a file</span><small>Add stock or restore a backup</small></button><button type="button" role="menuitem" data-act="dl-stash" id="m-export" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg><span>Export to spreadsheet</span><small>A CSV you can view or edit</small></button><button type="button" role="menuitem" data-act="dl-backup" id="m-backup" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Export backup</span><small>Exact copy for a full restore</small></button></div><button type="button" role="menuitem" data-act="nm-open" id="m-names"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 7.5 6h1L13 18"/><path d="M4.6 14h6.8"/><path d="M15 12.5a2.6 2.6 0 0 1 5 1V18"/><path d="M20 15.3c-3-.4-5 .3-5 1.6 0 1.6 2.6 1.6 5-.4"/></svg><span>Edit brand &amp; product names</span><small>Correct a misspelling everywhere</small></button><button type="button" role="menuitemcheckbox" id="m-theme" aria-checked="false"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg><span>Dark mode</span><small>Off</small><i class="sw" aria-hidden="true"></i></button><span class="who" id="who"></span><button type="button" role="menuitem" data-act="sign-out"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></button></div></div>
     </div>
   </header>
 
@@ -1121,6 +1188,7 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
   </div>
 </dialog>
 
+<dialog id="dlg-nm" class="sheet" aria-labelledby="nm-title" tabindex="-1"><div id="nm-wrap"></div></dialog>
 <dialog id="dlg-share" class="sheet" aria-labelledby="sh-title" tabindex="-1">
   <div class="dlg-head"><h3 id="sh-title">Share garage</h3><button type="button" class="xbtn" data-act="dlg-close" data-id="share" aria-label="Close">&times;</button></div>
   <div class="dlg-body">
@@ -1334,7 +1402,7 @@ function newSierra(){return {id:'v_sierra',name:'2018 GMC Sierra',detail:'All Te
 function blank(){return {v:4,vehicles:[],oils:[],filters:[],last:null}}
 function normalize(d){
   if(!d||typeof d!=='object')return blank();
-  var b={v:4,vehicles:[],oils:[],filters:arr(d.filters).filter(function(f){return !f.example}),last:null};
+  var b={v:4,vehicles:[],oils:[],filters:arr(d.filters).filter(function(f){return !f.example}),last:null};b.spell=(d.spell&&typeof d.spell==='object')?d.spell:{b:{},p:{}};
   var defV='';
   if(Array.isArray(d.vehicles))b.vehicles=d.vehicles;
   else{var sv=newSierra();if(d.settings&&d.settings.capacityQt>0)sv.capacityQt=+d.settings.capacityQt;b.vehicles=[sv];defV=sv.id}
@@ -1740,7 +1808,7 @@ function renderEB(){
     var opts={};e.sizes.forEach(function(x){opts[x.sizeQt]=1});opts[e.open.sizeQt]=1;[1,5].forEach(function(s){opts[s]=1});
     h+='<div class="brow brow-open"><span class="b-lbl">Open bottle</span><span class="ofields"><select id="e-osize" aria-label="Open bottle size">'+Object.keys(opts).map(Number).sort(function(a,b){return b-a}).map(function(s){return '<option value="'+s+'"'+(s===e.open.sizeQt?' selected':'')+'>'+esc(cName(s))+'</option>'}).join('')+'</select><input type="number" id="e-oleft" inputmode="decimal" min="0" step="0.25" aria-label="Quarts left in the open bottle" value="'+esc(e.open.leftQt)+'">qt left<button type="button" class="link" data-act="eb-unopen">Remove</button></span></div>';
   }
-  h+='</div><div class="addsize"><input type="number" id="e-newsize" inputmode="decimal" min="0" step="any" placeholder="Size in qt" aria-label="New bottle size in quarts"><button type="button" class="btn" data-act="eb-addsize">+ Add a size</button>'+(e.open?'':'<button type="button" class="link" data-act="eb-open">+ One bottle is open</button>')+'</div>';
+  h+='</div><div class="addsize"><input type="number" id="e-newsize" inputmode="decimal" min="0" step="any" placeholder="Bottle size in quarts" aria-label="New bottle size in quarts"><button type="button" class="btn" data-act="eb-addsize">+ Add a size</button>'+(e.open?'':'<button type="button" class="link" data-act="eb-open">+ One bottle is open</button>')+'</div>';
   $('#e-bottles').innerHTML=h;
   var tot=0;e.sizes.forEach(function(x){tot+=x.sizeQt*x.count});if(e.open)tot+=+e.open.leftQt||0;
   $('#e-total').textContent=q(r2(tot))+' qt on hand';
@@ -1897,7 +1965,7 @@ function renderAll(){
 }
 var vbarScope=null;
 function renderVBar(){
-  var old=$('#vrail'),sl=old?old.scrollLeft:0,el,h='<button type="button" class="homebtn" data-act="scope" data-id="all" aria-label="All vehicles" aria-pressed="'+(scope==='all')+'"><span class="hb-ic"><svg class="ico" viewBox="2 2 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-9h10v9"/><path d="M7 15h10M7 18h10"/></svg></span><span class="hb-nm">Garage</span></button><span class="vdiv" aria-hidden="true"></span><div class="vrail" id="vrail">';
+  var old=$('#vrail'),sl=old?old.scrollLeft:0,el,h='<button type="button" class="homebtn" data-act="scope" data-id="all" aria-label="All vehicles" aria-pressed="'+(scope==='all')+'"><span class="hb-ic"><svg class="ico retro" aria-hidden="true" viewBox="0 0 64 64"><ellipse cx="32" cy="59" rx="25" ry="2.6" fill="#1E2533" opacity=".18"/><path d="M6 26 32 9l26 17v3H6z" fill="#D9473A"/><path d="M32 9l26 17v3H32z" fill="#B23629" opacity=".5"/><rect x="10" y="28" width="44" height="29" fill="#F2E6CF"/><rect x="40" y="28" width="14" height="29" fill="#D9B98C" opacity=".55"/><rect x="16" y="33" width="32" height="24" fill="#C9CED6"/><g fill="#9BA3AF"><rect x="16" y="38" width="32" height="1.6"/><rect x="16" y="43" width="32" height="1.6"/><rect x="16" y="48" width="32" height="1.6"/><rect x="16" y="53" width="32" height="1.6"/></g><rect x="20" y="35" width="24" height="2.4" fill="#1E2533" opacity=".7"/><circle cx="32" cy="20" r="3" fill="#F2E6CF"/></svg></span><span class="hb-nm">Garage</span></button><span class="vdiv" aria-hidden="true"></span><div class="vrail" id="vrail">';
   state.vehicles.forEach(function(v){h+='<button type="button" class="tb" data-act="scope" data-id="'+esc(v.id)+'" aria-pressed="'+(scope===v.id)+'"><span class="tb-ph">'+artHTML(v.id)+'</span><span class="tb-nm">'+esc(v.nick||v.name)+'</span></button>'});
   h+='<button type="button" class="tab add" data-act="veh-new">+ Add vehicle</button></div>';
   $('#vbar').innerHTML=h;el=$('#vrail');el.scrollLeft=sl;railEdge();el.addEventListener('scroll',railEdge,{passive:true});
@@ -2038,7 +2106,8 @@ function ctaHTML(v){
 var ICO_DROP='<path fill-rule="evenodd" d="M12 1c3.9 4.8 7.8 9.4 7.8 13.6a7.8 7.8 0 0 1-15.6 0C4.2 10.4 8.1 5.8 12 1zM7.9 14.8a4.2 4.2 0 0 0 4.1 4.2v-1.8a2.4 2.4 0 0 1-2.3-2.4z"/>';
 var ICO_JUG='<path fill-rule="evenodd" d="M5.5 6.5h8.2l1.6-2.1V2.6c0-.5.4-.9.9-.9h2.6c.5 0 .9.4.9.9v1.8l.3.4v15.6a2.6 2.6 0 0 1-2.6 2.6H5.5a2.6 2.6 0 0 1-2.6-2.6V9.1a2.6 2.6 0 0 1 2.6-2.6zM12 10.2c1.8 2.3 3.6 4.4 3.6 6.3a3.6 3.6 0 0 1-7.2 0c0-1.9 1.8-4 3.6-6.3z"/><path fill-rule="evenodd" d="M4.2 1.8h7.6a1.4 1.4 0 0 1 1.4 1.4v2.4H2.8V3.2a1.4 1.4 0 0 1 1.4-1.4zM5.2 3.2v1.2h5.6V3.2z"/>';
 var ICO_FILTER='<path fill-rule="evenodd" d="M4.40 4.40a7.6 2.5 0 1 1 15.20 0a7.6 2.5 0 1 1 -15.20 0zM10.40 4.40a1.6 0.55 0 1 0 3.20 0a1.6 0.55 0 1 0 -3.20 0zM15.88 4.40a0.62 0.32 0 1 0 1.24 0a0.62 0.32 0 1 0 -1.24 0zM14.56 5.43a0.62 0.32 0 1 0 1.24 0a0.62 0.32 0 1 0 -1.24 0zM11.38 5.85a0.62 0.32 0 1 0 1.24 0a0.62 0.32 0 1 0 -1.24 0zM8.20 5.43a0.62 0.32 0 1 0 1.24 0a0.62 0.32 0 1 0 -1.24 0zM6.88 4.40a0.62 0.32 0 1 0 1.24 0a0.62 0.32 0 1 0 -1.24 0zM8.20 3.37a0.62 0.32 0 1 0 1.24 0a0.62 0.32 0 1 0 -1.24 0zM11.38 2.95a0.62 0.32 0 1 0 1.24 0a0.62 0.32 0 1 0 -1.24 0zM14.56 3.37a0.62 0.32 0 1 0 1.24 0a0.62 0.32 0 1 0 -1.24 0z"/><path fill-rule="evenodd" d="M4.4 6.2c1.1 1.4 4.1 2.3 7.6 2.3s6.5-.9 7.6-2.3v13.2c0 1.6-3.4 2.9-7.6 2.9s-7.6-1.3-7.6-2.9zM4.4 8.3c1.1 1.4 4.1 2.3 7.6 2.3s6.5-.9 7.6-2.3v1.1c-1.1 1.4-4.1 2.3-7.6 2.3s-6.5-.9-7.6-2.3z"/>';
-function ico(paths,cls){return '<svg class="d-ico '+cls+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+paths+'</svg>'}
+var RETRO_DROP='<svg class="d-ico retro m-ico" aria-hidden="true" viewBox="0 0 64 64"><ellipse cx="32" cy="59" rx="14" ry="2.6" fill="#1E2533" opacity=".18"/><path d="M32 5c9 11.5 18 21.5 18 31.5a18 18 0 0 1-36 0C14 26.5 23 16.5 32 5z" fill="#E8740C"/><path d="M32 5c9 11.5 18 21.5 18 31.5a18 18 0 0 1-18 18z" fill="#C45D06" opacity=".45"/><path d="M21.5 37a10.5 10.5 0 0 0 9 10.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/></svg>',RETRO_FILTER='<svg class="d-ico retro m-ico" aria-hidden="true" viewBox="0 0 64 64"><ellipse cx="32" cy="59" rx="18" ry="2.6" fill="#1E2533" opacity=".18"/><path d="M15 16h34v36q0 5-5 5H20q-5 0-5-5z" fill="#2E7FD4"/><path d="M40 16h9v36q0 5-5 5h-4z" fill="#2063AE" opacity=".6"/><rect x="13" y="11" width="38" height="7" rx="3.5" fill="#C9CED6"/><ellipse cx="32" cy="12.6" rx="6" ry="1.6" fill="#9BA3AF"/><rect x="15" y="24" width="34" height="12" fill="#F2E6CF"/><rect x="15" y="28" width="34" height="3.5" fill="#E8740C"/><g stroke="#2063AE" stroke-width="2" opacity=".9"><path d="M20 42v11M25 42v12M30 42v12M35 42v12M40 42v12M45 42v11"/></g><path d="M19 19v4M19 38v12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".45"/></svg>';
+function ico(paths,cls){if(cls==='m-ico'&&paths===ICO_DROP)return RETRO_DROP;if(cls==='m-ico'&&paths===ICO_FILTER)return RETRO_FILTER;return '<svg class="d-ico '+cls+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+paths+'</svg>'}
 function metric(title,icon,inner){return '<div class="metric"><div class="m-in">'+ico(icon,'m-ico')+'<h3 class="ttl sm">'+title+'</h3>'+inner+'</div></div>'}
 /* quarts by weight, for the All and Unassigned dashboards: one stacked bar plus a legend with the numbers */
 var WCOL=['#111111','#E8740C','#A9A9A4','#1F7A44','#3D6FB6','#8E5BB0'];
@@ -2047,7 +2116,7 @@ var CHART_ICO={bar:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="tr
   cols:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5" width="5" height="16"/><rect x="10" y="11" width="5" height="10" opacity=".6"/><rect x="17" y="16" width="4" height="5" opacity=".35"/></svg>'};
 var CHART_NAMES={bar:'Bar',donut:'Donut',cols:'Columns'};
 function chartStyle(){var c='bar';try{c=localStorage.getItem('oc-chart')||'bar'}catch(e){}return CHART_ICO[c]?c:'bar'}
-function chartSw(label,cs){return '<div class="wmix-h"><span>'+label+'</span><div class="csw" role="group" aria-label="Chart style">'+['bar','donut','cols'].map(function(k){var nm=label==='Stock'?{bar:'Bars',donut:'Rings',cols:'Changes covered'}[k]:CHART_NAMES[k];return '<button type="button" data-act="chart-style" data-id="'+k+'" aria-pressed="'+(k===cs)+'" aria-label="'+nm+' chart" title="'+nm+'">'+CHART_ICO[k]+'</button>'}).join('')+'</div></div>'}
+function chartSw(label,cs){return '<div class="wmix-h"><span>'+label+'</span><div class="csw" role="group" aria-label="Chart style">'+['donut','bar','cols'].map(function(k){var nm=label==='Stock'?{bar:'Bars',donut:'Rings',cols:'Changes covered'}[k]:CHART_NAMES[k];return '<button type="button" data-act="chart-style" data-id="'+k+'" aria-pressed="'+(k===cs)+'" aria-label="'+nm+' chart" title="'+nm+'">'+CHART_ICO[k]+'</button>'}).join('')+'</div></div>'}
 var LVL_C={ok:'var(--bar-ok)',warn:'var(--bar-warn)',low:'var(--bar-low)',mute:'var(--rule)'};
 function vRing(n,segs,lvl,big,unit,sub,aria){
   var R0=52,C=2*Math.PI*R0,g=segs>1?4:0,sg=C/segs,s='';
@@ -2086,9 +2155,9 @@ function weightMix(sc){
   var head=chartSw('By weight',cs);
   var body;
   if(cs==='donut'){
-    var R0=60,C=2*Math.PI*R0,off=0,gap=ks.length>1?2:0,arcs='';
-    ks.forEach(function(x){var l=x.qt/tot*C;arcs+='<circle cx="75" cy="75" r="'+R0+'" fill="none" stroke="'+x.c+'" stroke-width="22" stroke-dasharray="'+Math.max(0,l-gap)+' '+(C-l+gap)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 75 75)"/>';off+=l});
-    body='<div class="wdonut"><svg viewBox="0 0 150 150" role="img" aria-label="'+aria+'">'+arcs+'<text class="dn-t" x="75" y="80" text-anchor="middle">'+q(tot)+'</text><text class="dn-u" x="75" y="98" text-anchor="middle">qt</text></svg>'+list+'</div>';
+    var R0=67,C=2*Math.PI*R0,off=0,gap=ks.length>1?2:0,arcs='';
+    ks.forEach(function(x){var l=x.qt/tot*C;arcs+='<circle cx="75" cy="75" r="'+R0+'" fill="none" stroke="'+x.c+'" stroke-width="12" stroke-dasharray="'+Math.max(0,l-gap)+' '+(C-l+gap)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 75 75)"/>';off+=l});
+    body='<div class="wdonut"><svg viewBox="0 0 150 150" role="img" aria-label="'+aria+'">'+arcs+'<text class="dn-t" x="75" y="88" text-anchor="middle">'+q(tot)+'</text><text class="dn-u" x="75" y="110" text-anchor="middle">qt</text></svg>'+list+'</div>';
   }else if(cs==='cols'){
     var mx=Math.max.apply(null,ks.map(function(x){return x.qt}));
     body='<div class="wcols" role="img" aria-label="'+aria+'">'+ks.map(function(x){return '<div><span class="wc-a"><b>'+q(x.qt)+'<small> qt</small></b><span class="wc-b"><i style="height:'+Math.max(2,x.qt/mx*100)+'%;background:'+x.c+'"></i></span></span></div>'}).join('')+'</div>'
@@ -2138,7 +2207,7 @@ function renderHero(){
   }else{
     var s=statsFor(scope),fl=filtersLeftFor(scope);
     var wm=weightMix(scope);
-    h='<div class="dash'+(wm?' has-mix':'')+'"><div class="dash-top"><div><h2 class="ttl">'+(scope==='none'?'Any vehicle oil':'Oil on hand')+'</h2><p class="huge">'+(s.left>=100?Math.round(s.left):q(s.left))+'<small>qt</small></p><p class="hc-note">'+q(r2(s.left/4))+' gal'+(scope==='all'?' across every vehicle':'')+'</p></div>'+ico(ICO_JUG,'top-ico')+'</div>'+wm
+    h='<div class="dash'+(wm?' has-mix':'')+'"><div class="dash-top"><div><h2 class="ttl">'+(scope==='none'?'Any vehicle oil':'Oil on hand')+'</h2>'+(scope==='all'?'<p class="hc-sub">By weight across all vehicles</p>':'')+'<p class="huge">'+(s.left>=100?Math.round(s.left):q(s.left))+'<small>qt</small></p>'+(scope==='all'?'':'<p class="hc-note">'+q(r2(s.left/4))+' gal</p>')+'</div>'+ico(ICO_JUG,'top-ico')+'</div>'+wm
       +'<div class="dash-metrics two">'+metric('Oils',ICO_DROP,'<p class="val">'+s.n+'<small>'+plural(s.n,'kind','kinds')+'</small></p>')
       +metric('Filters',ICO_FILTER,'<p class="val">'+q(fl)+'<small>on hand</small></p>')+'</div>'+(scope==='all'&&state.vehicles.length?ctaHTML(null):'')+'</div>';
     if(scope==='all'&&state.vehicles.length)h+=vehTable();
@@ -3447,6 +3516,181 @@ function init(){
     });
   });
 }
+/* ===== Brand & product names: official spellings, owner overrides, inline suggestions, merge ===== */
+var NM_OFFICIAL=['Mobil 1','Mobil','Pennzoil','Valvoline','Castrol','Quaker State','Shell Rotella','Motorcraft','ACDelco','AMSOIL','Royal Purple','Liqui Moly','Motul','Red Line','Kendall','Havoline','Idemitsu','Ravenol','Fuchs','TotalEnergies','Mopar','Lucas Oil','Driven','Phillips 66','Super Tech','Wix','Fram','K&N','Bosch','Mann-Filter','Mahle','Purolator','Hengst','Baldwin','Denso','Champion','Hastings','Napa Gold','Microgard','STP'];
+var NM_OFF={};NM_OFFICIAL.forEach(function(n){NM_OFF[keyOf(n)]=n});
+/* the owner's spelling wins everywhere a brand is shown */
+var nmBD0=brandDisp;brandDisp=function(b){var sp=state&&state.spell&&state.spell.b,k=keyOf(b);if(sp&&k&&sp[k])return sp[k];return nmBD0(b)};
+function nmSpell(){if(!state.spell||typeof state.spell!=='object')state.spell={};if(!state.spell.b)state.spell.b={};if(!state.spell.p)state.spell.p={};return state.spell}
+function nmLev(a,b){if(a===b)return 0;var m=a.length,n=b.length;if(!m)return n;if(!n)return m;var p=[],c,i,j;for(j=0;j<=n;j++)p[j]=j;for(i=1;i<=m;i++){c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function nmNear(a,b){if(a.length<4||b.length<4||a===b)return false;return nmLev(a,b)<=(Math.min(a.length,b.length)>=7?2:1)}
+function nmRe(t){return new RegExp(String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi')}
+function nmCount(n,one,many){return n+' '+(n===1?one:many)}
+
+/* every spelling in use, with how often it is used */
+function nmForms(type){var f={};function add(v,w){v=String(v||'').trim();if(!v)return;if(type==='b')v=brandDisp(v);var k=keyOf(v);if(!k)return;(f[k]=f[k]||{})[v]=(f[k][v]||0)+w}
+  state.oils.forEach(function(o){add(type==='b'?o.brand:o.product,3)});state.filters.forEach(function(x){if(type==='b')add(x.brand,3)});
+  arr(state.vehicles).forEach(function(v){arr(v.log).forEach(function(e){arr(e.oils).forEach(function(x){if(x.ext)add(type==='b'?x.brand:x.product,1)});if(e.filter&&e.filter.ext&&type==='b')add(e.filter.brand,1)})});return f}
+function nmTop(m){var best='',n=-1;Object.keys(m||{}).forEach(function(k){if(m[k]>n){n=m[k];best=k}});return best}
+/* the spelling a name should be saved as: owner's choice, then the official list, then the most-used spelling already saved */
+function nmCanon(type,v,forms){var k=keyOf(v);if(!k)return '';var sp=nmSpell()[type==='b'?'b':'p'];if(sp[k])return sp[k];if(type==='b'&&NM_OFF[k])return NM_OFF[k];forms=forms||nmForms(type);return forms[k]?nmTop(forms[k]):''}
+function nmCands(type,forms){var c={};Object.keys(forms).forEach(function(k){c[k]=nmCanon(type,nmTop(forms[k]),forms)});if(type==='b')Object.keys(NM_OFF).forEach(function(k){if(!c[k])c[k]=nmCanon('b',NM_OFF[k],forms)});var sp=nmSpell()[type];Object.keys(sp).forEach(function(k){c[k]=sp[k]});return c}
+
+/* ---------- inline suggestions on typed brand and product fields ---------- */
+function nmTypeOf(inp){var l=inp&&inp.dataset&&inp.dataset.list;return l==='dl-brand'||l==='dl-fbrand'?'b':l==='dl-prod'?'p':''}
+function nmLine(inp){var n=inp.nextElementSibling;return n&&n.classList.contains('nm-sug')?n:null}
+function nmSuggest(inp){var t=nmTypeOf(inp);if(!t)return;var ln=nmLine(inp),v=inp.value.trim(),k=keyOf(v);
+  var hide=function(){if(ln)ln.remove()};if(inp.hidden||!k){hide();return}
+  var forms=nmForms(t),canon=nmCanon(t,v,forms),html='';
+  if(canon){if(canon===v){hide();return}html='<span class="nm-sic ok" aria-hidden="true">✓</span><span>Matches <b>'+esc(canon)+'</b>. It will be saved that way.</span>';ln=ln||null}
+  else{var cands=nmCands(t,forms),best='',bd=99;Object.keys(cands).forEach(function(ck){if(nmNear(k,ck)){var d=nmLev(k,ck);if(d<bd){bd=d;best=cands[ck]}}});
+    if(!best){hide();return}html='<span class="nm-sic" aria-hidden="true">?</span><span>Did you mean <b>'+esc(best)+'</b>?</span><button type="button" class="nm-use" data-act="nm-use" data-v="'+esc(best)+'">Use it</button>'}
+  if(!ln){ln=document.createElement('div');ln.setAttribute('role','status');inp.insertAdjacentElement('afterend',ln)}
+  ln.className='nm-sug'+(canon?' ok':'');ln.innerHTML=html}
+function nmSet(inp,v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));try{syncCombos()}catch(e){}}
+/* snap a typed spelling to the saved one before it is used */
+function nmSnap(inp){var t=nmTypeOf(inp);if(!t||inp.hidden)return;var v=inp.value.trim();if(!v)return;var c=nmCanon(t,v);if(c&&c!==v)nmSet(inp,c);var ln=nmLine(inp);if(ln&&ln.classList.contains('ok'))ln.remove()}
+document.addEventListener('input',function(ev){if(nmTypeOf(ev.target))nmSuggest(ev.target)});
+document.addEventListener('change',function(ev){var t=ev.target;if(nmTypeOf(t))nmSnap(t);else if(t.classList&&t.classList.contains('combo')){var i=t.nextElementSibling;if(i&&nmTypeOf(i)){var l=nmLine(i);if(l&&i.hidden)l.remove()}}});
+document.addEventListener('submit',function(ev){var ins=ev.target.querySelectorAll?ev.target.querySelectorAll('input[data-list]'):[];for(var i=0;i<ins.length;i++)nmSnap(ins[i])},true);
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-act="nm-use"]');if(!b)return;var ln=b.closest('.nm-sug'),inp=ln&&ln.previousElementSibling;if(!inp)return;nmSet(inp,b.dataset.v);ln.remove()});
+/* dropdowns list each name once, in its saved spelling */
+var nmFill0=fillDatalists;fillDatalists=function(){nmFill0();[['dl-brand','b'],['dl-fbrand','b'],['dl-prod','p']].forEach(function(x){var dl=document.getElementById(x[0]);if(!dl)return;var seen={},out=[],forms=nmForms(x[1]);
+  for(var i=0;i<dl.options.length;i++){var v=dl.options[i].value,k=keyOf(v);if(!k||seen[k])continue;seen[k]=1;out.push(nmCanon(x[1],v,forms)||v)}
+  out.sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1});dl.innerHTML=out.map(function(v){return '<option value="'+esc(v)+'">'}).join('')})};
+
+/* ---------- Edit brand & product names ---------- */
+var nmTab='brand',nmView='list',nmGroups=[],nmSel=null,nmPickSp='',nmSame=null,nmKeep={},nmSameFor='';
+function nmField(kind){return nmTab==='brand'?'brand':(kind==='oil'?'product':'partNo')}
+function nmLogRefs(){var out=[];arr(state.vehicles).forEach(function(v){arr(v.log).forEach(function(e){
+  arr(e.oils).forEach(function(x){out.push({e:e,kind:'oil',x:x,item:x.oilId?findOil(x.oilId):null})});
+  if(e.filter)out.push({e:e,kind:'filter',x:e.filter,item:e.filter.filterId?findFilter(e.filter.filterId):null})})});return out}
+function nmKeyOf(kind,obj){var v=obj[nmField(kind)];if(!v)return '';return nmTab==='brand'?keyOf(v):keyOf(obj.brand)+'|'+keyOf(v)}
+function nmStockKey(kind,o){return kind==='oil'?oilKey(o):[o.vehicleId||'',keyOf(o.brand),keyOf(o.partNo)].join('|')}
+function nmBuild(){var g={},list=[];
+  function add(kind,obj,isStock,entry){var k=nmKeyOf(kind,obj);if(!k)return;var id=kind+':'+k,x=g[id];
+    if(!x){x=g[id]={id:id,kind:kind,key:k,forms:{},brand:brandDisp(obj.brand),stock:[],logs:[]};list.push(x)}
+    var nm=String(obj[nmField(kind)]).trim();if(nmTab==='brand')nm=brandDisp(nm);x.forms[nm]=(x.forms[nm]||0)+(isStock?3:1);
+    if(isStock)x.stock.push(obj);else if(x.logs.indexOf(entry)<0)x.logs.push(entry)}
+  state.oils.forEach(function(o){add('oil',o,true)});state.filters.forEach(function(f){add('filter',f,true)});
+  nmLogRefs().forEach(function(r){var src=r.x.ext?r.x:r.item;if(src){add(r.kind,src,false,r.e);return}
+    var lb=String(r.x.label||'').toLowerCase();list.forEach(function(x){if(x.kind!==r.kind)return;var hit=Object.keys(x.forms).some(function(f){return f&&lb.indexOf(f.toLowerCase())>=0});
+      if(hit&&(nmTab==='brand'||lb.indexOf(x.brand.toLowerCase())>=0)&&x.logs.indexOf(r.e)<0)x.logs.push(r.e)})});
+  list.forEach(function(x){x.name=nmTop(x.forms);x.uses=x.stock.length*3+x.logs.length;x.similar='';x.spellings=Object.keys(x.forms).length;
+    var sk={};x.dups=0;x.stock.forEach(function(o){var s=nmStockKey(x.kind,o);sk[s]=(sk[s]||0)+1});Object.keys(sk).forEach(function(s){if(sk[s]>1)x.dups+=sk[s]-1});
+    x.official=nmTab==='brand'?(NM_OFF[x.key]||''):'';x.owner=nmSpell()[nmTab==='brand'?'b':'p'][x.key]||''});
+  list.forEach(function(a){list.forEach(function(b){if(a===b||a.kind!==b.kind)return;if(nmTab==='product'&&keyOf(a.brand)!==keyOf(b.brand))return;
+    if(nmNear(a.key.split('|').pop(),b.key.split('|').pop())&&(a.uses<b.uses||(a.uses===b.uses&&a.id>b.id)))a.similar=b.name})});
+  list.sort(function(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1});return list}
+function nmUse(x){return (x.stock.length?x.stock.length+' in stock':'None in stock')+' · '+nmCount(x.logs.length,'past change','past changes')}
+function nmHead(kick,title){return '<div class="dlg-head"><div>'+(kick?'<p class="kicker">'+esc(kick)+'</p>':'')+'<h3 id="nm-title">'+esc(title)+'</h3></div><button type="button" class="xbtn" data-act="dlg-close" data-id="nm" aria-label="Close">&times;</button></div>'}
+function nmLabel(){var k=nmSel.kind;return nmTab==='brand'?(k==='oil'?'Oil brand':'Filter brand'):(k==='oil'?'Oil product':'Filter part number')}
+function nmRender(){nmGroups=nmBuild();if(nmSel){nmSel=nmGroups.filter(function(x){return x.id===nmSel.id})[0]||null;if(!nmSel)nmView='list'}
+  if(nmView==='edit'){nmRenderEdit();return}if(nmView==='merge'){nmRenderMerge();return}
+  var sec=function(kind,label){var rows=nmGroups.filter(function(x){return x.kind===kind});if(!rows.length)return '';
+    return '<p class="nm-grp">'+label+'</p>'+rows.map(function(x){var i=nmGroups.indexOf(x),tags='';
+      if(x.spellings>1)tags+='<span class="nm-flag">'+x.spellings+' spellings</span>';
+      if(x.dups)tags+='<span class="nm-flag dup">Duplicate in stock</span>';
+      if(x.similar)tags+='<span class="nm-flag">Similar to '+esc(x.similar)+'</span>';
+      var sub=(x.spellings>1?esc(Object.keys(x.forms).join(', '))+' · ':(nmTab==='product'&&x.brand?esc(x.brand)+' · ':''))+nmUse(x);
+      return '<button type="button" class="nm-row" data-act="nm-pick" data-id="'+i+'"><span class="nm-fl"><b>'+esc(x.name)+tags+'</b><small>'+sub+'</small></span><span class="nm-chev" aria-hidden="true">›</span></button>'}).join('')};
+  var body=sec('oil',nmTab==='brand'?'Oil':'Oil products')+sec('filter',nmTab==='brand'?'Filters':'Filter part numbers');
+  $('#nm-wrap').innerHTML=nmHead('','Edit brand & product names')+'<div class="dlg-body"><div class="stack"><p class="dlg-sub" style="margin:0">Pick a name to fix it in your stock and past oil changes at once.</p>'
+    +'<div class="tabs" role="group" aria-label="Name type"><button type="button" class="chip" data-act="nm-tab" data-id="brand" aria-pressed="'+(nmTab==='brand')+'">Brands</button><button type="button" class="chip" data-act="nm-tab" data-id="product" aria-pressed="'+(nmTab==='product')+'">Products</button></div>'
+    +'<div>'+(body||'<p class="none" style="margin:0">No names yet. Add oil or filters to your stock first.</p>')+'</div></div></div>'}
+function nmTarget(val){if(!val)return null;var key=nmTab==='brand'?keyOf(val):keyOf(nmSel.brand)+'|'+keyOf(val);if(key===nmSel.key)return null;return nmGroups.filter(function(x){return x.kind===nmSel.kind&&x.key===key})[0]||null}
+/* stock items that would end up the same oil (or filter) after the rename */
+function nmSig(kind,o,newN){var c=JSON.parse(JSON.stringify(o));c[nmField(kind)]=newN;return nmStockKey(kind,c)}
+function nmCombos(newN,tgt){var kind=nmSel.kind,items=nmSel.stock.concat(tgt?tgt.stock:[]),sk={},order=[];
+  items.forEach(function(o){var s=nmSig(kind,o,newN);if(!sk[s]){sk[s]=[];order.push(s)}sk[s].push(o)});return order.map(function(s){var a=sk[s];a.sig=s;return a}).filter(function(a){return a.length>1})}
+function nmAmt(kind,o){return kind==='oil'?q(oilTotal(o))+' qt on hand'+(o.open?' · 1 open':''):q(filterLeft(o))+' on hand'}
+function nmSpOf(kind,o){var v=String(o[nmField(kind)]||'').trim();return nmTab==='brand'?v:v}
+/* duplicates found: were they the same bottles entered twice, or separate purchases? */
+function nmSameBlock(newN,tgt){var kind=nmSel.kind,cb=nmCombos(newN,tgt);if(!cb.length)return '';
+  var sig=cb.map(function(a){return a.sig}).join('~');if(nmSameFor!==sig){nmSameFor=sig;nmKeep={};
+    var eq=cb.every(function(a){var t=a.map(function(o){return kind==='oil'?oilTotal(o):filterLeft(o)});return t.every(function(x){return x===t[0]})});nmSame=eq?'same':null}
+  var h='<fieldset class="nm-fs"><legend>Are these the same '+(kind==='oil'?'bottles':'filters')+'?</legend><div class="nm-pick">'
+    +'<button type="button" class="nm-opt" data-act="nm-same" data-v="same" aria-pressed="'+(nmSame==='same')+'">Yes, entered twice<small>Keep one entry</small></button>'
+    +'<button type="button" class="nm-opt" data-act="nm-same" data-v="sep" aria-pressed="'+(nmSame==='sep')+'">No, separate purchases<small>Add them together</small></button></div></fieldset>';
+  if(nmSame==='same')cb.forEach(function(a,gi){if(!nmKeep[a.sig])nmKeep[a.sig]=a[0].id;
+    h+='<fieldset class="nm-fs"><legend>Keep the '+(kind==='oil'?'quarts':'count')+' from'+(cb.length>1?' ('+esc(kind==='oil'?oilLabel(a[0]):filterName(a[0]))+')':'')+'</legend><div class="nm-pick one">'+a.map(function(o){
+      return '<button type="button" class="nm-opt" data-act="nm-keep" data-g="'+esc(a.sig)+'" data-v="'+esc(o.id)+'" aria-pressed="'+(nmKeep[a.sig]===o.id)+'">'+esc(nmSpOf(kind,o))+(vname(o.vehicleId)?'':'')+'<small>'+esc(nmAmt(kind,o))+'</small></button>'}).join('')+'</div></fieldset>'});
+  return h}
+function nmImpactList(newN,tgt){var li=[],kind=nmSel.kind,fld=nmField(kind),cb=nmCombos(newN,tgt),n=0;cb.forEach(function(a){n+=a.length});
+  if(cb.length){var c=JSON.parse(JSON.stringify(cb[0][0]));c[fld]=newN;var nm1=esc(kind==='oil'?oilLabel(c):filterName(c));
+    if(nmSame==='same')li.push('Keeps <b>one entry</b> for '+(cb.length===1?nm1:cb.length+' items')+' and removes <b>'+nmCount(n-cb.length,'duplicate','duplicates')+'</b>');
+    else if(nmSame==='sep')li.push('Adds <b>'+nmCount(n,'stock item','stock items')+'</b> together into '+(cb.length===1?'one: '+nm1:cb.length+' entries'));
+    else li.push('Combines <b>'+nmCount(n,'stock item','stock items')+'</b> into '+(cb.length===1?'one: '+nm1:cb.length+' entries'))}
+  var inC=0;cb.forEach(function(g){g.forEach(function(o){if(nmSel.stock.indexOf(o)>=0)inC++})});var rest=nmSel.stock.length-inC;if(rest>0)li.push((n?'Renames <b>'+nmCount(rest,'other stock item','other stock items'):'Updates <b>'+nmCount(rest,'stock item','stock items'))+'</b>');
+  if(nmSel.logs.length)li.push('Updates <b>'+nmCount(nmSel.logs.length,'past oil change','past oil changes')+'</b>');
+  li.push('Shows '+esc(newN)+' once in the '+(nmTab==='brand'?'brand':'name')+' list');return '<ul class="nm-imp">'+li.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+function nmRenderEdit(){var cur=$('#nm-new')?$('#nm-new').value:nmSel.name,v=cur.trim(),t=nmTarget(v),off=nmSel.official&&nmSel.official!==v?nmSel.official:'';
+  $('#nm-wrap').innerHTML=nmHead(nmLabel(),'Rename '+nmSel.name)+'<div class="dlg-body"><form id="nm-form" class="stack" novalidate>'
+    +'<label class="f" for="nm-new"><span class="lt">New name<span class="req" aria-hidden="true">*</span></span><input type="text" id="nm-new" autocomplete="off" autocapitalize="words" spellcheck="false" value="'+esc(cur)+'"></label>'
+    +(off?'<p class="nm-hint">Official spelling: <b>'+esc(off)+'</b> <button type="button" class="nm-use" data-act="nm-off" data-v="'+esc(off)+'">Use it</button></p>':'')
+    +'<div id="nm-out">'+nmOut(v,t)+'</div>'
+    +'<div class="dlg-acts"><button type="submit" class="btn primary" id="nm-go">'+(t?'Merge':'Rename')+'</button><button type="button" class="btn" data-act="nm-back">Cancel</button></div></form></div>'}
+function nmOut(v,t){if(t)return nmSameBlock(v,t)+'<div class="nm-q"><h4>'+esc(t.name)+' already exists. Merge them?</h4>'+nmImpactList(v,t)+'<p class="nm-small">Cancel leaves '+esc(nmSel.name)+' as it is.</p></div>';
+  var p=[];if(nmSel.stock.length)p.push('<b>'+nmCount(nmSel.stock.length,'stock item','stock items')+'</b>');if(nmSel.logs.length)p.push('<b>'+nmCount(nmSel.logs.length,'past oil change','past oil changes')+'</b>');
+  return '<p class="nm-note">'+(p.length?'Updates '+p.join(' and ')+'.':'Nothing uses this name yet.')+'</p>'}
+function nmRenderMerge(){var forms=Object.keys(nmSel.forms).sort(function(a,b){return nmSel.forms[b]-nmSel.forms[a]}),opts=forms.slice();
+  if(nmSel.official&&opts.indexOf(nmSel.official)<0)opts.push(nmSel.official);if(nmSel.owner&&opts.indexOf(nmSel.owner)<0)opts.unshift(nmSel.owner);
+  if(!nmPickSp||opts.indexOf(nmPickSp)<0)nmPickSp=nmSel.owner||nmSel.official||forms[0];
+  var title=nmSel.spellings>1?'Merge '+forms.slice(0,2).join(' and ')+(forms.length>2?' and others':'')+'?':'Merge duplicate '+nmSel.name+' stock?';
+  $('#nm-wrap').innerHTML=nmHead(nmLabel(),title)+'<div class="dlg-body"><form id="nm-mform" class="stack" novalidate>'
+    +(nmSel.spellings>1?'<p class="dlg-sub" style="margin:0">These are the same '+(nmTab==='brand'?'brand':'name')+' spelled '+nmSel.spellings+' ways.</p>':'<p class="dlg-sub" style="margin:0">You have more than one stock entry for the same item.</p>')
+    +(opts.length>1?'<fieldset class="nm-fs"><legend>Spelling to keep</legend><div class="nm-pick">'+opts.map(function(f){var tag=f===nmSel.official?'Official spelling':(f===nmSel.owner?'Your spelling':(nmSel.forms[f]?'In use':''));return '<button type="button" class="nm-opt" data-act="nm-sp" data-v="'+esc(f)+'" aria-pressed="'+(f===nmPickSp)+'">'+esc(f)+'<small>'+tag+'</small></button>'}).join('')+'</div></fieldset>':'')
+    +nmSameBlock(nmPickSp,null)+'<div class="nm-q"><h4>What merging does</h4>'+nmImpactList(nmPickSp,null)+'</div>'
+    +'<div class="dlg-acts"><button type="submit" class="btn primary">Merge</button><button type="button" class="btn" data-act="nm-back">Cancel</button></div></form></div>'}
+function nmSwap(str,oldN,newN){return String(str||'').replace(nmRe(oldN),newN)}
+/* rename, then combine stock entries that became the same item */
+function nmApply(newN,tgt){var sel=nmSel,kind=sel.kind,fld=nmField(kind),before=JSON.stringify(state);
+  newN=String(newN).trim();var sp0=nmSpell();if(nmTab==='brand')sp0.b[keyOf(newN)]=newN;else sp0.p[keyOf(newN)]=newN;
+  var oldForms=Object.keys(sel.forms).concat(tgt?Object.keys(tgt.forms):[]).filter(function(f){return f&&f!==newN}).sort(function(a,b){return b.length-a.length});
+  var keys=[sel.key].concat(tgt?[tgt.key]:[]),hit=function(obj){return keys.indexOf(nmKeyOf(kind,obj))>=0},logs=sel.logs.concat(tgt?tgt.logs:[]);
+  var fix=function(x){['label','name'].forEach(function(p){if(!x[p])return;var l=x[p];oldForms.forEach(function(f){l=nmSwap(l,f,newN)});x[p]=l})};
+  var items=kind==='oil'?state.oils:state.filters;items.forEach(function(o){if(hit(o))o[fld]=newN});
+  nmLogRefs().forEach(function(r){if(r.kind!==kind||logs.indexOf(r.e)<0)return;var x=r.x;if(x.ext){if(hit(x)){x[fld]=newN;fix(x)}return}
+    if(r.item)x.label=kind==='oil'?oilLabel(r.item):filterName(r.item);else fix(x)});
+  /* the owner's spelling now wins over the built-in list */
+  var sp=nmSpell();if(nmTab==='brand')sp.b[keyOf(newN)]=newN;else sp.p[keyOf(newN)]=newN;
+  var groups={},combined=0,kept=0,removed=0;items.forEach(function(o){if(!hit(o))return;var s=nmStockKey(kind,o);(groups[s]=groups[s]||[]).push(o)});
+  Object.keys(groups).forEach(function(s){var a=groups[s];if(a.length<2)return;
+    var keep=a[0];if(nmSame==='same'){var kid=nmKeep[s];keep=a.filter(function(o){return o.id===kid})[0]||a[0]}
+    var gone=a.filter(function(o){return o!==keep}),ids=gone.map(function(o){return o.id});
+    if(nmSame!=='same'&&kind==='oil'){var opens=a.filter(function(o){return o.open});
+      if(opens.length>1){var sz=opens[0].open.sizeQt,sum=0,ok=opens.every(function(o){sum+=+o.open.leftQt||0;return o.open.sizeQt===sz});if(!ok||sum>sz+1e-9){kept+=a.length;return}}}
+    if(nmSame!=='same')gone.forEach(function(o){if(kind==='oil'){arr(o.sizes).forEach(function(z){addCount(keep,z.sizeQt,z.count)});
+        if(o.open){if(keep.open)keep.open.leftQt=r2((+keep.open.leftQt||0)+(+o.open.leftQt||0));else keep.open=o.open}
+        keep.also=arr(keep.also).concat(arr(o.also)).filter(function(v,i,l){return v&&v!==keep.vehicleId&&l.indexOf(v)===i});if(o.notes&&!keep.notes)keep.notes=o.notes}
+      else{keep.qty=r2((+keep.qty||0)+(+o.qty||0));keep.used=r2((+keep.used||0)+(+o.used||0))}});
+    else gone.forEach(function(o){if(kind==='oil'){keep.also=arr(keep.also).concat(arr(o.also)).filter(function(v,i,l){return v&&v!==keep.vehicleId&&l.indexOf(v)===i});if(o.notes&&!keep.notes)keep.notes=o.notes}});
+    if(kind==='oil')state.oils=state.oils.filter(function(o){return ids.indexOf(o.id)<0});else state.filters=state.filters.filter(function(o){return ids.indexOf(o.id)<0});
+    nmLogRefs().forEach(function(r){if(r.kind!==kind)return;if(kind==='oil'&&ids.indexOf(r.x.oilId)>=0)r.x.oilId=keep.id;if(kind==='filter'&&ids.indexOf(r.x.filterId)>=0)r.x.filterId=keep.id});
+    combined+=a.length;removed+=gone.length});
+  if(combined)state.last=null;
+  var msg=(tgt||sel.spellings>1||combined?'Merged into ':'Renamed to ')+newN+'.'+(combined?(nmSame==='same'?' Removed '+nmCount(removed,'duplicate','duplicates')+'.':' Combined '+combined+' stock items.'):'')+(kept?' Kept '+kept+' entries separate because their open bottles don\u2019t fit in one.':'');
+  save();toastU(msg,before);nmView='list';nmSel=null;nmPickSp='';nmSame=null;nmKeep={};nmSameFor='';nmRender()}
+function openNames(){nmTab='brand';nmView='list';nmSel=null;nmRender();showDlg('#dlg-nm');var d=$('#dlg-nm');d.scrollTop=0;d.focus()}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
+  if(a==='nm-open'){if(readOnly){toast(RO_MSG,'lock');return}setAppMenu(false);openNames()}
+  else if(a==='nm-tab'){nmTab=b.dataset.id;nmView='list';nmSel=null;nmRender()}
+  else if(a==='nm-pick'){nmSel=nmGroups[+b.dataset.id];if(!nmSel)return;nmPickSp='';nmSame=null;nmKeep={};nmSameFor='';nmView=(nmSel.spellings>1||nmSel.dups)?'merge':'edit';var i=$('#nm-new');if(i)i.remove();nmRender();var d=$('#dlg-nm');d.scrollTop=0;d.focus()}
+  else if(a==='nm-sp'){nmPickSp=b.dataset.v;nmRender()}
+  else if(a==='nm-same'){nmSame=b.dataset.v;nmRender()}
+  else if(a==='nm-keep'){nmKeep[b.dataset.g]=b.dataset.v;nmRender()}
+  else if(a==='nm-off'){var n=$('#nm-new');if(n){n.value=b.dataset.v;n.dispatchEvent(new Event('input',{bubbles:true}))}}
+  else if(a==='nm-back'){nmView='list';nmSel=null;nmRender()}});
+document.addEventListener('input',function(ev){if(ev.target.id!=='nm-new'||!nmSel)return;var t=nmTarget(ev.target.value.trim()),o=$('#nm-out'),g=$('#nm-go');if(o)o.innerHTML=nmOut(ev.target.value.trim(),t);if(g)g.textContent=t?'Merge':'Rename'});
+document.addEventListener('submit',function(ev){var f=ev.target;if(!f||(f.id!=='nm-form'&&f.id!=='nm-mform'))return;ev.preventDefault();
+  var needQ=function(n,t){return nmCombos(n,t).length&&!nmSame};
+  if(f.id==='nm-mform'){if(needQ(nmPickSp,null)){toast('Choose whether these are the same '+(nmSel.kind==='oil'?'bottles':'filters')+'.','err');return}nmApply(nmPickSp,null);return}
+  var inp=$('#nm-new'),v=inp.value.trim();if(!v){inp.setAttribute('aria-invalid','true');inp.focus();toast('Enter the new name.','err');return}
+  var t=nmTarget(v);if(!t&&v===nmSel.name&&nmSel.spellings===1){nmView='list';nmSel=null;nmRender();return}
+  if(t&&needQ(v,t)){toast('Choose whether these are the same '+(nmSel.kind==='oil'?'bottles':'filters')+'.','err');return}
+  nmApply(v,t)});
+document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('#toast .t-undo')){setTimeout(function(){var d=$('#dlg-nm');if(d&&d.open){nmView='list';nmSel=null;nmRender()}},0)}});
+
 init();
 })();
 </script>
