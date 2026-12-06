@@ -1209,34 +1209,40 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 /* Gray line between the odometer and Start oil change (all sizes) */
 .dash-cta .cta-odo{padding-bottom:16px;border-bottom:1px solid var(--dash-line)}
 
-/* Desktop: fixed header across the card, chart on the left, tiles stacked on the right */
+/* Desktop: chart column on the left with the icon above the toggle (like phone), tiles stacked on the right from the top of the card */
 @media (min-width:768px){
- .dash.has-mix{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) 360px!important;grid-template-rows:auto auto auto auto 1fr auto!important;column-gap:0!important;row-gap:0!important;align-items:start!important}
- /* fixed header: title, subtitle, chart switcher across the full card */
- .dash.has-mix>.dash-top,.dash.has-mix>.dash-top>div{display:contents!important}
- .dash.has-mix>.dash-top>svg,.dash.has-mix>.dash-top .top-ico{display:none!important}
- .dash.has-mix>.dash-top .ttl{grid-column:1/-1!important;grid-row:1!important;padding-right:180px!important;margin:0!important}
- .dash.has-mix>.dash-top .hc-sub{grid-column:1/-1!important;grid-row:2!important;padding-right:180px!important;margin:6px 0 24px!important}
- .dash.has-mix>.dash-top .ttl:not(:has(+.hc-sub)){margin-bottom:24px!important}
- .dash.has-mix>.dash-top .huge{grid-column:1!important;grid-row:3!important;margin:0!important;padding-right:40px!important}
- .dash.has-mix>.dash-top .hc-note{grid-column:1!important;grid-row:4!important;padding-right:40px!important}
- .dash.has-mix>.wmix>.wmix-h{position:absolute!important;top:32px!important;right:36px!important;margin:0!important}
- .dash.has-mix>.wmix{grid-column:1!important;grid-row:5/7!important;padding:24px 40px 0 0!important;margin:0!important;border:0!important}
- .dash.has-mix>.dash-metrics{grid-column:2!important;grid-row:3/6!important;display:block!important;border:0!important;border-left:1px solid var(--dash-line)!important;padding:0 0 0 32px!important;margin:0!important}
+ .dash.has-mix{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) 360px!important;grid-template-rows:auto auto 1fr!important;column-gap:0!important;row-gap:0!important;align-items:start!important}
+ .dash.has-mix>.dash-top{display:block!important;position:relative!important;grid-column:1!important;grid-row:1!important;padding:0 40px 0 0!important;margin:0!important;border:0!important}
+ .dash.has-mix>.dash-top .top-ico{display:block!important;position:absolute!important;top:0!important;right:38px!important}
+ .dash.has-mix>.dash-top .ttl{margin:0!important}
+ .dash.has-mix>.dash-top .hc-sub{margin:6px 0 0!important}
+ .dash.has-mix>.dash-top .huge{margin:12px 0 0!important}
+ .dash.has-mix>.wmix{position:relative!important;grid-column:1!important;grid-row:2/4!important;padding:24px 40px 0 0!important;margin:0!important;border:0!important}
+ .dash.has-mix>.wmix>.wmix-h{position:absolute!important;top:-94px!important;right:40px!important;margin:0!important}
+ .dash.has-mix:has(.wdonut)>.wmix>.wmix-h{top:24px!important}
+ .dash.has-mix>.dash-metrics{grid-column:2!important;grid-row:1/3!important;display:block!important;border:0!important;border-left:1px solid var(--dash-line)!important;padding:0 0 0 32px!important;margin:0!important}
  .dash.has-mix>.dash-metrics .metric{border:0!important;padding:0 0 22px!important;margin:0!important}
  .dash.has-mix>.dash-metrics .metric+.metric{border-top:1px solid var(--dash-line)!important;padding-top:22px!important}
- .dash.has-mix>.dash-cta{grid-column:2!important;grid-row:6!important;display:block!important;border:0!important;border-left:1px solid var(--dash-line)!important;padding:22px 0 0 32px!important;margin:0!important;position:relative;align-self:stretch!important}
+ .dash.has-mix>.dash-cta{grid-column:2!important;grid-row:3!important;display:block!important;border:0!important;border-left:1px solid var(--dash-line)!important;padding:22px 0 0 32px!important;margin:0!important;position:relative;align-self:stretch!important}
  .dash.has-mix>.dash-cta:before{content:"";position:absolute;left:32px;right:0;top:0;border-top:1px solid var(--dash-line)}
  .dash.has-mix>.dash-cta .cta-odo{margin:0 0 22px!important;padding:0 0 22px!important;border:0!important;border-bottom:1px solid var(--dash-line)!important}
  .dash.has-mix>.dash-cta .cbig{width:100%!important}
  .dash.has-mix>.dash-cta .odo-r{flex-wrap:wrap!important;row-gap:4px}
  .dash.has-mix>.dash-metrics .metric+.metric .m-in::before{display:none}
 }
+
+/* 768-1023px: chart column is narrow next to the tiles, so the donut uses the phone size and key placement */
+@media (min-width:768px) and (max-width:1023px){
+  .dash .wdonut,.dash.has-mix .wdonut,.dash:has(.wdonut) .wdonut,.dash.has-mix.veh-dash .wdonut{grid-template-columns:160px minmax(0,1fr)!important;gap:20px!important;align-items:end!important}
+  .dash .wdonut svg,.dash.has-mix .wdonut svg,.dash:has(.wdonut) .wdonut svg{width:160px!important;height:160px!important}
+  .dash .wdonut svg circle{stroke-width:15}
+  .dash .wdonut .wlist{align-self:end!important}
+}
 </style>
 
 <section class="auth" id="auth" hidden>
   <div class="auth-card">
-    <div><p class="kicker" style="margin-bottom:6px">Oil and filter tracker</p><h1 class="brandh"><svg class="logo-drop retro" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="59" rx="14" ry="2.6" fill="#333331"/><path d="M32 5c9 11.5 18 21.5 18 31.5a18 18 0 0 1-36 0C14 26.5 23 16.5 32 5z" fill="#E8740C"/><path d="M32 5c9 11.5 18 21.5 18 31.5a18 18 0 0 1-18 18z" fill="#C45D06" opacity=".45"/><path d="M21.5 37a10.5 10.5 0 0 0 9 10.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/></svg>Oil Calculator</h1></div>
+    <div><p class="kicker" style="margin-bottom:6px">Oil and filter tracker</p><h1 class="brandh"><svg class="logo-drop retro" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5c9 11.5 18 21.5 18 31.5a18 18 0 0 1-36 0C14 26.5 23 16.5 32 5z" fill="#E8740C"/><path d="M32 5c9 11.5 18 21.5 18 31.5a18 18 0 0 1-18 18z" fill="#C45D06" opacity=".45"/><path d="M21.5 37a10.5 10.5 0 0 0 9 10.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/></svg>Oil Calculator</h1></div>
     <form id="auth-form" class="stack" novalidate>
       <p id="auth-msg">Sign in with your email. We'll send you a code, no password needed.</p>
       <label class="f" for="auth-email" id="auth-email-wrap">Email<input type="email" id="auth-email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
