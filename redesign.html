@@ -46,6 +46,7 @@ html{background:var(--hdr,#111)}body{min-height:100vh;min-height:100dvh}
 </style>
 </head>
 <body>
+<div class="sb-fill" aria-hidden="true"></div>
 <style>
 /* Layout: same ledger flow. Flat cards, short labels over big values, thin status bars. Light and dark share one token set. */
 :root{
@@ -1239,6 +1240,7 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
   .dash .wdonut svg circle{stroke-width:15}
   .dash .wdonut .wlist{align-self:end!important}
 }
+.sb-fill{position:fixed;top:0;left:0;right:0;height:12px;background-color:var(--hdr,#111);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;z-index:2147483000}
 </style>
 
 <section class="auth" id="auth" hidden>
