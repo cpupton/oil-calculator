@@ -1126,6 +1126,45 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
   .dash:has(.wdonut) .wdonut .wlist b{font-size:clamp(17px,1.6vw,26px)}
   .dash:has(.wdonut) .wdonut .wlist{max-width:420px}
 }
+/* ===== Chart sizing system =====
+   Fixed sizes, one breakpoint (768px), nothing scales with viewport width.
+   Bars and donut ring are always 16px thick on screen. */
+.dash .wbar,.dash.veh-dash .wbar{height:16px!important}
+@media (min-width:768px){.dash .wmix .wdonut .wlist,.dash:has(.wdonut) .wdonut .wlist{max-width:380px!important}}
+
+/* Phone: under 768px */
+@media (max-width:767px){
+  .dash .wdonut,.dash.has-mix .wdonut,.dash:has(.wdonut) .wdonut,.dash.has-mix.veh-dash .wdonut{grid-template-columns:160px minmax(0,1fr)!important;gap:20px!important;align-items:end!important}
+  .dash .wdonut svg,.dash.has-mix .wdonut svg,.dash:has(.wdonut) .wdonut svg{width:160px!important;height:160px!important;max-width:none!important}
+  .dash .wdonut svg circle{stroke-width:15}            /* 16px on screen at 160px */
+  .dash .wlist li,.dash .wmix .wlist li,.dash .wmix .wdonut .wlist li{font-size:15px!important;padding:3px 0!important}
+  .dash .wlist b,.dash .wmix .wlist b,.dash .wmix .wdonut .wlist b{font-size:16px!important}
+  .dash .wlist b small,.dash .wmix .wlist b small{font-size:13px!important}
+  .dash .wmix .wcols{height:160px!important}
+}
+/* Desktop: 768px and up */
+@media (min-width:768px){
+  .dash .wdonut,.dash.has-mix .wdonut,.dash:has(.wdonut) .wdonut,.dash.has-mix.veh-dash .wdonut{grid-template-columns:260px minmax(0,1fr)!important;gap:32px!important;align-items:end!important}
+  .dash .wdonut svg,.dash.has-mix .wdonut svg,.dash:has(.wdonut) .wdonut svg{width:260px!important;height:260px!important;max-width:none!important}
+  .dash .wdonut svg circle{stroke-width:9.23}          /* 16px on screen at 260px */
+  .dash .wlist li,.dash .wmix .wlist li,.dash .wmix .wdonut .wlist li{font-size:18px!important;padding:3px 0!important}
+  .dash .wlist b,.dash .wmix .wlist b,.dash .wmix .wdonut .wlist b{font-size:19px!important}
+  .dash .wlist b small,.dash .wmix .wlist b small{font-size:15px!important}
+  .dash .wmix .wcols{height:260px!important}
+}
+
+/* Desktop: bar key is a vertical list like the donut key */
+@media (min-width:768px){
+  .dash .wmix .wlist{display:block!important;max-width:380px!important}
+  .dash .wmix .wlist li{justify-content:space-between!important;gap:12px!important}
+}
+
+/* Desktop: donut key centers on the donut; a longer list starts at the donut's top and runs past its bottom */
+@media (min-width:768px){
+  .dash .wdonut,.dash.has-mix .wdonut,.dash:has(.wdonut) .wdonut,.dash.has-mix.veh-dash .wdonut{align-items:start!important}
+  .dash .wdonut svg{align-self:start!important}
+  .dash .wdonut .wlist{align-self:center!important}
+}
 </style>
 
 <section class="auth" id="auth" hidden>
