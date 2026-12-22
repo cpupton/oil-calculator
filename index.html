@@ -1397,7 +1397,12 @@ function addLeft(list,spec,size,left){
   if(!(size>0)||!(left>0))return o;
   var sealed=Math.floor(left/size+1e-9),rem=r2(left-sealed*size);
   if(sealed)addCount(o,size,sealed);
-  if(rem>0.001){if(!o.open)o.open={sizeQt:r2(size),leftQt:rem};else o.open.leftQt=r2(Math.min(o.open.sizeQt,o.open.leftQt+rem))}
+  if(rem>0.001){if(!o.open)o.open={sizeQt:r2(size),leftQt:rem};else{
+    /* already has an open bottle: keep every quart, as full bottles of the larger size plus one open */
+    var os=Math.max(o.open.sizeQt,r2(size)),ol=r2(o.open.leftQt+rem);o.open=null;
+    while(ol>=os-1e-9){addCount(o,os,1);ol=r2(ol-os)}
+    if(ol>0.001)o.open={sizeQt:os,leftQt:ol};
+  }}
   return o;
 }
 
@@ -1892,8 +1897,8 @@ function openEdit(kind,id){
 /* ---------- saving ---------- */
 function setSync(s,msg){syncState=s;syncMsg=msg||'';renderSync()}
 function renderSync(){
-  var el=$('#sync');el.dataset.s=syncState;
-  el.textContent={boot:'Connecting',saving:'Saving',saved:'Saved',error:'Not saved. Tap to retry',local:'Saved in this browser only'}[syncState]||'';
+  var el=$('#sync');el.dataset.s=syncState==='loaderr'?'error':syncState;
+  el.textContent={boot:'Connecting',saving:'Saving',saved:'Saved',error:'Not saved. Tap to retry',loaderr:'Couldn\u2019t load. Tap to retry',local:'Saved in this browser only'}[syncState]||'';
   el.title=syncMsg||'';
   /* quiet when all is well: show only a slow save, browser-only saving, or a failure */
   clearTimeout(renderSync.t);
@@ -1902,15 +1907,27 @@ function renderSync(){
 }
 function localSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));setSync('local')}catch(e){setSync('error','This browser blocked saving.')}}
 function loadLocal(){try{var t=localStorage.getItem(LS_KEY);if(t)state=normalize(JSON.parse(t))}catch(e){}}
-function save(){if(readOnly){toast(RO_MSG,'lock');openGarage(true);return}dirty=true;renderAll();if(mode==='db'){cacheState();flush()}else localSave()}
+function save(){if(readOnly){toast(RO_MSG,'lock');openGarage(true);return}
+  if(mode==='db'&&!ready){toast(LOAD_MSG,'err');if(gid)openGarage(true);return}
+  dirty=true;renderAll();if(mode==='db'){if(logEdit)return;cacheState();flush()}else localSave()}
 function flush(){
-  if(writing||!ref)return;writing=true;setSync('saving');
+  if(writing||!ref||!ready||logEdit)return;writing=true;setSync('saving');
+  var myRef=ref;
   (function loop(attempt){
-    if(!dirty){writing=false;setSync('saved');return}
-    dirty=false;
-    ref.set(JSON.parse(JSON.stringify(state))).then(function(){loop(0)}).catch(function(e){
+    if(myRef!==ref){writing=false;return}
+    if(!dirty||logEdit){writing=false;if(!dirty){setSync('saved');applyPending()}return}
+    dirty=false;var snap=JSON.stringify(state);
+    var fail=function(e){dirty=true;writing=false;cacheState();setSync('error',e&&e.message?e.message:'Save failed')};
+    myRef.set(JSON.parse(snap)).then(function(at){if(myRef!==ref){writing=false;return}baseJSON=snap;baseAt=at;cacheState();loop(0)}).catch(function(e){
+      if(myRef!==ref){writing=false;return}
+      /* changed on another device since this one last saw it: merge both, then save again */
+      if(e&&e.code==='conflict'&&attempt<3){dirty=true;myRef.get().then(function(row){
+          if(myRef!==ref){writing=false;return}
+          if(row&&baseAt&&row.updated_at===baseAt){fail({message:'This garage could not be changed. You may not have permission to edit it.'});return}
+          if(logEdit){writing=false;return}
+          mergeRemote(row);loop(attempt+1)},fail);return}
       if(e&&e.code==='unavailable'&&attempt<1){dirty=true;setTimeout(function(){loop(attempt+1)},900);return}
-      dirty=true;writing=false;setSync('error',e&&e.message?e.message:'Save failed');
+      fail(e);
     });
   })(0);
 }
@@ -2027,14 +2044,15 @@ var logEdit=null;
 function splitGrade(g){g=String(g||'').toUpperCase();var m=g.match(/^(\d+)W-?(\d+)$/);if(m)return {w:m[1],v:m[2]};m=g.match(/(\d+)$/);return {w:'',v:m?m[1]:''}}
 function openLogEdit(id){
   var fl=findLog(id);if(!fl)return;var e=fl.e,top=e.kind==='topoff';
-  var fits=!e.added&&arr(e.oils).length&&arr(e.oils).every(function(x){return x.ext||x.oilId})&&(!e.filter||e.filter.ext||e.filter.filterId);
+  var lf=e.filter&&e.filter.filterId?findFilter(e.filter.filterId):null;
+  var fits=!e.added&&arr(e.oils).length&&arr(e.oils).every(function(x){return x.ext||(x.oilId&&findOil(x.oilId))})&&(!e.filter||e.filter.ext||(lf&&(vidOf(lf)===''||vidOf(lf)===fl.v.id)));
   if(!fits){openEdit('log',id);return}
   var backup=JSON.stringify(state);
   if(!e.past){
     arr(e.oils).forEach(function(x){var o=x.oilId?findOil(x.oilId):null;if(o)returnOil(o,x.qt)});
     if(e.filter&&e.filter.filterId){var ff=findFilter(e.filter.filterId);if(ff)ff.used=Math.max(0,(ff.used||0)-1)}
   }
-  logEdit={id:id,vid:fl.v.id,backup:backup,t:e.t||0,saved:false};dirty=true;
+  logEdit={id:id,vid:fl.v.id,backup:backup,t:e.t||0,saved:false};
   formVeh=fl.v.id;
   setLog(true,top?'topoff':'full',!!e.past);logNoStock=!!e.past;
   formLines=arr(e.oils).map(function(x){
@@ -2919,6 +2937,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   var act=b.dataset.act,id=b.dataset.id;
   if(readOnly&&RO_ACTS.indexOf(act)>=0){toast(RO_MSG,'lock');return}
+  if(mode==='db'&&!ready&&RO_ACTS.indexOf(act)>=0){toast(LOAD_MSG,'err');return}
   if(act==='scope'){
     var vw=$('#vbar-wrap'),wasStuck=vw.classList.contains('stuck');
     setScope(id);addingVeh=false;menuId=null;resetForm();renderAll();
@@ -2985,7 +3004,7 @@ document.addEventListener('click',function(e){
       toast(v.name+' deleted. Its oil and filters are now under Any vehicle.');
     });
   }
-  else if(act==='sign-out'){setAppMenu(false);if(sb)sb.auth.signOut()}
+  else if(act==='sign-out'){setAppMenu(false);if(!sb)return;if(dirty||writing){askDelete('Sign out?','Some changes on this device haven\u2019t been saved yet. Signing out now loses them.','Sign out anyway',function(){sb.auth.signOut()});return}sb.auth.signOut()}
   else if(act==='hist-add'){var hv=vehicle(scope);if(hv){formVeh=hv.id;setLog(true,'full',true)}}
   else if(act==='rte')rteRun(b);
   else if(act==='nview'){
@@ -3013,7 +3032,7 @@ document.addEventListener('click',function(e){
   else if(act==='rm-log-edit'){
     if(!logEdit)return;var le2=logEdit,fl2=findLog(le2.id),e2=fl2&&fl2.e;if(!e2)return;
     askDelete('Delete entry',(e2.kind==='topoff'?'Delete the top-off on ':'Delete the oil change on ')+fmtDate(e2.date)+'?'+(!e2.past&&(arr(e2.oils).some(function(x){return x.oilId})||(e2.filter&&e2.filter.filterId))?' Its oil and filter go back in your stock.':''),'Delete',function(){
-      state=JSON.parse(le2.backup);le2.saved=true;logEdit=null;dirty=false;logOpen=false;logPast=false;closeDlg('#dlg-log');resetForm();deleteLogNow(le2.id);
+      state=JSON.parse(le2.backup);le2.saved=true;logEdit=null;logOpen=false;logPast=false;closeDlg('#dlg-log');resetForm();deleteLogNow(le2.id);
     });
   }
   else if(act==='del-go'){var fn=delAction;delAction=null;closeDlg('#dlg-del');if(fn)fn()}
@@ -3062,7 +3081,7 @@ document.addEventListener('click',function(e){
     });
     state.filters.forEach(function(f){rows.push(['Filter',vname(vidOf(f)),brandDisp(f.brand),f.partNo,'','',r2(f.qty),q(filterLeft(f)),'',''])});
     saveFile('oil-stock.csv',csvOf(rows));
-  }else if(act==='retry-sync'){if(syncState==='error'){if(mode==='db')flush();else localSave()}}
+  }else if(act==='retry-sync'){if(syncState==='loaderr'){if(gid)openGarage(true)}else if(syncState==='error'){if(mode==='db')flush();else localSave()}}
 });
 var appMenuOpen=false;
 function setIE(on){$('#m-ie').setAttribute('aria-expanded',String(on));$('#m-ienest').hidden=!on}
@@ -3257,7 +3276,7 @@ $('#veh-form').addEventListener('submit',function(e){
   if(nf)openCrop(nf,v.id);
 });
 
-$('#dlg-log').addEventListener('close',function(){logNoStock=false;if(logEdit){var le=logEdit;logEdit=null;if(!le.saved){state=JSON.parse(le.backup);dirty=false;logOpen=false;logPast=false;resetForm();renderAll();renderLogSum();return}}if(logOpen){logOpen=false;logPast=false;resetForm();renderLines();renderFilterSelect();updateFormPreview();renderLogSum();var sb=$('[data-act="log-start"]');if(sb)sb.focus()}});
+$('#dlg-log').addEventListener('close',function(){logNoStock=false;if(logEdit){var le=logEdit;logEdit=null;if(!le.saved){state=JSON.parse(le.backup);logOpen=false;logPast=false;resetForm();renderAll();renderLogSum();resumeSync();return}resumeSync()}if(logOpen){logOpen=false;logPast=false;resetForm();renderLines();renderFilterSelect();updateFormPreview();renderLogSum();var sb=$('[data-act="log-start"]');if(sb)sb.focus()}});
 var miVeh='',miConfirm=false;
 /* inside a frame (the Claude viewer), pin the bar below the viewer's floating buttons; hosted on its own it pins flush */
 try{if(window.self!==window.top)document.documentElement.classList.add('framed')}catch(e){document.documentElement.classList.add('framed')}
@@ -3303,17 +3322,21 @@ $('#add-form').addEventListener('submit',function(e){
     else if(!gr.g)errs.push({el:'#a-gv',m:'Enter the weight.'});
     spec={vehicleId:addVeh,brand:brand,product:prod,grade:gr.g};
   }
+  var hit=null;if(spec){var sk=oilKey(spec);hit=state.oils.filter(function(x){return oilKey(x)===sk})[0]||null}
   if(!(size>0))errs.push(ao.size==='o'?{el:'#a-osize',m:'Enter the bottle size.'}:{el:'#ao-sizes',m:'Pick a bottle size.'});
   var openRaw=$('#a-open').value.trim(),openLeft=null;
-  if((openRaw!==''||numBad('#a-open'))&&!(o&&o.open)){
+  if(hit&&hit.open&&openRaw!=='')errs.push({el:'#a-open',m:oilLabel(hit)+' already has an open bottle. Leave this blank, or edit that oil to change it.'});
+  else if((openRaw!==''||numBad('#a-open'))&&!(o&&o.open)){
     var ov=parseFloat(openRaw);
     if(!(ov>0))errs.push({el:'#a-open',m:'Enter valid quarts left in the open one.'});
     else if(size>0&&ov>size+1e-9)errs.push({el:'#a-open',m:'Quarts left can\'t be more than the bottle size.'});
     else openLeft=r2(ov);
   }
   if(showErrs($('#add-form'),errs))return;
-  if(!o)o=addLeft(state.oils,spec,size,0);
-  o.also=vidOf(o)?alsoState.a.filter(function(x){return x!==vidOf(o)&&vehicle(x)}):[];if(!o.also.length)delete o.also;
+  var matched=!o&&!!hit;if(!o)o=hit||addLeft(state.oils,spec,size,0);
+  var na=vidOf(o)?alsoState.a.filter(function(x){return x!==vidOf(o)&&vehicle(x)}):[];
+  if(matched)na=alsoOf(o).concat(na).filter(function(x,i,a){return a.indexOf(x)===i});
+  o.also=na;if(!o.also.length)delete o.also;
   var sealed=ao.count-(openLeft!=null?1:0);
   if(sealed>0)addCount(o,r2(size),sealed);
   if(openLeft!=null)o.open={sizeQt:r2(size),leftQt:openLeft};
@@ -3344,7 +3367,62 @@ pickInitialScope();renderAll();
 /* ---------- Supabase: sign-in, one private garage per account ---------- */
 var SB_URL='https://vmbgcbgskagbvuuubnkq.supabase.co',SB_KEY='sb_publishable_f4ui84ebB_UwYPdQVUdjkg_gCVdpFVL';
 var sb=null,authUid=null,gid=null,myEmail='',ownerEmail='',lastWrite='',chan=null;
-function sbErr(e){var x=new Error(e&&e.message||'Save failed');x.code=/fetch|network/i.test(x.message)?'unavailable':(e&&e.code==='23514'?'invalid_argument':e&&e.code);return x}
+/* ---------- sync safety ----------
+   ready: this garage's data has loaded from the database; until then nothing is saved.
+   baseJSON/baseAt: the last version known to be in the database, so a save only lands if nobody
+   changed the garage since. If they did, both sets of changes are merged and the save is retried. */
+var ready=false,loadSeq=0,baseJSON=null,baseAt=null,pendingRemote=null;
+var LOAD_MSG='Your garage hasn\u2019t loaded yet, so nothing was changed. Check your connection and try again.';
+function tsMs(s){var t=Date.parse(String(s||'').replace(' ','T').replace(/(\.\d{3})\d+/,'$1').replace(/([+-]\d\d)$/,'$1:00').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));return isNaN(t)?0:t}
+function nextTs(){var t=Date.now(),b=tsMs(baseAt);if(b&&t<=b)t=b+1;return new Date(t).toISOString()}
+function conflictErr(){var x=new Error('The garage changed elsewhere');x.code='conflict';return x}
+function canon(x){if(Array.isArray(x))return '['+x.map(canon).join(',')+']';if(x&&typeof x==='object')return '{'+Object.keys(x).sort().filter(function(k){return x[k]!==undefined}).map(function(k){return JSON.stringify(k)+':'+canon(x[k])}).join(',')+'}';return x===undefined?'null':JSON.stringify(x)}
+function jeq(a,b){return canon(a)===canon(b)}
+function isObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
+function idArr(x){if(!Array.isArray(x))return false;var s={};return x.every(function(e){if(!isObj(e)||typeof e.id!=='string'||s[e.id])return false;s[e.id]=1;return true})}
+function has(o,k){return isObj(o)&&o[k]!==undefined}
+/* three-way merge: keeps changes from both sides; where both changed the same value, this device wins.
+   Lists of things with ids (vehicles, oils, filters, history) merge item by item.
+   Something deleted on one side but changed on the other is kept, so no one's edit is lost. */
+function merge3(b,l,r){
+  if(jeq(l,r)||jeq(r,b))return l;
+  if(jeq(l,b))return r;
+  if(isObj(l)&&isObj(r)){
+    var o={},ks=Object.keys(l).concat(Object.keys(r).filter(function(k){return !(k in l)}));
+    ks.forEach(function(k){var L=has(l,k),Rr=has(r,k),B=has(b,k);
+      if(L&&Rr){o[k]=merge3(B?b[k]:undefined,l[k],r[k]);return}
+      if(L){if(B&&jeq(l[k],b[k]))return;o[k]=l[k];return}
+      if(Rr){if(B&&jeq(r[k],b[k]))return;o[k]=r[k]}});
+    return o;
+  }
+  if(idArr(l)&&idArr(r)){
+    var bm={},rm={},lm={},out=[];
+    (idArr(b)?b:[]).forEach(function(e){bm[e.id]=e});r.forEach(function(e){rm[e.id]=e});l.forEach(function(e){lm[e.id]=e});
+    l.forEach(function(e){if(rm[e.id])out.push(merge3(bm[e.id],e,rm[e.id]));else if(!(bm[e.id]&&jeq(e,bm[e.id])))out.push(e)});
+    r.forEach(function(e){if(lm[e.id])return;if(bm[e.id]&&jeq(e,bm[e.id]))return;out.push(e)});
+    return out;
+  }
+  return l;
+}
+/* fold the database's current version into this device's changes */
+function mergeRemote(row){
+  var remote=normalize(row&&row.data&&Object.keys(row.data).length?JSON.parse(JSON.stringify(row.data)):null);
+  var base=baseJSON?JSON.parse(baseJSON):blank();
+  state=normalize(merge3(base,state,JSON.parse(JSON.stringify(remote))));
+  baseJSON=JSON.stringify(remote);baseAt=row?row.updated_at:null;
+  renderAll();
+}
+/* a change made on another device: show it now, unless this device is mid-change (then the next save merges it) */
+function applyPending(){
+  var p=pendingRemote;if(!p||!ready)return;
+  if(baseAt&&tsMs(p.updated_at)<=tsMs(baseAt)){pendingRemote=null;return}
+  if(dirty||writing||logEdit)return;
+  pendingRemote=null;state=normalize(JSON.parse(JSON.stringify(p.data)));baseJSON=JSON.stringify(state);baseAt=p.updated_at;
+  renderAll();renderGarages();cacheState();
+}
+/* after editing a logged change: save anything held back meanwhile, or show what changed elsewhere */
+function resumeSync(){if(mode!=='db'||!ready)return;if(dirty){cacheState();flush()}else applyPending()}
+function sbErr(e){var x=new Error(e&&e.message||'Save failed');x.code=/fetch|network|load failed/i.test(x.message)?'unavailable':(e&&e.code==='23514'?'invalid_argument':e&&e.code);return x}
 function showApp(on){$('#auth').hidden=on;$('#app').hidden=!on}
 var PKEY='oc-pending-email',pendEmail='';
 function otpBoxes(){return [].slice.call(document.querySelectorAll('#auth-code input'))}
@@ -3388,7 +3466,9 @@ function startSession(user){
   if(c){
     gid=last0||authUid;garages=c.g&&c.g.length?c.g:[{id:authUid,email:myEmail,own:true}];
     var g0=garages.filter(function(x){return x.id===gid})[0];ownerEmail=g0&&!g0.own?g0.email:myEmail;
-    state=normalize(c.s);photos=c.p||{};scopeLoaded=true;pickInitialScope();resetForm();renderAll();renderGarages();
+    state=normalize(c.s);photos=c.p||{};scopeLoaded=true;ready=false;
+    if(c.m&&c.m.dirty){dirty=true;baseJSON=c.m.base||null;baseAt=c.m.at||null}else{dirty=false;baseJSON=null;baseAt=null}
+    pickInitialScope();resetForm();renderAll();renderGarages();
     applyRole();showApp(true);openGarage(true);
   }
   sb.from('garage_members').select('*').eq('email',myEmail).neq('owner_id',authUid).then(function(m){
@@ -3404,8 +3484,8 @@ function startSession(user){
 var garages=[],GKEY='oc-garage-',CKEY='oc-cache-',readOnly=false;
 var RO_ACTS=["veh-new", "edit", "log-start", "log-topoff", "sv-edit", "open-load", "hist-add", "hv-edit", "mi-open", "notes-edit", "notes-del", "rm-filter", "rm-log", "rm-oil", "undo", "open-import", "veh-photo", "veh-photo-rm", "photo-crop", "del-veh"],RO_MSG='You aren\u2019t a certified mechanic yet. Ask the garage owner if you know enough yet to modify and play with the tools.';
 function applyRole(){var g=garages.filter(function(x){return x.id===gid})[0];readOnly=!!(g&&!g.own&&g.role==='read');document.body.classList.toggle('ro',readOnly);$('#m-share').hidden=!(g&&g.own)}
-function cacheRead(id){try{var s=localStorage.getItem(CKEY+authUid+'-'+id);if(!s)return null;var c={s:JSON.parse(s)};var g=localStorage.getItem(CKEY+authUid+'-garages');if(g)c.g=JSON.parse(g);var p=localStorage.getItem(CKEY+authUid+'-'+id+'-photos');if(p)c.p=JSON.parse(p);return c}catch(e){return null}}
-function cacheState(){if(!authUid||!gid||!scopeLoaded)return;try{localStorage.setItem(CKEY+authUid+'-'+gid,JSON.stringify(state))}catch(e){}}
+function cacheRead(id){try{var s=localStorage.getItem(CKEY+authUid+'-'+id);if(!s)return null;var c={s:JSON.parse(s)};var g=localStorage.getItem(CKEY+authUid+'-garages');if(g)c.g=JSON.parse(g);var p=localStorage.getItem(CKEY+authUid+'-'+id+'-photos');if(p)c.p=JSON.parse(p);var m=localStorage.getItem(CKEY+authUid+'-'+id+'-meta');if(m)c.m=JSON.parse(m);return c}catch(e){return null}}
+function cacheState(){if(!authUid||!gid||!scopeLoaded||logEdit)return;var k=CKEY+authUid+'-'+gid;try{localStorage.setItem(k,JSON.stringify(state));if(dirty)localStorage.setItem(k+'-meta',JSON.stringify({dirty:1,base:baseJSON,at:baseAt}));else localStorage.removeItem(k+'-meta')}catch(e){}}
 function cacheGarages(){if(!authUid)return;try{localStorage.setItem(CKEY+authUid+'-garages',JSON.stringify(garages))}catch(e){}}
 function cachePhotos(){if(!authUid||!gid)return;var k=CKEY+authUid+'-'+gid+'-photos',p={};Object.keys(photos).forEach(function(id){if(!/#src$/.test(id))p[id]=photos[id]});try{localStorage.setItem(k,JSON.stringify(p))}catch(e){try{localStorage.removeItem(k)}catch(x){}}}
 function garageLabel(g){return g.own?'My garage':'Shared garage'}
@@ -3418,38 +3498,55 @@ function renderGarages(){
 }
 function switchGarage(id,first){
   var g=garages.filter(function(x){return x.id===id})[0];if(!g)return;
-  if(!first&&(dirty||writing)){toast('Still saving. Try again in a moment.');return}
+  if(!first&&(dirty||writing||logEdit)){toast('Still saving. Try again in a moment.');return}
   gid=g.id;ownerEmail=g.own?myEmail:g.email;
   try{localStorage.setItem(GKEY+authUid,gid)}catch(e){}
   menuId=null;scope='all';applyRole();
-  var c=first?null:cacheRead(gid);if(c){state=normalize(c.s);photos=c.p||{};pickInitialScope();resetForm();renderAll()}
-  renderGarages();openGarage();
+  ready=false;dirty=false;baseJSON=null;baseAt=null;pendingRemote=null;
+  var c=first?null:cacheRead(gid);
+  if(c){state=normalize(c.s);photos=c.p||{};if(c.m&&c.m.dirty){dirty=true;baseJSON=c.m.base||null;baseAt=c.m.at||null}}
+  else{state=blank();photos={}}
+  pickInitialScope();resetForm();renderAll();
+  renderGarages();openGarage(!!c);
   if(!first)toast('Switched to '+garageLabel(g)+'.');
 }
 function openGarage(fromCache){
-  ref={set:function(d){var ts=new Date().toISOString();lastWrite=ts;return sb.from('garages').upsert({user_id:gid,data:d,updated_at:ts}).then(function(r){if(r.error)throw sbErr(r.error)})}};
+  var seq=++loadSeq,myGid=gid;ready=false;pendingRemote=null;
+  /* a save only lands if the garage is still the version this device last saw */
+  ref={set:function(d){var ts=nextTs();lastWrite=ts;
+      var qy=baseAt?sb.from('garages').update({data:d,updated_at:ts}).eq('user_id',myGid).eq('updated_at',baseAt).select('updated_at')
+        :sb.from('garages').insert({user_id:myGid,data:d,updated_at:ts}).select('updated_at');
+      return qy.then(function(r){if(r.error){if(!baseAt&&r.error.code==='23505')throw conflictErr();throw sbErr(r.error)}if(!r.data||!r.data.length)throw conflictErr();return r.data[0].updated_at})},
+    get:function(){return sb.from('garages').select('data,updated_at').eq('user_id',myGid).maybeSingle().then(function(r){if(r.error)throw sbErr(r.error);return r.data})}};
   photoDb={doc:function(p){var vid=p.replace(/^photos\//,'');return {
-    set:function(x){return sb.from('photos').upsert({user_id:gid,vehicle_id:vid,data:x.data,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw sbErr(r.error)})},
-    delete:function(){return sb.from('photos').delete().eq('user_id',gid).eq('vehicle_id',vid).then(function(r){if(r.error)throw sbErr(r.error)})}}}};
+    set:function(x){return sb.from('photos').upsert({user_id:myGid,vehicle_id:vid,data:x.data,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw sbErr(r.error)})},
+    delete:function(){return sb.from('photos').delete().eq('user_id',myGid).eq('vehicle_id',vid).then(function(r){if(r.error)throw sbErr(r.error)})}}}};
   mode='db';
-  var loadPhotos=function(){return sb.from('photos').select('vehicle_id,data').eq('user_id',gid).then(function(r){if(r.error)return;var p={};r.data.forEach(function(x){p[x.vehicle_id]=x.data});photos=p;cachePhotos();renderAll();refreshPhotoRow()})};
-  sb.from('garages').select('data,updated_at').eq('user_id',gid).maybeSingle().then(function(r){
-    if(r.error){setSync('error',r.error.message);showApp(true);return}
-    if(fromCache&&(dirty||writing)){showApp(true);loadPhotos();return}
-    state=normalize(r.data&&r.data.data&&Object.keys(r.data.data).length?r.data.data:null);
-    scopeLoaded=true;
+  var loadPhotos=function(){return sb.from('photos').select('vehicle_id,data').eq('user_id',myGid).then(function(r){if(seq!==loadSeq||r.error)return;var p={};r.data.forEach(function(x){p[x.vehicle_id]=x.data});photos=p;cachePhotos();renderAll();refreshPhotoRow()})};
+  var failed=function(msg){if(seq!==loadSeq)return;setSync('loaderr',msg||'');showApp(true);toast('Couldn\u2019t load your garage, so changes are paused. Tap \u201cCouldn\u2019t load\u201d at the top to try again.','err')};
+  sb.from('garages').select('data,updated_at').eq('user_id',myGid).maybeSingle().then(function(r){
+    if(seq!==loadSeq)return;
+    if(r.error){failed(r.error.message);return}
+    var row=r.data;scopeLoaded=true;
+    /* changes on this device that never reached the database (offline, or the page was closed): merge and send them */
+    if(fromCache&&dirty){
+      if(!(row&&baseAt&&row.updated_at===baseAt))mergeRemote(row);
+      ready=true;if(scope!=='all'&&!vehicle(scope))pickInitialScope();
+      renderAll();renderGarages();showApp(true);loadPhotos();flush();return;
+    }
+    state=normalize(row&&row.data&&Object.keys(row.data).length?row.data:null);
+    baseJSON=JSON.stringify(state);baseAt=row?row.updated_at:null;dirty=false;ready=true;
     if(fromCache){if(scope!=='all'&&!vehicle(scope))pickInitialScope()}else{pickInitialScope();resetForm()}
     setSync('saved');renderAll();renderGarages();cacheState();showApp(true);
     loadPhotos();
-  });
+  },function(e){failed(e&&e.message)});
   if(chan)sb.removeChannel(chan);
-  chan=sb.channel('garage-'+gid)
-    .on('postgres_changes',{event:'*',schema:'public',table:'garages',filter:'user_id=eq.'+gid},function(pl){
-      var n=pl.new;if(!n||!n.data||dirty||writing)return;
-      if(n.updated_at&&lastWrite&&new Date(n.updated_at).getTime()===new Date(lastWrite).getTime())return;
-      state=normalize(n.data);renderAll();renderGarages();cacheState();
+  chan=sb.channel('garage-'+myGid)
+    .on('postgres_changes',{event:'*',schema:'public',table:'garages',filter:'user_id=eq.'+myGid},function(pl){
+      if(seq!==loadSeq||!ready)return;var n=pl.new;if(!n||!n.data)return;
+      pendingRemote={data:n.data,updated_at:n.updated_at};applyPending();
     })
-    .on('postgres_changes',{event:'*',schema:'public',table:'photos',filter:'user_id=eq.'+gid},function(){loadPhotos()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'photos',filter:'user_id=eq.'+myGid},function(){if(seq===loadSeq)loadPhotos()})
     .subscribe();
 }
 var shMembers=[];
@@ -3473,6 +3570,7 @@ function shErr(m){var e=$('#sh-err');e.hidden=!m;e.textContent=m||''}
 function openShare(){if(!sb||!gid)return;shErr('');$('#sh-email').value='';shMembers=[];shRender();shLoad();showDlg('#dlg-share');var d=$('#dlg-share');d.scrollTop=0;d.focus()}
 function endSession(){
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('oc-cache-')===0)localStorage.removeItem(k)})}catch(e){}
+  loadSeq++;ready=false;dirty=false;writing=false;baseJSON=null;baseAt=null;pendingRemote=null;
   authUid=null;gid=null;myEmail='';garages=[];renderGarages();ref=null;photoDb=null;mode='boot';$('#m-share').hidden=true;readOnly=false;document.body.classList.remove('ro');photos={};state=blank();scope='all';
   if(chan){sb.removeChannel(chan);chan=null}
   authStep(false);showApp(false);
@@ -3677,7 +3775,7 @@ function nmApply(newN,tgt){var sel=nmSel,kind=sel.kind,fld=nmField(kind),before=
   save();toastU(msg,before);nmView='list';nmSel=null;nmPickSp='';nmSame=null;nmKeep={};nmSameFor='';nmRender()}
 function openNames(){nmTab='brand';nmView='list';nmSel=null;nmRender();showDlg('#dlg-nm');var d=$('#dlg-nm');d.scrollTop=0;d.focus()}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
-  if(a==='nm-open'){if(readOnly){toast(RO_MSG,'lock');return}setAppMenu(false);openNames()}
+  if(a==='nm-open'){if(readOnly){toast(RO_MSG,'lock');return}if(mode==='db'&&!ready){toast(LOAD_MSG,'err');return}setAppMenu(false);openNames()}
   else if(a==='nm-tab'){nmTab=b.dataset.id;nmView='list';nmSel=null;nmRender()}
   else if(a==='nm-pick'){nmSel=nmGroups[+b.dataset.id];if(!nmSel)return;nmPickSp='';nmSame=null;nmKeep={};nmSameFor='';nmView=(nmSel.spellings>1||nmSel.dups)?'merge':'edit';var i=$('#nm-new');if(i)i.remove();nmRender();var d=$('#dlg-nm');d.scrollTop=0;d.focus()}
   else if(a==='nm-sp'){nmPickSp=b.dataset.v;nmRender()}
