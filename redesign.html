@@ -1241,6 +1241,22 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
   .dash .wdonut svg circle{stroke-width:15}
   .dash .wdonut .wlist{align-self:end!important}
 }
+/* Donut and bar take the same height, so nothing below the chart moves when switching.
+   The key is capped at 3 rows (weightMix folds the rest into "N others"), so the card stops growing with more brands.
+   --keys: rows in the key. --row: height of one row. --bar-h: the bar view's height without its key rows, measured from the top of the donut. */
+@media (max-width:767px){
+  .dash.has-mix>.wmix{--row:27px;--bar-h:96px;--ring:160px}
+  .dash.has-mix>.dash-top .huge{margin-top:12px!important;font-size:64px!important}
+  .dash.has-mix>.dash-top .huge small{font-size:24px!important;margin-left:8px!important}
+  .dash.has-mix>.wmix .wlist{display:block!important;margin-top:12px;padding-bottom:0!important}
+  .dash.has-mix>.wmix>.wdonut .wlist{margin-top:0}
+  .dash.has-mix>.wmix .wlist li{box-sizing:border-box;height:var(--row);justify-content:space-between!important}
+  .dash.has-mix>.wmix>.wbar+.wlist{min-height:calc(var(--ring) - var(--bar-h))}
+  .dash.has-mix>.wmix>.wdonut{min-height:calc(var(--bar-h) + var(--keys)*var(--row))}
+  .dash.has-mix>.wmix>.wdonut svg{align-self:start!important}
+}
+@media (min-width:768px){.dash.has-mix>.wmix .wlist li{box-sizing:border-box;height:31px}}
+@media (min-width:1024px){.dash.has-mix>.wmix>.wbar+.wlist{min-height:118px}}
 .sb-fill{position:fixed;top:0;left:0;right:0;height:12px;background-color:var(--hdr,#111);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;z-index:2147483000}
 </style>
 
@@ -2371,6 +2387,8 @@ function weightMix(sc,mode){
   var tot=ks.reduce(function(a,x){return a+x.qt},0);
   ks.forEach(function(x,i){x.c=x.g?WCOL[i%WCOL.length]:'#D4D4D0'});if(document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))ks.forEach(function(x){if(x.c==='#111111')x.c='#F2F2F0'});
   var cs=chartStyle(),aria=esc(ks.map(function(x){return (x.g||'No weight')+' '+q(x.qt)+' quarts'}).join(', '));
+  /* donut and bar show the two largest and fold the rest into one row; columns keeps them all */
+  if(cs!=='cols'&&ks.length>3){var rest=ks.slice(2);ks=ks.slice(0,2).concat({g:rest.length+' others',qt:r2(rest.reduce(function(a,x){return a+x.qt},0)),c:WCOL[2%WCOL.length]})}
   var list='<ul class="wlist">'+ks.map(function(x){return '<li><span><i style="background:'+x.c+'"></i><em class="nm">'+esc(x.g||'No weight')+'</em></span><b>'+q(x.qt)+'<small> qt</small></b></li>'}).join('')+'</ul>';
   var head=chartSw('By weight',cs);
   var body;
@@ -2385,7 +2403,7 @@ function weightMix(sc,mode){
   }else{
     body='<div class="wbar" role="img" aria-label="'+aria+'">'+ks.map(function(x){return '<i style="flex-grow:'+x.qt+';background:'+x.c+'"></i>'}).join('')+'</div>'+list;
   }
-  return '<div class="wmix">'+head+body+'</div>';
+  return '<div class="wmix" style="--keys:'+ks.length+'">'+head+body+'</div>';
 }
 /* with a nickname, it becomes the title and the vehicle name moves to the line below */
 function vtitle(v){return v?(v.nick||v.name):''}
