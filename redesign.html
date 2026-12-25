@@ -1260,6 +1260,12 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 @media (min-width:768px){.dash.has-mix>.wmix .wlist li{box-sizing:border-box;height:31px}}
 @media (min-width:1024px){.dash.has-mix>.wmix>.wbar+.wlist{min-height:118px}}
 .sb-fill{position:fixed;top:0;left:0;right:0;height:12px;background-color:var(--hdr,#111);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;z-index:2147483000}
+/* light mode: white page, light gray cards; menus and dialogs stay white */
+:root[data-theme="light"]{--bg:#FFFFFF}
+:root[data-theme="light"] :is(.dash,.panel,.vcard,.hcard,.tile){--card:#F8F8F7;--surface:#FFFFFF;--line:#E4E4E0;--dash-line:#E4E4E0;--rule:#C9C9C4;--bar-track:#DEDEDA}
+:root[data-theme="light"] :is(.dash,.panel,.vcard,.hcard,.tile) .menu{--card:#FFFFFF;--surface:#F2F2F0;--line:#ECECE8}
+:root[data-theme="light"] .csw{background:#E9E9E6}
+:root[data-theme="light"] .csw button[aria-pressed="true"]{background:#FFFFFF}
 </style>
 
 <section class="auth" id="auth" hidden>
