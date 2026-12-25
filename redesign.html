@@ -1091,7 +1091,8 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 .cta-odo .t{flex:1;min-width:0}
 .cta-odo .t b{display:block;font:700 22px/1.1 var(--f-display);color:var(--dash-ink);font-variant-numeric:tabular-nums}
 .cta-odo .t span{font:500 14px var(--f-body);color:var(--dash-muted)}
-.cta-odo .t .link{margin-left:6px;font-size:14px}
+.cta-odo .t .link{margin-left:6px;font-size:14px}.cta-odo .t>.link{margin-left:0}
+.cbig:focus,.cbig:focus-visible{outline:none!important}
 .cta-odo .cta-g{width:44px;height:44px;flex:none}
 .cbig{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 22px 8px 8px;border:0;border-radius:40px;background:#E8740C;color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 18px -8px rgba(232,116,12,.8)}
 .cbig:hover{background:#D9690A}
@@ -2429,7 +2430,7 @@ function renderHero(){
   if(v){
     var cv=coverage(v.id),st=statusOf(cv);$('#vi-st').innerHTML='<span class="status '+st.c+'">'+st.t+'</span>';
     if(!cv.hasAny){
-      $('#hero').innerHTML='<div class="dash"><div class="dash-empty"><h2 class="ttl">Oil changes</h2><p>Nothing in stock for the '+esc(v.name)+' yet. You can still log an oil change. Add stock below to see how many changes you\'re covered for.</p><button type="button" class="btn primary" data-act="log-start">Start oil change</button></div></div>'+heroActs(v);
+      $('#hero').innerHTML='<div class="dash"><div class="dash-empty"><h2 class="ttl">Oil changes</h2><p>Nothing in stock for the '+esc(v.name)+' yet. You can still log an oil change. Add stock below to see how many changes you\'re covered for.</p></div>'+ctaHTML(v)+'</div>'+heroActs(v);
       $('#hero-hint').textContent='';return;
     }
     var segs=Math.max(3,Math.min(12,Math.max(Math.ceil(cv.oil/cv.c-1e-9),Math.ceil(cv.fl))));
