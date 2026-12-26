@@ -999,8 +999,9 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 [data-theme="dark"] .vbar .homebtn .hb-ic{--kf:#4A4A47}
 .vbar .homebtn:hover .hb-ic{--kf:#F2F2F0}
 [data-theme="dark"] .vbar .homebtn:hover .hb-ic{--kf:#5A5A56}
-/* selected: solid orange with a white garage */
-.vbar .homebtn[aria-pressed="true"] .hb-ic,[data-theme="dark"] .vbar .homebtn[aria-pressed="true"] .hb-ic{--kf:#E8740C;--kr:#E8740C;color:#fff}
+/* selected: the same peach and orange as a selected Polaroid. Not solid orange, which would read as an action button */
+.vbar .homebtn[aria-pressed="true"] .hb-ic{--kf:#FDEBDC;--kr:#E8740C}
+[data-theme="dark"] .vbar .homebtn[aria-pressed="true"] .hb-ic{--kf:#3A2614}
 .vbar .homebtn svg{height:31px}
 
 /* chart switcher (garage weight breakdown): bar, donut, columns. Remove this block and p3/charts.py to roll back */
