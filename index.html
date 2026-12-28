@@ -1236,6 +1236,8 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 
 /* Gray line between the odometer and Start oil change (all sizes) */
 .dash-cta .cta-odo{padding-bottom:16px;border-bottom:1px solid var(--dash-line)}
+/* ...but not until a mileage has been added */
+.dash-cta .cta-odo.no-mi,.dash.has-mix>.dash-cta .cta-odo.no-mi{padding-bottom:0!important;border-bottom:0!important}
 
 /* Desktop: chart column on the left with the icon above the toggle (like phone), tiles stacked on the right from the top of the card */
 @media (min-width:768px){
@@ -2342,7 +2344,7 @@ function ctaHTML(v){
     var lc=v.lastChange,cm=curMiles(v);
     var since=cm&&lc&&lc.odo>0&&cm.mi>lc.odo?' · '+fmtMi(cm.mi-lc.odo)+' since':'';
     t=cm?'<div class="cta-odo"><div class="t"><h3 class="ttl sm">Odometer</h3><div class="odo-r"><p class="val">'+fmtMi(cm.mi).replace(/\s*mi$/,'')+'<small>mi</small></p><span>· '+esc(agoShort(cm.date))+' <button type="button" class="link" data-act="mi-open">Update</button></span></div></div>'+RETRO_GAUGE+'</div>'
-      :'<div class="cta-odo"><div class="t"><h3 class="ttl sm">Odometer</h3><button type="button" class="link" data-act="mi-open">+ Add current mileage</button></div>'+RETRO_GAUGE+'</div>';
+      :'<div class="cta-odo no-mi"><div class="t"><h3 class="ttl sm">Odometer</h3><button type="button" class="link" data-act="mi-open">+ Add current mileage</button></div>'+RETRO_GAUGE+'</div>';
     var sub=lc?'Last change '+esc(agoShort(lc.date))+since:'No oil changes logged yet';
   }
   return '<div class="dash-cta cta2">'+t+'<button type="button" class="cbig" data-act="log-start"><span class="ic">'+RETRO_DROPB+'</span><span class="cb-t"><b>Start oil change</b>'+(v?'<span>'+sub+'</span>':'')+'</span></button></div>';
