@@ -3747,8 +3747,9 @@ function startSession(user){
   authUid=user.id;myEmail=String(user.email||'').toLowerCase();gid=null;
   setSync('boot');
   $('#who').textContent='Signed in as '+myEmail;
-  /* show the last garage from this device right away, then refresh it from the database */
-  var last0='';try{last0=localStorage.getItem(GKEY+authUid)||''}catch(e){}
+  /* show the last garage from this device right away, then refresh it from the database.
+     Nothing remembered: open the account's own garage, unless another one still has changes to send */
+  var last0=rememberedGarage()||unsentGarage();
   var c=cacheRead(last0||authUid);
   if(c){
     gid=last0||authUid;garages=c.g&&c.g.length?c.g:[{id:authUid,email:myEmail,own:true}];
@@ -3759,16 +3760,26 @@ function startSession(user){
     applyRole();showApp(true);openGarage(true);
   }
   sb.from('garage_members').select('*').eq('email',myEmail).neq('owner_id',authUid).then(function(m){
+    /* the list didn't load (bad connection): stay in the garage already open from this device */
+    if(m.error&&c)return;
     var rows=!m.error&&m.data?m.data:[];
     garages=[{id:authUid,email:myEmail,own:true}].concat(rows.map(function(x){return {id:x.owner_id,email:x.owner_email||'',own:false,role:x.role==='read'?'read':'full'}}));
-    var last='';try{last=localStorage.getItem(GKEY+authUid)||''}catch(e){}
-    var pick=garages.filter(function(g){return g.id===last})[0]||(garages[1]||garages[0]);
-    cacheGarages();
+    var last=rememberedGarage()||last0;
+    var pick=garages.filter(function(g){return g.id===last})[0]||garages[0];
+    if(!m.error)cacheGarages();
     if(c&&pick.id===gid){var gp=garages.filter(function(x){return x.id===gid})[0];ownerEmail=gp&&!gp.own?gp.email:myEmail;applyRole();renderGarages();renderAll()}
     else switchGarage(pick.id,true);
+    /* ...and still open the last viewed garage next time */
+    if(m.error&&last)try{localStorage.setItem(GKEY+authUid,last)}catch(e){}
   });
 }
-var garages=[],GKEY='oc-garage-',CKEY='oc-cache-',readOnly=false;
+/* GKEY was 'oc-garage-' when a shared garage was the default; the new name drops those automatic picks */
+var garages=[],GKEY='oc-garage-pick-',CKEY='oc-cache-',readOnly=false;
+function rememberedGarage(){try{return localStorage.getItem(GKEY+authUid)||''}catch(e){return ''}}
+/* a garage with changes on this device that never reached the database (own garage first) */
+function unsentGarage(){try{var a=CKEY+authUid+'-',z='-meta',ids=Object.keys(localStorage).filter(function(k){return k.indexOf(a)===0&&k.slice(-z.length)===z}).map(function(k){return k.slice(a.length,-z.length)});return ids.indexOf(authUid)>=0?authUid:ids[0]||''}catch(e){return ''}}
+/* signed out: the next sign-in starts in the account's own garage */
+function forgetGarage(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(GKEY)===0)localStorage.removeItem(k)})}catch(e){}}
 var RO_ACTS=["veh-new", "edit", "log-start", "log-topoff", "sv-edit", "open-load", "hist-add", "hv-edit", "mi-open", "notes-edit", "notes-del", "rm-filter", "rm-log", "rm-oil", "undo", "open-import", "veh-photo", "veh-photo-rm", "photo-crop", "del-veh"],RO_MSG='You aren\u2019t a certified mechanic yet. Ask the garage owner if you know enough yet to modify and play with the tools.';
 function applyRole(){var g=garages.filter(function(x){return x.id===gid})[0];readOnly=!!(g&&!g.own&&g.role==='read');document.body.classList.toggle('ro',readOnly);$('#m-share').hidden=!(g&&g.own)}
 function cacheRead(id){try{var s=localStorage.getItem(CKEY+authUid+'-'+id);if(!s)return null;var c={s:JSON.parse(s)};var g=localStorage.getItem(CKEY+authUid+'-garages');if(g)c.g=JSON.parse(g);var p=localStorage.getItem(CKEY+authUid+'-'+id+'-photos');if(p)c.p=JSON.parse(p);var m=localStorage.getItem(CKEY+authUid+'-'+id+'-meta');if(m)c.m=JSON.parse(m);return c}catch(e){return null}}
@@ -3856,6 +3867,7 @@ function sendInvite(em){
 function shErr(m){var e=$('#sh-err');e.hidden=!m;e.textContent=m||''}
 function openShare(){if(!sb||!gid)return;shErr('');$('#sh-email').value='';shMembers=[];shRender();shLoad();showDlg('#dlg-share');var d=$('#dlg-share');d.scrollTop=0;d.focus()}
 function endSession(){
+  forgetGarage();
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('oc-cache-')===0)localStorage.removeItem(k)})}catch(e){}
   loadSeq++;ready=false;dirty=false;writing=false;baseJSON=null;baseAt=null;pendingRemote=null;
   authUid=null;gid=null;myEmail='';garages=[];renderGarages();ref=null;photoDb=null;mode='boot';$('#m-share').hidden=true;readOnly=false;document.body.classList.remove('ro');photos={};state=blank();scope='all';
@@ -3869,7 +3881,7 @@ function init(){
     if(session&&session.user)startSession(session.user);
     else if(ev==='SIGNED_OUT')endSession();
   });
-  sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(s&&s.user)startSession(s.user);else{var pe=pendingEmail();authStep(!!pe,pe);showApp(false)}});
+  sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(s&&s.user)startSession(s.user);else{forgetGarage();var pe=pendingEmail();authStep(!!pe,pe);showApp(false)}});
   $('#auth-form').addEventListener('submit',function(e){
     e.preventDefault();
     var er=$('#auth-err');
