@@ -1284,6 +1284,13 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 }
 @media (min-width:768px){.dash.has-mix>.wmix .wlist li{box-sizing:border-box;height:31px}}
 @media (min-width:1024px){.dash.has-mix>.wmix>.wbar+.wlist{min-height:118px}}
+
+/* Values sit close under their titles: 4px on the small cards and the odometer (-2px on the 6px gap), 6px above the big number */
+.dash .metric .m-in>.ttl+.val{margin-top:-2px}
+/* narrow phones: smaller icons, so a long value like "128 on hand" clears them */
+@media (max-width:400px){.dash .metric .m-ico{width:36px;height:36px}}
+.dash-cta .cta-odo .odo-r{margin-top:4px}
+.dash .dash-top .huge,.dash.has-mix>.dash-top .huge{margin-top:6px!important}
 .sb-fill{position:fixed;top:0;left:0;right:0;height:12px;background-color:var(--hdr,#111);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;z-index:2147483000}
 /* light mode: white page, light gray cards; menus and dialogs stay white */
 :root[data-theme="light"]{--bg:#FFFFFF}
