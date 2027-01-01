@@ -1287,7 +1287,7 @@ input[type="date"]::-webkit-date-and-time-value{line-height:48px}
 
 /* Values sit close under their titles: 4px on the small cards and the odometer (-2px on the 6px gap), 6px above the big number */
 .dash .metric .m-in>.ttl+.val{margin-top:-2px}
-/* narrow phones: smaller icons, so a long value like "128 on hand" clears them */
+/* narrow phones: smaller icons, so a long value like "125 in stock" clears them */
 @media (max-width:400px){.dash .metric .m-ico{width:36px;height:36px}}
 .dash-cta .cta-odo .odo-r{margin-top:4px}
 .dash .dash-top .huge,.dash.has-mix>.dash-top .huge{margin-top:6px!important}
@@ -1999,7 +1999,7 @@ function renderAddOil(){
   var o=ao.oilId==='new'?null:findOil(ao.oilId);
   $('#ao-new').hidden=!!o;
   var cur=$('#ao-cur');
-  if(o){cur.hidden=false;cur.textContent='On hand: '+q(oilTotal(o))+' qt · '+sizesText(o)+(vidOf(o)===''?' · not tied to a vehicle':'')}
+  if(o){cur.hidden=false;cur.textContent='In stock: '+q(oilTotal(o))+' qt · '+sizesText(o)+(vidOf(o)===''?' · not tied to a vehicle':'')}
   else{cur.hidden=true;cur.textContent=''}
   $('#ao-sizes').innerHTML=SIZES.map(function(s){return '<button type="button" class="tab" data-act="ao-size" data-id="'+s.v+'" aria-pressed="'+(ao.size===s.v)+'">'+s.l+'</button>'}).join('');
   $('#ao-other').hidden=ao.size!=='o';
@@ -2051,7 +2051,7 @@ function renderEB(){
   h+='</div><div class="addsize"><input type="number" id="e-newsize" inputmode="decimal" min="0" step="any" placeholder="Bottle size in quarts" aria-label="New bottle size in quarts"><button type="button" class="btn" data-act="eb-addsize">+ Add a size</button>'+(e.open?'':'<button type="button" class="link" data-act="eb-open">+ One bottle is open</button>')+'</div>';
   $('#e-bottles').innerHTML=h;
   var tot=0;e.sizes.forEach(function(x){tot+=x.sizeQt*x.count});if(e.open)tot+=+e.open.leftQt||0;
-  $('#e-total').textContent=q(r2(tot))+' qt on hand';
+  $('#e-total').textContent=q(r2(tot))+' qt in stock';
 }
 function openEdit(kind,id){
   var h='';
@@ -2113,7 +2113,7 @@ function openEdit(kind,id){
     $('#de-title').textContent='Edit filter';
     h='<p class="dlg-sub">'+esc(filterName(f))+'</p><form id="edit-form" class="stack" novalidate>'
       +'<label class="f" for="e-veh">Vehicle<select id="e-veh">'+vehOptions(vidOf(f),'Any vehicle')+'</select></label>'
-      +'<div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">On hand</span><div class="stepper"><button type="button" data-act="cnt" data-t="e-have" data-d="-1" data-min="0" aria-label="Fewer filters"'+(filterLeft(f)<=0?' disabled':'')+'>&minus;</button><output id="e-have" aria-live="polite">'+filterLeft(f)+'</output><button type="button" data-act="cnt" data-t="e-have" data-d="1" data-min="0" aria-label="More filters">+</button></div></div>'
+      +'<div class="brow" style="border-top:1px solid var(--line)"><span class="b-lbl">In stock</span><div class="stepper"><button type="button" data-act="cnt" data-t="e-have" data-d="-1" data-min="0" aria-label="Fewer filters"'+(filterLeft(f)<=0?' disabled':'')+'>&minus;</button><output id="e-have" aria-live="polite">'+filterLeft(f)+'</output><button type="button" data-act="cnt" data-t="e-have" data-d="1" data-min="0" aria-label="More filters">+</button></div></div>'
       +'<p id="e-err" class="hint" style="color:var(--low);margin:0" hidden></p>'
       +'<button type="button" class="link danger vdel" data-act="rm-filter" data-id="'+esc(f.id)+'">Delete filter</button>'
       +'<div class="dlg-acts"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-close" data-id="edit">Cancel</button></div></form>';
@@ -2234,8 +2234,8 @@ function renderLogSum(){
     var fch=filterChoices(),f=fch.filter(function(x){return vidOf(x)===v.id})[0]||fch[0]||null;
     h='<p class="idle-t">'+esc(v.name)+' <span>· '+q(v.capacityQt)+' qt fill</span></p>'
       +'<div class="idle-rows">'
-      +'<div class="idle-row"><span>Oil</span><b>'+(o?esc(oilLabel(o))+' <small>'+q(oilTotal(o))+' qt on hand</small>':'<small>None on the shelf</small>')+'</b></div>'
-      +'<div class="idle-row"><span>Filter</span><b>'+(f?esc(filterName(f))+' <small>'+q(filterLeft(f))+' on hand</small>':'<small>None on the shelf</small>')+'</b></div>'
+      +'<div class="idle-row"><span>Oil</span><b>'+(o?esc(oilLabel(o))+' <small>'+q(oilTotal(o))+' qt in stock</small>':'<small>None in stock</small>')+'</b></div>'
+      +'<div class="idle-row"><span>Filter</span><b>'+(f?esc(filterName(f))+' <small>'+q(filterLeft(f))+' in stock</small>':'<small>None in stock</small>')+'</b></div>'
       +'<div class="idle-row"><span>Last change</span><b>'+(v.lastChange?esc(fmtDate(v.lastChange.date))+(v.lastChange.odo?' <small>'+Math.round(v.lastChange.odo).toLocaleString('en-US')+' mi · '+esc(agoText(v.lastChange.date))+'</small>':' <small>'+esc(agoText(v.lastChange.date))+'</small>'):'<small>None logged yet</small>')+'</b></div>'
       +'</div>'
       +(cv.hasAny&&cv.covered<1?'<p class="idle-warn">Not enough on the shelf for a full change. You can still log it.</p>':'');
@@ -2410,11 +2410,11 @@ function vehChart(cv,segs){
     var top=Math.max(segs,Math.ceil(occ),Math.ceil(cv.fl)),stack=function(n,lvl){var h='',full=Math.floor(n+1e-9),pt=n-full;if(pt>0.001)h+='<i class="pt" style="height:'+(pt*100/top)+'%;background:'+LVL_C[lvl]+'"></i>';for(var i=0;i<full;i++)h+='<i style="height:'+(100/top)+'%;background:'+LVL_C[lvl]+'"></i>';return h};
     var lbl=function(n){if(n<=0)return 'None';if(n<1)return 'Less than 1';var h=Math.floor(n*2+1e-9)/2;return q(h)+'<small>'+(h===1?' change':' changes')+'</small>'};
     var col=function(n,lvl,aria){return '<div><span class="wc-a" role="img" aria-label="'+esc(aria)+'"><b>'+lbl(n)+'</b><span class="wc-b vc-st">'+stack(n,lvl)+'</span></span></div>'};
-    body='<div class="wcols vcols">'+col(occ,lo,aO)+col(cv.fl,lf,aF)+'</div><div class="wcol-l vcol-l"><span>Oil<small>'+q(cv.oil)+' qt'+(occ>0&&Math.abs(occ-Math.floor(occ*2+1e-9)/2)>0.001?' · '+q(occ)+' (actual)':'')+'</small></span><span>Filters<small>'+q(cv.fl)+' on hand</small></span></div>';
+    body='<div class="wcols vcols">'+col(occ,lo,aO)+col(cv.fl,lf,aF)+'</div><div class="wcol-l vcol-l"><span>Oil<small>'+q(cv.oil)+' qt'+(occ>0&&Math.abs(occ-Math.floor(occ*2+1e-9)/2)>0.001?' · '+q(occ)+' (actual)':'')+'</small></span><span>Filters<small>'+q(cv.fl)+' in stock</small></span></div>';
   }else{
     body='<div class="dash-metrics">'
       +metric('Oil',ICO_DROP,'<p class="val">'+q(cv.oil)+'<small>qt</small></p>'+sbar(cv.oil/(segs*cv.c),segs,lo,aO))
-      +metric('Filters',ICO_FILTER,'<p class="val">'+q(cv.fl)+'<small>on hand</small></p>'+sbar(cv.fl/segs,segs,lf,aF))
+      +metric('Filters',ICO_FILTER,'<p class="val">'+q(cv.fl)+'<small>in stock</small></p>'+sbar(cv.fl/segs,segs,lf,aF))
       +'</div>';
   }
   return '<div class="vchart">'+chartSw('Stock',cs)+body+'</div>';
@@ -2510,22 +2510,22 @@ function renderHero(){
     var segs=Math.max(3,Math.min(12,Math.max(Math.ceil(cv.oil/cv.c-1e-9),Math.ceil(cv.fl))));
     h='<div class="dash has-mix veh-dash"><div class="dash-top"><div><h2 class="ttl">Oil changes</h2><p class="hc-sub">By brand for this vehicle</p><p class="huge">'+cv.covered+'<small>covered</small></p></div>'+ico(ICO_DROP,'top-ico')+'</div>'
       +weightMix(v.id,'brand')
-      +'<div class="dash-metrics two">'+metric('Oil',ICO_JUG,'<p class="val">'+q(cv.oil)+'<small>qt</small></p>')+metric('Filters',ICO_FILTER,'<p class="val">'+q(cv.fl)+'<small>on hand</small></p>')+'</div>'
+      +'<div class="dash-metrics two">'+metric('Oil',ICO_JUG,'<p class="val">'+q(cv.oil)+'<small>qt</small></p>')+metric('Filters',ICO_FILTER,'<p class="val">'+q(cv.fl)+'<small>in stock</small></p>')+'</div>'
       +ctaHTML(v)+'</div>';
     var un=statsFor('none').left;
     $('#hero-hint').textContent=un>0?q(un)+' qt marked Any vehicle isn\'t counted here. Assign it to a vehicle from the oil\'s menu.':'';
   }else if(emptyAll){
     h=state.vehicles.length
-      ?'<div class="dash"><div class="dash-empty"><h2 class="ttl">Oil on hand</h2><p>Add the oil and filters on your shelf, or upload a list, and this shows what you have across every vehicle.</p><button type="button" class="btn primary" data-act="open-load">+ Add oil or filters</button></div></div>'
+      ?'<div class="dash"><div class="dash-empty"><h2 class="ttl">Oil in stock</h2><p>Add the oil and filters on your shelf, or upload a list, and this shows what you have across every vehicle.</p><button type="button" class="btn primary" data-act="open-load">+ Add oil or filters</button></div></div>'
       :'<div class="dash"><div class="dash-empty"><h2 class="ttl">Welcome</h2><p>Start by adding a vehicle. Then add the oil and filters on your shelf, and this shows how many oil changes you\'re covered for.</p><button type="button" class="btn primary" data-act="veh-new">+ Add a vehicle</button></div></div>';
     if(state.vehicles.length)h+=vehTable();
     $('#hero-hint').textContent='';
   }else{
     var s=statsFor(scope),fl=filtersLeftFor(scope);
     var wm=weightMix(scope);
-    h='<div class="dash'+(wm?' has-mix':'')+'"><div class="dash-top"><div><h2 class="ttl">'+(scope==='none'?'Any vehicle oil':'Oil on hand')+'</h2>'+(scope==='all'?'<p class="hc-sub">By weight across all vehicles</p>':'')+'<p class="huge">'+(s.left>=100?Math.round(s.left):q(s.left))+'<small>qt</small></p>'+(scope==='all'?'':'<p class="hc-note">'+q(r2(s.left/4))+' gal</p>')+'</div>'+ico(ICO_JUG,'top-ico')+'</div>'+wm
+    h='<div class="dash'+(wm?' has-mix':'')+'"><div class="dash-top"><div><h2 class="ttl">'+(scope==='none'?'Any vehicle oil':'Oil in stock')+'</h2>'+(scope==='all'?'<p class="hc-sub">By weight across all vehicles</p>':'')+'<p class="huge">'+(s.left>=100?Math.round(s.left):q(s.left))+'<small>qt</small></p>'+(scope==='all'?'':'<p class="hc-note">'+q(r2(s.left/4))+' gal</p>')+'</div>'+ico(ICO_JUG,'top-ico')+'</div>'+wm
       +'<div class="dash-metrics two">'+metric('Oils',ICO_DROP,'<p class="val">'+s.n+'<small>'+plural(s.n,'kind','kinds')+'</small></p>')
-      +metric('Filters',ICO_FILTER,'<p class="val">'+q(fl)+'<small>on hand</small></p>')+'</div>'+(scope==='all'&&state.vehicles.length?ctaHTML(null):'')+'</div>';
+      +metric('Filters',ICO_FILTER,'<p class="val">'+q(fl)+'<small>in stock</small></p>')+'</div>'+(scope==='all'&&state.vehicles.length?ctaHTML(null):'')+'</div>';
     if(scope==='all'&&state.vehicles.length)h+=vehTable();
     $('#hero-hint').textContent=scope==='none'?'Oil and filters here are not tied to a vehicle. Assign them from each one\'s menu.':'';
   }
@@ -2704,7 +2704,7 @@ function oilGroupsHTML(oils,c,usualId,gk){
 function filtersHTML(fl){
   fl=fl.slice().sort(function(a,b){return filterLeft(b)-filterLeft(a)||filterName(a).localeCompare(filterName(b))});
   return '<div class="plist">'+fl.map(function(f){var left=filterLeft(f),open=menuId===f.id,nm=filterName(f);
-    return '<article class="prod sl fl'+(left<=0?' zero':'')+'" role="button" tabindex="0" data-act="sv-view" data-kind="filter" data-id="'+esc(f.id)+'" aria-label="View '+esc(nm)+', '+q(left)+' on hand"><p class="p-name">'+esc(nm)+'</p><p class="p-qty">'+q(left)+'</p></article>';
+    return '<article class="prod sl fl'+(left<=0?' zero':'')+'" role="button" tabindex="0" data-act="sv-view" data-kind="filter" data-id="'+esc(f.id)+'" aria-label="View '+esc(nm)+', '+q(left)+' in stock"><p class="p-name">'+esc(nm)+'</p><p class="p-qty">'+q(left)+'</p></article>';
   }).join('')+'</div>';
 }
 /* ---------- oil change history ---------- */
@@ -2735,12 +2735,12 @@ function openStockView(kind,id){
     var o=findOil(id);if(!o)return;
     var lines=arr(o.sizes).filter(function(x){return x.count>0}).map(function(x){return esc(x.count+' × '+cName(x.sizeQt))+' <span class="hv-sub">Sealed</span>'});
     if(o.open)lines.push(esc('1 × '+cName(o.open.sizeQt))+' <span class="hv-sub">Open, '+esc(q(o.open.leftQt))+' qt left</span>');
-    h=row('Brand',esc(brandDisp(o.brand)||'Not set'))+(o.product?row('Product',esc(o.product)):'')+row('Weight',o.grade?esc(normGrade(o.grade).toUpperCase()):'Not set')+row('On hand',esc(q(oilTotal(o))+' qt'))
+    h=row('Brand',esc(brandDisp(o.brand)||'Not set'))+(o.product?row('Product',esc(o.product)):'')+row('Weight',o.grade?esc(normGrade(o.grade).toUpperCase()):'Not set')+row('In stock',esc(q(oilTotal(o))+' qt'))
       +row('Bottles',lines.length?lines.join('<br>'):'Empty')+row('Vehicle',vn(o));
     $('#sv-kick').textContent='Oil';$('#sv-title').textContent=oilName(o);
   }else{
     var f=findFilter(id);if(!f)return;
-    h=row('Brand',esc(brandDisp(f.brand)||'Not set'))+row('Part number',esc(f.partNo||'Not set'))+row('On hand',esc(q(filterLeft(f))))+row('Vehicle',vn(f));
+    h=row('Brand',esc(brandDisp(f.brand)||'Not set'))+row('Part number',esc(f.partNo||'Not set'))+row('In stock',esc(q(filterLeft(f))))+row('Vehicle',vn(f));
     $('#sv-kick').textContent='Oil filter';$('#sv-title').textContent=filterName(f);
   }
   svOpen={kind:kind,id:id};$('#sv-body').innerHTML=h;
@@ -2969,7 +2969,7 @@ function renderFilterSelect(){
   if(document.activeElement!==$('#f-fbrand'))$('#f-fbrand').value=formFilterBrand;if(document.activeElement!==$('#f-fpart'))$('#f-fpart').value=formFilterPart;syncCombos();
   ['#f-fstock','#f-fext'].forEach(function(id){var w=$(id);w.classList.toggle('off',fltNone);w.querySelectorAll('select,input').forEach(function(el){el.disabled=fltNone})});
   if(document.activeElement===sel)return;
-  sel.innerHTML=ch.length?ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===fltStock?' selected':'')+'>'+esc(filterName(f))+(logNoStock?'':' ('+q(filterLeft(f))+' on hand)')+'</option>'}).join(''):'<option value="" selected disabled>No filters in stock</option>';
+  sel.innerHTML=ch.length?ch.map(function(f){return '<option value="'+esc(f.id)+'"'+(f.id===fltStock?' selected':'')+'>'+esc(filterName(f))+(logNoStock?'':' ('+q(filterLeft(f))+' in stock)')+'</option>'}).join(''):'<option value="" selected disabled>No filters in stock</option>';
 }
 function lineSel(i){return document.querySelectorAll('#f-lines .oline')[i]&&document.querySelectorAll('#f-lines .oline')[i].querySelector('select[data-k="oil"]')}
 function lineOf(oid){for(var i=0;i<formLines.length;i++)if(formLines[i].oilId===oid&&formLines[i].src!=='new')return i;return 0}
@@ -3030,7 +3030,7 @@ function updateFormPreview(){
     h+='<div class="pv"><span>'+esc(r.label)+'</span><span class="mono">'+(r.have!=null?q(r.have)+' → '+q(Math.max(0,r.after))+' qt':(r.qt>0?q(r.qt)+' qt':''))+'</span></div>';
     if(r.plan&&r.plan.steps.length)h+='<div class="psteps" aria-label="Pours from">'+r.plan.steps.map(function(x){return '<span class="pstep">'+esc(x)+'</span>'}).join('')+'</div>';
   });
-  if(v.filter)h+='<div class="pv"><span>Filter: '+esc(v.filter.label)+'</span><span class="mono">'+(v.filter.ext?'':q(v.filter.left)+' → '+q(v.filter.left-1)+' on hand')+'</span></div>';
+  if(v.filter)h+='<div class="pv"><span>Filter: '+esc(v.filter.label)+'</span><span class="mono">'+(v.filter.ext?'':q(v.filter.left)+' → '+q(v.filter.left-1)+' in stock')+'</span></div>';
   if(v.rows.length&&v.total>0)h+='<div class="pv tot"><span>Total oil used</span><span class="mono">'+q(v.total)+' qt</span></div>';
   v.notes.forEach(function(e){h+='<p class="note">'+esc(e)+'</p>'});
   pvEl.classList.toggle('idle',!h);
@@ -3353,7 +3353,7 @@ document.addEventListener('click',function(e){
     });
   }else if(act==='rm-filter'){
     var fi=findFilter(id);menuId=null;renderStock();if(!fi)return;
-    askDelete('Delete filter','Delete '+filterName(fi)+' ('+q(filterLeft(fi))+' on hand) from your stock?','Delete filter',function(){
+    askDelete('Delete filter','Delete '+filterName(fi)+' ('+q(filterLeft(fi))+' in stock) from your stock?','Delete filter',function(){
       state.filters=state.filters.filter(function(f){return f.id!==id});
       closeDlg('#dlg-edit');state.last=null;save();toast('Filter removed from stock.');
     });
@@ -3400,7 +3400,7 @@ document.addEventListener('change',function(e){
 });
 document.addEventListener('input',function(e){
   var t=e.target;
-  if(t.id==='e-oleft'&&editing&&editing.open){editing.open.leftQt=t.value;var tot=0;editing.sizes.forEach(function(x){tot+=x.sizeQt*x.count});tot+=parseFloat(t.value)||0;$('#e-total').textContent=q(r2(tot))+' qt on hand'}
+  if(t.id==='e-oleft'&&editing&&editing.open){editing.open.leftQt=t.value;var tot=0;editing.sizes.forEach(function(x){tot+=x.sizeQt*x.count});tot+=parseFloat(t.value)||0;$('#e-total').textContent=q(r2(tot))+' qt in stock'}
 });
 document.addEventListener('submit',function(e){
   var f=e.target;
@@ -3467,14 +3467,14 @@ document.addEventListener('submit',function(e){
     o.sizes=editing.sizes.filter(function(x){return x.count>0}).sort(function(a,c){return c.sizeQt-a.sizeQt});
     o.open=op;
     state.last=null;closeDlg('#dlg-edit');save();
-    toastU(oilLabel(o)+' updated. '+q(oilTotal(o))+' qt on hand'+(Math.abs(oilTotal(o)-wasQt)>0.001?' (was '+q(wasQt)+')':'')+'.',before);
+    toastU(oilLabel(o)+' updated. '+q(oilTotal(o))+' qt in stock'+(Math.abs(oilTotal(o)-wasQt)>0.001?' (was '+q(wasQt)+')':'')+'.',before);
   }else{
     var fl=findFilter(editing.id);if(!fl){closeDlg('#dlg-edit');return}var wasHave=filterLeft(fl);
     var have=parseInt($('#e-have').textContent,10);
-    if(!(have>=0)){fail('Enter how many filters are on hand.','#e-have');bad();return}
+    if(!(have>=0)){fail('Enter how many filters are in stock.','#e-have');bad();return}
     fl.qty=r2((fl.used||0)+have);fl.vehicleId=veh;
     state.last=null;closeDlg('#dlg-edit');save();
-    toastU(filterName(fl)+' updated. '+q(have)+' on hand'+(have!==wasHave?' (was '+q(wasHave)+')':'')+'.',before);
+    toastU(filterName(fl)+' updated. '+q(have)+' in stock'+(have!==wasHave?' (was '+q(wasHave)+')':'')+'.',before);
   }
 });
 
@@ -3636,8 +3636,8 @@ $('#add-form').addEventListener('submit',function(e){
   if(openLeft!=null)o.open={sizeQt:r2(size),leftQt:openLeft};
   state.last=null;$('#a-open').value='';var added=Math.max(0,sealed)+(openLeft!=null?1:0);ao.count=1;ao.oilId='new';
   closeDlg('#dlg-load');resetForm();save();
-  if(!added)toastU('Saved. '+oilLabel(o)+' is now used by '+[vidOf(o)].concat(alsoOf(o)).map(vname).filter(Boolean).join(', ')+'. Still '+q(oilTotal(o))+' qt on hand.');
-  else toastU('Added '+added+' × '+cName(size)+' to '+oilLabel(o)+'. '+q(oilTotal(o))+' qt on hand.',before);
+  if(!added)toastU('Saved. '+oilLabel(o)+' is now used by '+[vidOf(o)].concat(alsoOf(o)).map(vname).filter(Boolean).join(', ')+'. Still '+q(oilTotal(o))+' qt in stock.');
+  else toastU('Added '+added+' × '+cName(size)+' to '+oilLabel(o)+'. '+q(oilTotal(o))+' qt in stock.',before);
 });
 $('#flt-form').addEventListener('submit',function(e){
   e.preventDefault();var before=JSON.stringify(state);
@@ -3647,7 +3647,7 @@ $('#flt-form').addEventListener('submit',function(e){
   if(!(qty>0))errs.push({el:'#b-qty',m:'Enter how many filters you have.'});
   if(showErrs($('#flt-form'),errs))return;
   state.last=null;mergeFilter({vehicleId:fltVeh,brand:brand,partNo:part,qty:qty});var mf=state.filters.filter(function(x){return (x.vehicleId||'')===(fltVeh||'')&&keyOf(x.brand)===keyOf(brand)&&keyOf(x.partNo)===keyOf(part)})[0];
-  $('#b-qty').textContent='1';$('[data-t="b-qty"][data-d="-1"]').disabled=true;filterPicked=false;formFilter='';fltStock='';closeDlg('#dlg-load');save();toastU('Added '+r2(qty)+' '+(mf?filterName(mf):plural(qty,'filter','filters'))+'.'+(mf?' '+q(filterLeft(mf))+' on hand.':''),before);
+  $('#b-qty').textContent='1';$('[data-t="b-qty"][data-d="-1"]').disabled=true;filterPicked=false;formFilter='';fltStock='';closeDlg('#dlg-load');save();toastU('Added '+r2(qty)+' '+(mf?filterName(mf):plural(qty,'filter','filters'))+'.'+(mf?' '+q(filterLeft(mf))+' in stock.':''),before);
 });
 
 /* ---------- boot ---------- */
@@ -4011,7 +4011,7 @@ function nmTarget(val){if(!val)return null;var key=nmTab==='brand'?keyOf(val):ke
 function nmSig(kind,o,newN){var c=JSON.parse(JSON.stringify(o));c[nmField(kind)]=newN;return nmStockKey(kind,c)}
 function nmCombos(newN,tgt){var kind=nmSel.kind,items=nmSel.stock.concat(tgt?tgt.stock:[]),sk={},order=[];
   items.forEach(function(o){var s=nmSig(kind,o,newN);if(!sk[s]){sk[s]=[];order.push(s)}sk[s].push(o)});return order.map(function(s){var a=sk[s];a.sig=s;return a}).filter(function(a){return a.length>1})}
-function nmAmt(kind,o){return kind==='oil'?q(oilTotal(o))+' qt on hand'+(o.open?' · 1 open':''):q(filterLeft(o))+' on hand'}
+function nmAmt(kind,o){return kind==='oil'?q(oilTotal(o))+' qt in stock'+(o.open?' · 1 open':''):q(filterLeft(o))+' in stock'}
 function nmSpOf(kind,o){var v=String(o[nmField(kind)]||'').trim();return nmTab==='brand'?v:v}
 /* duplicates found: were they the same bottles entered twice, or separate purchases? */
 function nmSameBlock(newN,tgt){var kind=nmSel.kind,cb=nmCombos(newN,tgt);if(!cb.length)return '';
